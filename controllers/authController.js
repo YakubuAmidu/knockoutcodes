@@ -1,3 +1,4 @@
+import { authenticateKey, checkFactor, methodError } from "./signInMethods.js";
 // controllers/authController.js
 import crypto from "crypto";
 import { sendMail } from "../utils/mailer.js";
@@ -103,7 +104,7 @@ function signAccessToken(user) {
   );
 }
 
-function signRefreshToken(user, refreshTokenId) {
+function signRefreshToken(user, refreshTokenId, remember = true) {
   if (!JWT_REFRESH_SECRET)
     throw new Error("JWT_REFRESH_SECRET is not configured.");
 
@@ -111,6 +112,7 @@ function signRefreshToken(user, refreshTokenId) {
     {
       sub: String(user._id),
       rid: refreshTokenId,
+      remember,
       typ: "refresh",
       tokenVersion: user.tokenVersion || 0,
     },
@@ -130,6 +132,7 @@ function safeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
+    accountStatus: user.accountStatus,
     isActive: user.isActive,
     isEmailVerified: !!user.isEmailVerified,
     avatar: user.avatar || "",
@@ -150,7 +153,12 @@ function safeUser(user) {
   };
 }
 
-function setAuthCookies(res, accessToken, refreshToken) {
+function setAuthCookies(res, accessToken, refreshToken, remember = true) {
+  if (!remember) {
+    res.cookie("accessToken", accessToken, clearCookieOptions());
+    res.cookie("refreshToken", refreshToken, clearCookieOptions());
+    return;
+  }
   res.cookie("accessToken", accessToken, accessCookieOptions());
   res.cookie("refreshToken", refreshToken, refreshCookieOptions());
 }
@@ -274,12 +282,36 @@ If you did not create this account, you can ignore this email.`,
  */
 export async function register(req, res) {
   try {
+    if (
+      ["name", "email", "password"].some(
+        (k) => typeof req.body?.[k] !== "string",
+      ) ||
+      (req.body.confirmPassword !== undefined &&
+        typeof req.body.confirmPassword !== "string")
+    ) {
+      return res
+        .status(400)
+        .json({ message: "Check your registration details." });
+    }
+    if (
+      req.body.name.trim().length > 80 ||
+      req.body.email.trim().length > 120 ||
+      Buffer.byteLength(req.body.password) > 72 ||
+      req.body.password.length < 12
+    ) {
+      return res
+        .status(400)
+        .json({
+          message:
+            "Use a name up to 80 characters, email up to 120 and password of at least 12 characters (72 bytes maximum).",
+        });
+    }
     const name = String(req.body?.name || "").trim();
     const email = String(req.body?.email || "")
       .trim()
       .toLowerCase();
     const password = String(req.body?.password || "");
-    const confirmPassword = String(req.body?.confirmPassword || password);
+    const confirmPassword = String(req.body?.confirmPassword ?? password);
 
     if (!name || name.length < 2) {
       return res.status(400).json({
@@ -312,7 +344,7 @@ export async function register(req, res) {
       return res.status(400).json({
         success: false,
         message:
-          "Password must be at least 8 characters and include uppercase, lowercase, and a number.",
+          "Password must be at least 12 characters and include uppercase, lowercase, and a number.",
       });
     }
 
@@ -348,7 +380,7 @@ export async function register(req, res) {
         success: false,
         code: "VERIFICATION_EMAIL_FAILED",
         message:
-          "Account could not be created because the verification email failed to send. Please check email server settings.",
+          "We could not send your verification email. Please try again later.",
         error:
           // eslint-disable-next-line no-undef
           process.env.NODE_ENV === "production" ? undefined : error.message,
@@ -386,23 +418,27 @@ export async function register(req, res) {
 /**
  * POST /api/v1/auth/login
  */
-export async function login(req, res) {
+export const login = (req, res) => signIn(req, res, false);
+export const keyLogin = (req, res) => signIn(req, res, true);
+async function signIn(req, res, byKey) {
   try {
-    const email = String(req.body?.email || "")
-      .trim()
-      .toLowerCase();
-    const password = String(req.body?.password || "");
-
-    if (!email || !password) {
+    const email =
+      typeof req.body?.email === "string"
+        ? req.body.email.trim().toLowerCase()
+        : "";
+    const password =
+      typeof req.body?.password === "string" ? req.body.password : "";
+    if (
+      !byKey &&
+      (!email || !password || email.length > 120 || password.length > 4096)
+    )
       return res
         .status(400)
-        .json({ success: false, message: "Email and password are required." });
-    }
-
-    const user = await User.findOne({ email }).select(
+        .json({ message: "Enter a valid email and password." });
+    const query = byKey ? { _id: await authenticateKey(req) } : { email };
+    const user = await User.findOne(query).select(
       "+password +failedLoginAttempts +lockUntil +tokenVersion +refreshTokenHash +refreshTokenId +refreshTokenExpiresAt +emailVerificationToken +emailVerificationExpires",
     );
-
     if (!user) {
       await logSecurityEvent(req, {
         email,
@@ -433,18 +469,6 @@ export async function login(req, res) {
       return sendAccountAccessBlocked(res, user);
     }
 
-    if (
-      user.isEmailVerified === false &&
-      user.emailVerificationToken &&
-      user.emailVerificationExpires
-    ) {
-      return res.status(403).json({
-        success: false,
-        message: "Please verify your email before logging in.",
-        code: "EMAIL_NOT_VERIFIED",
-      });
-    }
-
     await clearExpiredLoginLock(user);
 
     if (isLocked(user)) {
@@ -461,53 +485,72 @@ export async function login(req, res) {
       });
     }
 
-    const passwordOk = await bcrypt.compare(password, user.password);
-
-    if (!passwordOk) {
-      user.failedLoginAttempts = Number(user.failedLoginAttempts || 0) + 1;
-      user.lastFailedLoginAt = new Date();
-
-      const shouldLock = user.failedLoginAttempts >= LOGIN_MAX_ATTEMPTS;
-
-      if (shouldLock) {
-        user.lockUntil = new Date(Date.now() + LOCK_TIME_MS);
-      }
-
-      await user.save({ validateBeforeSave: false });
-
+    const passwordOk = byKey || (await bcrypt.compare(password, user.password));
+    if (passwordOk && !user.isEmailVerified) {
+      return res
+        .status(403)
+        .json({
+          success: false,
+          code: "EMAIL_NOT_VERIFIED",
+          message: "Verify your email before signing in.",
+        });
+    }
+    const factor =
+      passwordOk && !byKey
+        ? await checkFactor(String(user._id), req.body.mfaToken)
+        : "off";
+    if (factor === "required")
+      return res
+        .status(403)
+        .json({
+          success: false,
+          code: "MFA_REQUIRED",
+          message: "Enter your authenticator or recovery code.",
+        });
+    if (!passwordOk || factor === "invalid") {
+      const failed = await User.findByIdAndUpdate(
+        user._id,
+        {
+          $inc: { failedLoginAttempts: 1 },
+          $set: { lastFailedLoginAt: new Date() },
+        },
+        { returnDocument: "after" },
+      ).select("+failedLoginAttempts");
+      const locked = failed.failedLoginAttempts >= LOGIN_MAX_ATTEMPTS;
+      if (locked)
+        await User.updateOne(
+          { _id: user._id },
+          { $set: { lockUntil: new Date(Date.now() + LOCK_TIME_MS) } },
+        );
       await logSecurityEvent(req, {
         user: user._id,
         email: user.email,
-        type: shouldLock ? "ACCOUNT_LOCKED" : "LOGIN_FAILED",
-        meta: {
-          failedLoginAttempts: user.failedLoginAttempts,
-          lockUntil: shouldLock ? user.lockUntil : null,
-        },
+        type: locked ? "ACCOUNT_LOCKED" : "LOGIN_FAILED",
+        meta: { reason: passwordOk ? "MFA" : "PASSWORD" },
       });
-
-      if (shouldLock) {
-        const minutesRemaining = getLockMinutesRemaining(user);
-
-        return res.status(423).json({
+      return res
+        .status(locked ? 423 : 401)
+        .json({
           success: false,
-          code: "ACCOUNT_LOCKED",
-          message: `Account temporarily locked because of too many failed login attempts. Please try again in ${minutesRemaining} minute${
-            minutesRemaining === 1 ? "" : "s"
-          }.`,
-          lockUntil: user.lockUntil,
-          retryAfterSeconds: Math.ceil(getLockMsRemaining(user) / 1000),
+          code: locked
+            ? "ACCOUNT_LOCKED"
+            : passwordOk
+              ? "MFA_INVALID"
+              : "INVALID_LOGIN",
+          message: locked
+            ? "Too many attempts. Try again in 15 minutes."
+            : passwordOk
+              ? "Code invalid or already used. Try a fresh code."
+              : "Invalid email or password.",
         });
-      }
-
-      return res.status(401).json({
-        success: false,
-        message: "Invalid email or password.",
-      });
     }
-
     const refreshTokenId = crypto.randomUUID();
     const accessToken = signAccessToken(user);
-    const refreshToken = signRefreshToken(user, refreshTokenId);
+    const refreshToken = signRefreshToken(
+      user,
+      refreshTokenId,
+      req.body.remember !== false,
+    );
 
     const userAgent = req.headers["user-agent"] || "";
     const device = parseDeviceInfo(userAgent);
@@ -543,7 +586,7 @@ export async function login(req, res) {
       type: "LOGIN_SUCCESS",
     });
 
-    setAuthCookies(res, accessToken, refreshToken);
+    setAuthCookies(res, accessToken, refreshToken, req.body.remember !== false);
 
     return res.status(200).json({
       success: true,
@@ -551,8 +594,8 @@ export async function login(req, res) {
       user: safeUser(user),
       accessToken,
     });
-  } catch {
-    return res.status(500).json({ success: false, message: "Login failed." });
+  } catch (error) {
+    return methodError(res, error);
   }
 }
 
@@ -718,7 +761,11 @@ export async function refresh(req, res) {
 
     const nextRefreshTokenId = crypto.randomUUID();
     const nextAccessToken = signAccessToken(user);
-    const nextRefreshToken = signRefreshToken(user, nextRefreshTokenId);
+    const nextRefreshToken = signRefreshToken(
+      user,
+      nextRefreshTokenId,
+      payload.remember !== false,
+    );
 
     await Session.findOneAndUpdate(
       {
@@ -763,7 +810,12 @@ export async function refresh(req, res) {
       type: "REFRESH_SUCCESS",
     });
 
-    setAuthCookies(res, nextAccessToken, nextRefreshToken);
+    setAuthCookies(
+      res,
+      nextAccessToken,
+      nextRefreshToken,
+      payload.remember !== false,
+    );
 
     return res.status(200).json({
       success: true,

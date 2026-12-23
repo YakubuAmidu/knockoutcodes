@@ -99,7 +99,7 @@ const emailSegmentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-emailSegmentSchema.pre("validate", function (next) {
+emailSegmentSchema.pre("validate", function () {
   if (this.name) this.name = String(this.name).trim();
 
   if (this.description) {
@@ -109,8 +109,6 @@ emailSegmentSchema.pre("validate", function (next) {
   if (this.rules?.tags) {
     this.rules.tags = normalizeTags(this.rules.tags);
   }
-
-  next();
 });
 
 emailSegmentSchema.index({ type: 1, status: 1 });

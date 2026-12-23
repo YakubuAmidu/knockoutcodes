@@ -262,20 +262,18 @@ const emailCampaignSchema = new mongoose.Schema(
 /**
  * Validates scheduling, audience, and campaign totals before saving.
  */
-emailCampaignSchema.pre("validate", function (next) {
+emailCampaignSchema.pre("validate", function () {
   if (this.audienceType !== "manual") {
     this.manualRecipients = [];
   }
 
   if (this.status === "scheduled") {
     if (!this.scheduledFor) {
-      return next(
-        new Error("scheduledFor is required when campaign is scheduled"),
-      );
+      throw new Error("scheduledFor is required when campaign is scheduled");
     }
 
     if (this.scheduledFor <= new Date()) {
-      return next(new Error("scheduledFor must be a future date"));
+      throw new Error("scheduledFor must be a future date");
     }
   }
 
@@ -288,10 +286,8 @@ emailCampaignSchema.pre("validate", function (next) {
   }
 
   if (this.totalSent + this.totalFailed > this.totalRecipients) {
-    return next(new Error("Sent + Failed cannot exceed totalRecipients"));
+    throw new Error("Sent + Failed cannot exceed totalRecipients");
   }
-
-  next();
 });
 
 /**

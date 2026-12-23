@@ -323,7 +323,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
       },
       { $set: data },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).lean();
@@ -359,7 +359,7 @@ export const deleteProduct = asyncHandler(async (req, res) => {
         isActive: false,
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
 
   if (!product) {

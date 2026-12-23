@@ -186,7 +186,7 @@ export const updateLessonProgress = async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           upsert: true,
           runValidators: true,
         },
@@ -222,7 +222,7 @@ export const updateLessonProgress = async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
       },

@@ -541,13 +541,17 @@ export function AuthProvider({ children }) {
       const mode = options.remember === false ? "session" : "local";
 
       try {
-        setInitializing(true);
         await ensureCsrf();
 
-        const { data } = await axiosInstance.post("/auth/login", credentials);
+        const { data } = await axiosInstance.post(
+          options.passkey ? "/auth/passkey/login" : "/auth/login",
+          { ...credentials, remember: mode === "local" },
+        );
 
         if (data?.accessToken) {
-          localStorage.setItem("token", data.accessToken);
+          safeRemove(localStorage, "token");
+          safeRemove(sessionStorage, "token");
+          safeSet(getStorage(mode), "token", data.accessToken);
         }
 
         let loggedInUser = extractUser(data);
@@ -627,7 +631,6 @@ export function AuthProvider({ children }) {
       const mode = options.remember === false ? "session" : "local";
 
       try {
-        setInitializing(true);
         await ensureCsrf();
 
         await axiosInstance.post("/auth/register", payload);

@@ -76,7 +76,7 @@ const reviewSchema = new mongoose.Schema(
   },
 );
 
-reviewSchema.pre("validate", function (next) {
+reviewSchema.pre("validate", function () {
   const hasCourse = Boolean(this.course);
   const hasProduct = Boolean(this.product);
   const hasMembership = Boolean(this.membership);
@@ -86,44 +86,34 @@ reviewSchema.pre("validate", function (next) {
   ).length;
 
   if (targetCount !== 1) {
-    return next(
-      new Error(
+    throw new Error(
         "Review must belong to exactly one course, product, or membership.",
-      ),
-    );
+      );
   }
 
   if (this.reviewType === "course" && !hasCourse) {
-    return next(new Error("Course review must include a course."));
+    throw new Error("Course review must include a course.");
   }
 
   if (this.reviewType === "product" && !hasProduct) {
-    return next(new Error("Product review must include a product."));
+    throw new Error("Product review must include a product.");
   }
 
   if (this.reviewType === "membership" && !hasMembership) {
-    return next(new Error("Membership review must include a membership."));
+    throw new Error("Membership review must include a membership.");
   }
 
   if (this.reviewType === "course" && (hasProduct || hasMembership)) {
-    return next(
-      new Error("Course review cannot include product or membership."),
-    );
+    throw new Error("Course review cannot include product or membership.");
   }
 
   if (this.reviewType === "product" && (hasCourse || hasMembership)) {
-    return next(
-      new Error("Product review cannot include course or membership."),
-    );
+    throw new Error("Product review cannot include course or membership.");
   }
 
   if (this.reviewType === "membership" && (hasCourse || hasProduct)) {
-    return next(
-      new Error("Membership review cannot include course or product."),
-    );
+    throw new Error("Membership review cannot include course or product.");
   }
-
-  return next();
 });
 
 /**

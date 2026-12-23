@@ -219,7 +219,7 @@ const emailSubscriberSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-emailSubscriberSchema.pre("validate", function (next) {
+emailSubscriberSchema.pre("validate", function () {
   if (this.email) {
     this.email = String(this.email).trim().toLowerCase();
   }
@@ -261,8 +261,6 @@ emailSubscriberSchema.pre("validate", function (next) {
   if (Array.isArray(this.activityLog) && this.activityLog.length > 50) {
     this.activityLog = this.activityLog.slice(-50);
   }
-
-  next();
 });
 
 emailSubscriberSchema.methods.addActivity = function addActivity(

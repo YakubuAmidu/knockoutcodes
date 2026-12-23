@@ -1,0 +1,336 @@
+.kc-access {
+  --gold: #edbb88;
+  --muted: #b3b0ac;
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 5vw, 76px) 4%;
+  min-height: 90svh;
+  background:
+    radial-gradient(ellipse at 23% 40%, #251d17, transparent 58%), #090909;
+  color: #fffaf4;
+  font:
+    15px/1.5 Inter,
+    Arial,
+    sans-serif;
+  text-align: left;
+  color-scheme: dark;
+}
+.kc-access * {
+  box-sizing: border-box;
+}
+.kc-access .ka-layout {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  width: min(1080px, 100%);
+  background: #141414;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 70px #0006;
+}
+.kc-access aside {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 44px 9%;
+  background: linear-gradient(140deg, #211b17, #0b0a09 60%, #211711);
+  min-height: 630px;
+}
+.kc-access a,
+.kc-access button {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 600;
+}
+.kc-access a:hover {
+  text-decoration: underline;
+}
+.kc-access button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.kc-access button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.kc-access :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.kc-access .ka-brand {
+  display: flex;
+  align-items: center;
+  font:
+    bold italic 20px Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.8px;
+  color: white;
+  width: fit-content;
+}
+.ka-brand i {
+  width: 8px;
+  height: 21px;
+  background: var(--gold);
+  box-shadow:
+    11px 0 var(--gold),
+    22px 0 var(--gold);
+  transform: skew(-20deg);
+  margin: 0 34px 0 4px;
+}
+.ka-brand span,
+.ka-copy span {
+  color: var(--gold);
+}
+.ka-art {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 41%;
+  transform: translateY(-50%);
+  z-index: -1;
+}
+.kc-access small {
+  font:
+    bold 11px/1.6 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.ka-copy strong {
+  display: block;
+  margin-top: 12px;
+  font:
+    italic 900 clamp(38px, 4.3vw, 55px)/0.94 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -3px;
+  text-transform: uppercase;
+}
+.ka-panel {
+  padding: 45px clamp(28px, 6vw, 86px) 32px;
+  min-width: 0;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+.ka-panel h1 {
+  font:
+    750 clamp(31px, 3.4vw, 44px)/1.08 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -1.7px;
+  margin: 10px 0;
+  color: inherit;
+}
+.ka-panel p {
+  color: var(--muted);
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ka-panel form,
+.ka-settings {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.ka-panel label {
+  display: block;
+  color: #efebe7;
+  font:
+    600 14px/1.4 Inter,
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+.ka-panel input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  background: #202020;
+  padding: 13px 15px;
+  font:
+    16px/1.4 Inter,
+    Arial,
+    sans-serif;
+  min-height: 49px;
+  color: white;
+  border: 1px solid #3b3937;
+  margin: 7px 0 0;
+  box-shadow: none;
+}
+.ka-panel .ka-secret input:not([type="checkbox"]) {
+  padding-right: 52px;
+}
+.ka-secret {
+  position: relative;
+}
+.ka-panel .ka-secret button {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  color: #d5c9be;
+}
+.ka-panel .ka-primary,
+.ka-panel .ka-alt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  transition: filter 0.18s;
+  background: linear-gradient(105deg, #f0c699, #da9c63);
+  color: #20160c;
+  font-weight: 700;
+}
+.ka-panel .ka-alt {
+  background: #23211f;
+  box-shadow: inset 0 0 0 1px #5a493a;
+  color: #f7e7d8;
+}
+.ka-panel .ka-primary:hover,
+.ka-panel .ka-alt:hover {
+  filter: brightness(1.12);
+}
+.ka-or,
+.ka-between,
+.ka-between label,
+.ka-panel footer,
+.ka-fine,
+.ka-panel footer a,
+.ka-rules {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.ka-or {
+  margin: 17px 0;
+  gap: 12px;
+  color: var(--muted);
+}
+.ka-or:before,
+.ka-or:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #353432;
+}
+.ka-between {
+  justify-content: space-between;
+}
+.ka-between input {
+  accent-color: var(--gold);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.ka-rules,
+.ka-fine,
+.ka-switch,
+.ka-panel footer {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ka-rules {
+  margin-top: -6px;
+  gap: 5px 12px;
+}
+.ka-ok {
+  color: #a5dcae;
+}
+.ka-switch {
+  text-align: center;
+  margin: 21px 0 12px;
+  font-size: 14px;
+}
+.ka-fine {
+  justify-content: center;
+  gap: 4px;
+}
+.ka-panel footer {
+  margin-top: 24px;
+  padding: 16px 0 0;
+  gap: 15px;
+  border-top: 1px solid #343230;
+  background: transparent;
+}
+.ka-panel footer a {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ka-panel footer a:first-child {
+  margin-right: auto;
+}
+.ka-panel [role="alert"],
+.ka-note {
+  border-radius: 10px;
+  background: #35201e;
+  padding: 12px;
+  color: #ffc7ba;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.ka-note {
+  background: #2b241d;
+  color: #ffe0bd;
+  margin: 0 0 15px;
+}
+.ka-panel code {
+  font-family: Inter, sans-serif;
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  margin: 6px 0;
+}
+.ka-panel img {
+  max-width: 100%;
+  justify-self: center;
+}
+@media (max-width: 800px) {
+  .kc-access {
+    padding: 20px 4%;
+  }
+  .kc-access .ka-layout {
+    grid-template-columns: 100%;
+    max-width: 540px;
+  }
+  .kc-access aside {
+    min-height: auto;
+    padding: 24px 6%;
+    background: linear-gradient(110deg, #2e2118, #13110f);
+  }
+  .ka-copy,
+  .ka-art {
+    display: none;
+  }
+  .ka-panel {
+    padding: 26px 6%;
+  }
+  .kc-access .ka-brand {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-access * {
+    transition: none !important;
+  }
+}

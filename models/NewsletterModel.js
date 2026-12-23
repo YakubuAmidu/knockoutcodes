@@ -118,7 +118,7 @@ newsletterSchema.index({ isActive: 1, createdAt: -1 });
 newsletterSchema.index({ source: 1, createdAt: -1 });
 newsletterSchema.index({ email: 1, isActive: 1 });
 
-newsletterSchema.pre("save", function (next) {
+newsletterSchema.pre("save", function () {
   if (this.isModified("isActive")) {
     if (this.isActive) {
       this.unsubscribedAt = null;
@@ -130,8 +130,6 @@ newsletterSchema.pre("save", function (next) {
       this.unsubscribedAt = new Date();
     }
   }
-
-  next();
 });
 
 newsletterSchema.set("toJSON", {

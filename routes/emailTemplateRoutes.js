@@ -1,6 +1,6 @@
 // routes/emailTemplateRoutes.js
 import express from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 import {
   createEmailTemplate,

@@ -676,7 +676,7 @@ export default function Footer() {
               <h4>Explore</h4>
               <ul>
                 <li>
-                  <Link to="/home">Home</Link>
+                  <Link to="/">Home</Link>
                 </li>
                 <li>
                   <Link to="/products">Shop</Link>
@@ -685,7 +685,7 @@ export default function Footer() {
                   <Link to="/courses">Courses</Link>
                 </li>
                 <li>
-                  <Link to="/ebook">Ebooks</Link>
+                  <Link to="/ebooks">Ebooks</Link>
                 </li>
               </ul>
             </Col>
@@ -701,7 +701,7 @@ export default function Footer() {
                   <Link to="/faq">FAQ</Link>
                 </li>
                 <li>
-                  <Link to="/coaching">Coaching</Link>
+                  <Link to="/coachings">Coaching</Link>
                 </li>
               </ul>
             </Col>

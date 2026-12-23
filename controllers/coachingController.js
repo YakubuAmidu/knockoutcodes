@@ -687,7 +687,7 @@ export const getCoachingById = async (req, res) => {
         $inc: { viewCount: 1 },
         $set: { adminViewedAt: new Date() },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     )
       .select("-__v")
       .lean();
@@ -971,7 +971,7 @@ export const updateCoaching = async (req, res) => {
       req.params.id,
       allowed,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     )

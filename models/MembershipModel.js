@@ -271,7 +271,7 @@ const membershipSchema = new mongoose.Schema(
   },
 );
 
-membershipSchema.pre("validate", function (next) {
+membershipSchema.pre("validate", function () {
   if (this.membershipId) {
     this.membershipId = normalizeLevel(this.membershipId);
   }
@@ -301,93 +301,79 @@ membershipSchema.pre("validate", function (next) {
 
   this.rating = Math.max(0, Math.min(5, Number(this.rating || 0)));
   this.enrolled = Math.max(0, Math.floor(Number(this.enrolled || 0)));
-
-  next();
 });
 
-membershipSchema.pre("save", async function (next) {
-  try {
-    if (
-      this.isModified("membershipId") ||
-      this.isModified("title") ||
-      !this.slug
-    ) {
-      this.slug = await createUniqueSlug(this, this.membershipId || this.title);
-    }
-
-    next();
-  } catch (error) {
-    next(error);
+membershipSchema.pre("save", async function () {
+  if (
+    this.isModified("membershipId") ||
+    this.isModified("title") ||
+    !this.slug
+  ) {
+    this.slug = await createUniqueSlug(this, this.membershipId || this.title);
   }
 });
 
-membershipSchema.pre("findOneAndUpdate", async function (next) {
-  try {
-    const update = this.getUpdate() || {};
-    const $set = update.$set || update;
+membershipSchema.pre("findOneAndUpdate", async function () {
+  const update = this.getUpdate() || {};
+  const $set = update.$set || update;
 
-    delete $set.createdBy;
+  delete $set.createdBy;
 
-    if ($set.membershipId) {
-      $set.membershipId = normalizeLevel($set.membershipId);
+  if ($set.membershipId) {
+    $set.membershipId = normalizeLevel($set.membershipId);
+  }
+
+  if ($set.accessLevel) {
+    $set.accessLevel = normalizeLevel($set.accessLevel);
+  }
+
+  if (!$set.accessLevel && $set.membershipId) {
+    $set.accessLevel = $set.membershipId;
+  }
+
+  if (!$set.monthlyPriceLabel && $set.priceLabel) {
+    $set.monthlyPriceLabel = $set.priceLabel;
+  }
+
+  if (!$set.stripePriceId && $set.stripePriceIdMonthly) {
+    $set.stripePriceId = $set.stripePriceIdMonthly;
+  }
+
+  if (Array.isArray($set.meta)) {
+    $set.meta = $set.meta
+      .map((item) => sanitizeText(item))
+      .filter(Boolean)
+      .slice(0, 12);
+  }
+
+  if ($set.rating !== undefined) {
+    $set.rating = Math.max(0, Math.min(5, Number($set.rating || 0)));
+  }
+
+  if ($set.enrolled !== undefined) {
+    $set.enrolled = Math.max(0, Math.floor(Number($set.enrolled || 0)));
+  }
+
+  if ($set.membershipId || $set.title) {
+    const existing = await this.model
+      .findOne(this.getQuery())
+      .select("_id membershipId title");
+
+    if (existing) {
+      const baseValue =
+        $set.membershipId ||
+        existing.membershipId ||
+        $set.title ||
+        existing.title;
+      $set.slug = await createUniqueSlug(existing, baseValue);
     }
+  }
 
-    if ($set.accessLevel) {
-      $set.accessLevel = normalizeLevel($set.accessLevel);
-    }
-
-    if (!$set.accessLevel && $set.membershipId) {
-      $set.accessLevel = $set.membershipId;
-    }
-
-    if (!$set.monthlyPriceLabel && $set.priceLabel) {
-      $set.monthlyPriceLabel = $set.priceLabel;
-    }
-
-    if (!$set.stripePriceId && $set.stripePriceIdMonthly) {
-      $set.stripePriceId = $set.stripePriceIdMonthly;
-    }
-
-    if (Array.isArray($set.meta)) {
-      $set.meta = $set.meta
-        .map((item) => sanitizeText(item))
-        .filter(Boolean)
-        .slice(0, 12);
-    }
-
-    if ($set.rating !== undefined) {
-      $set.rating = Math.max(0, Math.min(5, Number($set.rating || 0)));
-    }
-
-    if ($set.enrolled !== undefined) {
-      $set.enrolled = Math.max(0, Math.floor(Number($set.enrolled || 0)));
-    }
-
-    if ($set.membershipId || $set.title) {
-      const existing = await this.model
-        .findOne(this.getQuery())
-        .select("_id membershipId title");
-
-      if (existing) {
-        const baseValue =
-          $set.membershipId ||
-          existing.membershipId ||
-          $set.title ||
-          existing.title;
-        $set.slug = await createUniqueSlug(existing, baseValue);
-      }
-    }
-
-    if (update.$set) {
-      update.$set = $set;
-      this.setUpdate(update);
-    } else {
-      this.setUpdate($set);
-    }
-
-    next();
-  } catch (error) {
-    next(error);
+  if (update.$set) {
+    update.$set = $set;
+    this.setUpdate(update);
+  } else {
+    this.setUpdate($set);
   }
 });
 

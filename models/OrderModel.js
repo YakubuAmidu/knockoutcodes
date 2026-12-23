@@ -225,7 +225,7 @@ const orderSchema = new mongoose.Schema(
 /* =========================================================
    NORMALIZATION + TOTAL SAFETY
 ========================================================= */
-orderSchema.pre("validate", function (next) {
+orderSchema.pre("validate", function () {
   const subtotal = Number(this.subtotal || 0);
   const discount = Number(this.discount || 0);
 
@@ -239,8 +239,6 @@ orderSchema.pre("validate", function (next) {
   if (this.couponCode) {
     this.couponCode = String(this.couponCode).trim().toUpperCase();
   }
-
-  next();
 });
 
 /* =========================================================

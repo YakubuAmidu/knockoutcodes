@@ -72,6 +72,7 @@ function isAuthEndpoint(url = "") {
 
   return (
     cleanUrl.includes("/auth/login") ||
+    cleanUrl.includes("/auth/passkey/") ||
     cleanUrl.includes("/auth/register") ||
     cleanUrl.includes("/auth/csrf") ||
     cleanUrl.includes("/auth/refresh") ||
@@ -154,6 +155,7 @@ axiosInstance.interceptors.request.use(
     const token =
       storedUser?.token ||
       storedUser?.accessToken ||
+      sessionStorage.getItem("token") ||
       localStorage.getItem("token") ||
       localStorage.getItem("accessToken");
 

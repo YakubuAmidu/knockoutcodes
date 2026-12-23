@@ -293,32 +293,26 @@ userSchema.index({ isDeleted: 1, createdAt: -1 });
 /* =========================
    Middleware
 ========================= */
-userSchema.pre("save", async function hashPassword(next) {
-  try {
-    if (!this.isModified("password")) return next();
+userSchema.pre("save", async function hashPassword() {
+  if (!this.isModified("password")) return;
 
-    const plainPassword = String(this.password || "");
+  const plainPassword = String(this.password || "");
 
-    if (plainPassword.length < PASSWORD_MIN_LENGTH) {
-      return next(new Error("Password must be at least 8 characters."));
-    }
+  if (plainPassword.length < PASSWORD_MIN_LENGTH) {
+    throw new Error("Password must be at least 8 characters.");
+  }
 
-    const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
-    const newHashedPassword = await bcrypt.hash(plainPassword, salt);
+  const salt = await bcrypt.genSalt(BCRYPT_ROUNDS);
+  const newHashedPassword = await bcrypt.hash(plainPassword, salt);
 
-    this.password = newHashedPassword;
-    this.passwordChangedAt = new Date();
+  this.password = newHashedPassword;
+  this.passwordChangedAt = new Date();
 
-    if (Array.isArray(this.passwordHistory)) {
-      this.passwordHistory = this.passwordHistory.slice(
-        0,
-        PASSWORD_HISTORY_LIMIT,
-      );
-    }
-
-    return next();
-  } catch (error) {
-    return next(error);
+  if (Array.isArray(this.passwordHistory)) {
+    this.passwordHistory = this.passwordHistory.slice(
+      0,
+      PASSWORD_HISTORY_LIMIT,
+    );
   }
 });
 

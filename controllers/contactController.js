@@ -499,7 +499,7 @@ export const updateContact = async (req, res) => {
     );
 
     const updated = await Contact.findByIdAndUpdate(id, patch, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

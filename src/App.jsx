@@ -40,6 +40,7 @@ const Courses = lazy(() => import("./pages/Courses.jsx"));
 const Faq = lazy(() => import("./pages/Faq.jsx"));
 const Ebook = lazy(() => import("./pages/Ebook.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
+const SignInMethods = lazy(() => import("./pages/SignInMethods.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
 const Register = lazy(() => import("./pages/Register.jsx"));
 const BlogDetail = lazy(() => import("./pages/BlogDetail.jsx"));
@@ -294,6 +295,7 @@ function AppShell() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/product/success" element={<ProductSuccess />} />
+            <Route path="/sign-in-methods" element={<SignInMethods />} />
             <Route path="/user-profile" element={<UserProfile />} />
             <Route path="/course-player/:courseId" element={<CoursePlayer />} />
             <Route path="/dashboard/my-orders" element={<MyOrders />} />

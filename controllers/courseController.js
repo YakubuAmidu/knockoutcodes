@@ -400,7 +400,7 @@ export const updateCourse = async (req, res) => {
       id,
       { $set: updateData },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         context: "query",
       },

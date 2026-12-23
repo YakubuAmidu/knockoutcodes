@@ -145,7 +145,7 @@ const enrollmentSchema = new mongoose.Schema(
    CLEANUP
 ====================================================== */
 
-enrollmentSchema.pre("validate", function (next) {
+enrollmentSchema.pre("validate", function () {
   if (this.currency) {
     this.currency = String(this.currency).trim().toUpperCase();
   }
@@ -162,8 +162,6 @@ enrollmentSchema.pre("validate", function (next) {
   if (this.expiresAt && new Date(this.expiresAt).getTime() < Date.now()) {
     this.status = "expired";
   }
-
-  next();
 });
 
 /* ======================================================

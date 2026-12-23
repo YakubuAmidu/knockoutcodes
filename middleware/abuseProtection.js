@@ -1,5 +1,5 @@
 // middleware/abuseProtection.js
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import slowDown from "express-slow-down";
 
 /**

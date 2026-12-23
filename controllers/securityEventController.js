@@ -91,7 +91,7 @@ export async function updateSecurityEventReview(req, res) {
       reviewedBy: req.user?._id || null,
       reviewedAt: new Date(),
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!event) {
@@ -157,7 +157,7 @@ export async function deactivateUserFromSecurityEvent(req, res) {
   const user = await User.findByIdAndUpdate(
     event.user,
     { isActive: false },
-    { new: true },
+    { returnDocument: "after" },
   ).select("name email role isActive");
 
   await SecurityEvent.findByIdAndUpdate(id, {
@@ -215,7 +215,7 @@ export async function blockIpFromSecurityEvent(req, res) {
       unblockedAt: null,
       isActive: true,
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
   );
 
   await SecurityEvent.findByIdAndUpdate(id, {
@@ -266,7 +266,7 @@ export async function unblockIpFromSecurityEvent(req, res) {
       unblockedBy: req.user?._id || null,
       unblockedAt: new Date(),
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   await SecurityEvent.findByIdAndUpdate(id, {

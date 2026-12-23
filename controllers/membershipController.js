@@ -465,7 +465,7 @@ export const updateMembership = async (req, res) => {
       query,
       { $set: safeUpdate },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).lean();

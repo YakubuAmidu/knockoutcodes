@@ -55,7 +55,7 @@ const emailUnsubscribeSchema = new mongoose.Schema(
 /**
  * Normalizes unsubscribe data before saving.
  */
-emailUnsubscribeSchema.pre("validate", function (next) {
+emailUnsubscribeSchema.pre("validate", function () {
   if (this.email) {
     this.email = String(this.email).trim().toLowerCase();
   }
@@ -63,8 +63,6 @@ emailUnsubscribeSchema.pre("validate", function (next) {
   if (!this.unsubscribedAt) {
     this.unsubscribedAt = new Date();
   }
-
-  next();
 });
 
 /**

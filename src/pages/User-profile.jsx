@@ -1461,6 +1461,7 @@ export default function UserProfile() {
                 {showPassword ? "Close Password" : "Change Password"}
               </GhostButton>
 
+              <GhostButton $t={t} type="button" onClick={()=>navigate("/sign-in-methods")}>Passkeys &amp; Authy</GhostButton>
               <GhostButton $t={t} type="button" onClick={openManageDevices}>
                 Manage Devices
               </GhostButton>

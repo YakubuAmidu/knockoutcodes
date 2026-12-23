@@ -354,7 +354,7 @@ export const createCheckoutSession = async (req, res) => {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         setDefaultsOnInsert: true,
       },
@@ -610,7 +610,7 @@ export const stripeWebhook = async (req, res) => {
                 },
                 {
                   upsert: true,
-                  new: true,
+                  returnDocument: "after",
                   runValidators: true,
                   setDefaultsOnInsert: true,
                 },
@@ -706,7 +706,7 @@ export const stripeWebhook = async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         },
       );
@@ -735,7 +735,7 @@ export const stripeWebhook = async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         },
       );
@@ -922,7 +922,7 @@ export const confirmCheckoutSession = async (req, res) => {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         setDefaultsOnInsert: true,
       },
@@ -1093,7 +1093,7 @@ export const switchMembershipPlan = async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).lean();
@@ -1171,7 +1171,7 @@ export const cancelMySubscription = async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).lean();
@@ -1485,7 +1485,7 @@ export const updateSubscriptionAdmin = async (req, res) => {
       id,
       { $set: update },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     )

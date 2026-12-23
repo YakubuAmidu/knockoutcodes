@@ -6,7 +6,7 @@ import securityHeaders from "./config/helmet.js";
 import morgan from "morgan";
 import compression from "compression";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import hpp from "hpp";
 import createError from "http-errors";
 import process from "node:process";

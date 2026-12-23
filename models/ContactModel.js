@@ -132,7 +132,7 @@ const contactSchema = new mongoose.Schema(
 /* =========================================================
    NORMALIZATION + THREAD SAFETY
 ========================================================= */
-contactSchema.pre("validate", function (next) {
+contactSchema.pre("validate", function () {
   if (this.name) this.name = String(this.name).trim();
   if (this.email) this.email = String(this.email).trim().toLowerCase();
   if (this.phone)
@@ -142,11 +142,9 @@ contactSchema.pre("validate", function (next) {
   if (this.subject) this.subject = String(this.subject).trim();
   if (this.message) this.message = String(this.message).trim();
   if (this.replyNote) this.replyNote = String(this.replyNote).trim();
-
-  next();
 });
 
-contactSchema.pre("save", function (next) {
+contactSchema.pre("save", function () {
   if (Array.isArray(this.messages) && this.messages.length > 0) {
     const lastMessage = this.messages[this.messages.length - 1];
 
@@ -160,8 +158,6 @@ contactSchema.pre("save", function (next) {
   if (this.lastSender === "admin") {
     this.replied = true;
   }
-
-  next();
 });
 
 /* =========================================================

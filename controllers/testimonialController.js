@@ -340,7 +340,7 @@ export async function updateTestimonial(req, res) {
     }
 
     const testimonial = await Testimonial.findByIdAndUpdate(id, payload, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     })
       .populate("user", userPublicFields)
@@ -433,7 +433,7 @@ export async function approveTestimonial(req, res) {
     const testimonial = await Testimonial.findByIdAndUpdate(
       id,
       { approved: Boolean(approved) },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     )
       .populate("user", userPublicFields)
       .lean();

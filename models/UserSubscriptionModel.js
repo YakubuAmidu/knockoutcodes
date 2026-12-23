@@ -136,15 +136,13 @@ const userSubscriptionSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-userSubscriptionSchema.pre("validate", function (next) {
+userSubscriptionSchema.pre("validate", function () {
   this.membershipId = normalizeLevel(this.membershipId);
   this.accessLevel = normalizeLevel(this.accessLevel);
 
   if (!this.accessLevel && this.membershipId) {
     this.accessLevel = this.membershipId;
   }
-
-  next();
 });
 
 userSubscriptionSchema.methods.isActive = function () {
@@ -175,9 +173,8 @@ userSubscriptionSchema.index(
   { stripeSubscriptionId: 1 },
   {
     unique: true,
-    sparse: true,
     partialFilterExpression: {
-      stripeSubscriptionId: { $type: "string", $ne: "" },
+      stripeSubscriptionId: { $type: "string", $gt: "" },
     },
   },
 );

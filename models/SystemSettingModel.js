@@ -52,7 +52,7 @@ const systemSettingSchema = new mongoose.Schema(
 
 systemSettingSchema.index({ updatedAt: -1 });
 
-systemSettingSchema.pre("validate", function (next) {
+systemSettingSchema.pre("validate", function () {
   this.maintenanceTitle =
     sanitizeText(this.maintenanceTitle) || DEFAULT_MAINTENANCE_TITLE;
 
@@ -60,8 +60,6 @@ systemSettingSchema.pre("validate", function (next) {
     sanitizeText(this.maintenanceMessage) || DEFAULT_MAINTENANCE_MESSAGE;
 
   this.allowAdminAccess = this.allowAdminAccess !== false;
-
-  next();
 });
 
 const SystemSetting =

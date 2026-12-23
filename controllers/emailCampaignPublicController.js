@@ -113,7 +113,7 @@ export async function unsubscribeEmail(req, res, next) {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         upsert: true,
         setDefaultsOnInsert: true,
       },

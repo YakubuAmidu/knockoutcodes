@@ -155,7 +155,7 @@ blogSchema.index({ featured: 1, isPublished: 1 });
 blogSchema.index({ author: 1, createdAt: -1 });
 blogSchema.index({ tags: 1 });
 
-blogSchema.pre("save", function (next) {
+blogSchema.pre("save", function () {
   if (!this.slug && this.title) {
     this.slug = makeSlug(this.title);
   }
@@ -177,11 +177,9 @@ blogSchema.pre("save", function (next) {
   if (!this.isPublished) {
     this.publishedAt = null;
   }
-
-  next();
 });
 
-blogSchema.pre("findOneAndUpdate", function (next) {
+blogSchema.pre("findOneAndUpdate", function () {
   const update = this.getUpdate() || {};
   const $set = update.$set || {};
 
@@ -217,8 +215,6 @@ blogSchema.pre("findOneAndUpdate", function (next) {
   } else {
     this.setUpdate(finalSet);
   }
-
-  next();
 });
 
 const Blog = mongoose.models.Blog || mongoose.model("Blog", blogSchema);

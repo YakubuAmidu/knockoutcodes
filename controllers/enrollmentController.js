@@ -664,7 +664,7 @@ export const stripeWebhookHandler = async (req, res) => {
         },
         {
           upsert: true,
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         },
       );
@@ -683,7 +683,7 @@ export const stripeWebhookHandler = async (req, res) => {
               status: "cancelled",
             },
           },
-          { new: true },
+          { returnDocument: "after" },
         );
       }
     }
@@ -701,7 +701,7 @@ export const stripeWebhookHandler = async (req, res) => {
               status: "cancelled",
             },
           },
-          { new: true },
+          { returnDocument: "after" },
         );
       }
     }
@@ -843,7 +843,7 @@ export const verifyStripeEnrollment = async (req, res) => {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -969,7 +969,7 @@ export const updateEnrollmentAdmin = async (req, res) => {
       id,
       { $set: update },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     )

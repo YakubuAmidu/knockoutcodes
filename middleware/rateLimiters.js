@@ -1,5 +1,5 @@
 // middleware/rateLimiters.js
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 /**
  * Single source of truth for ALL rate limiters.

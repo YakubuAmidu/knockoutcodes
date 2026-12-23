@@ -614,7 +614,7 @@ export const markOrderAsSeen = async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       { $set: { isSeenByAdmin: true } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).populate("user", "name email");
     emitOrderRealtime(order, "seen");
 
@@ -1096,7 +1096,7 @@ export const confirmProductOrder = async (req, res) => {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );

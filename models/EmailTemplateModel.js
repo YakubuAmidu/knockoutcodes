@@ -155,7 +155,7 @@ const emailTemplateSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-emailTemplateSchema.pre("validate", function (next) {
+emailTemplateSchema.pre("validate", function () {
   this.name = cleanTemplateString(this.name, 120);
   this.subject = cleanTemplateString(this.subject, 180);
   this.previewText = cleanTemplateString(this.previewText, 220);
@@ -188,8 +188,6 @@ emailTemplateSchema.pre("validate", function (next) {
   if (this.isModified() && !this.isNew) {
     this.version += 1;
   }
-
-  next();
 });
 
 emailTemplateSchema.index({ category: 1, status: 1, isActive: 1 });

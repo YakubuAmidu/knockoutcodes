@@ -328,20 +328,17 @@ function normalizeCourseAccess(doc) {
    ⚙️ MODEL MIDDLEWARE
 ====================================================== */
 
-courseSchema.pre("validate", function (next) {
+courseSchema.pre("validate", function () {
   normalizeCourseAccess(this);
-  next();
 });
 
-courseSchema.pre("save", function (next) {
+courseSchema.pre("save", function () {
   if (this.isModified("title") || !this.slug) {
     this.slug = generateSlug(this.title);
   }
-
-  next();
 });
 
-courseSchema.pre("findOneAndUpdate", async function (next) {
+courseSchema.pre("findOneAndUpdate", async function () {
   const update = this.getUpdate() || {};
   const $set = update.$set || update;
 
@@ -389,8 +386,6 @@ courseSchema.pre("findOneAndUpdate", async function (next) {
   } else {
     this.setUpdate($set);
   }
-
-  next();
 });
 
 /* ======================================================

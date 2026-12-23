@@ -1,5 +1,5 @@
 // middleware/newsletterRateLimit.js
-import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 const jsonHandler = (message) => ({
   success: false,

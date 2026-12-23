@@ -153,7 +153,7 @@ function cleanResources(resources = []) {
     .slice(0, 20);
 }
 
-lessonSchema.pre("validate", function (next) {
+lessonSchema.pre("validate", function () {
   this.title = String(this.title || "").trim();
   this.description = String(this.description || "").trim();
   this.videoUrl = String(this.videoUrl || "").trim();
@@ -166,11 +166,9 @@ lessonSchema.pre("validate", function (next) {
   if (this.isModified("title") || !this.slug) {
     this.slug = generateSlug(this.title);
   }
-
-  next();
 });
 
-lessonSchema.pre("findOneAndUpdate", function (next) {
+lessonSchema.pre("findOneAndUpdate", function () {
   const update = this.getUpdate() || {};
   const $set = update.$set || {};
 
@@ -223,7 +221,6 @@ lessonSchema.pre("findOneAndUpdate", function (next) {
   }
 
   this.setUpdate(nextUpdate);
-  next();
 });
 
 lessonSchema.index({ course: 1, order: 1 });

@@ -1,3 +1,6 @@
+import { rateLimit } from "express-rate-limit";
+import { security, passkeyOptions } from "../controllers/signInMethods.js";
+import { keyLogin } from "../controllers/authController.js";
 // routes/authRoutes.js
 import express from "express";
 import {
@@ -19,6 +22,42 @@ import { authShield } from "../middleware/securityShield.js";
 const router = express.Router();
 
 router.get("/csrf", issueCsrf);
+const limit = (n) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: n,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: "Too many requests. Please try again in 15 minutes.",
+    },
+  });
+router.post(
+  [
+    "/login",
+    "/register",
+    "/resend-verification",
+    "/passkey/options",
+    "/passkey/login",
+    "/sign-in-methods",
+  ],
+  (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  },
+);
+router.post(["/register", "/resend-verification"], limit(10));
+router.post(["/login", "/passkey/options", "/passkey/login"], limit(45));
+router.post("/passkey/options", ...authShield, passkeyOptions);
+router.post("/passkey/login", ...authShield, keyLogin);
+router.post(
+  "/sign-in-methods",
+  ...authShield,
+  authRequired,
+  limit(45),
+  security,
+);
 
 /**
  * Verify email

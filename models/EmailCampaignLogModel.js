@@ -117,7 +117,7 @@ const emailCampaignLogSchema = new mongoose.Schema(
 /**
  * Normalizes email and keeps event timestamps consistent.
  */
-emailCampaignLogSchema.pre("validate", function (next) {
+emailCampaignLogSchema.pre("validate", function () {
   if (this.email) {
     this.email = String(this.email).trim().toLowerCase();
   }
@@ -171,8 +171,6 @@ emailCampaignLogSchema.pre("validate", function (next) {
   if (this.clickCount > 0 && !this.clickedAt) {
     this.clickedAt = this.lastClickedAt || new Date();
   }
-
-  next();
 });
 
 /**

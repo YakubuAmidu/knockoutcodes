@@ -84,7 +84,7 @@ const planSchema = new mongoose.Schema(
 /**
  * Generate slug before validation.
  */
-planSchema.pre("validate", function (next) {
+planSchema.pre("validate", function () {
   if (!this.slug && this.name) {
     this.slug = toSlug(this.name);
   }
@@ -92,14 +92,12 @@ planSchema.pre("validate", function (next) {
   if (this.currency) {
     this.currency = String(this.currency).trim().toLowerCase();
   }
-
-  next();
 });
 
 /**
  * Update slug when name changes through findOneAndUpdate.
  */
-planSchema.pre("findOneAndUpdate", function (next) {
+planSchema.pre("findOneAndUpdate", function () {
   const update = this.getUpdate() || {};
   const name = update.name || update?.$set?.name;
 
@@ -114,8 +112,6 @@ planSchema.pre("findOneAndUpdate", function (next) {
 
     this.setUpdate(update);
   }
-
-  next();
 });
 
 /**

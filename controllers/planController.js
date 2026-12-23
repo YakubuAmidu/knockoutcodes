@@ -151,7 +151,7 @@ export const updatePlan = async (req, res) => {
     }
 
     const plan = await Plan.findByIdAndUpdate(id, updateData, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     });
 

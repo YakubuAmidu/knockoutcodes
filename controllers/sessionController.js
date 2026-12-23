@@ -243,7 +243,7 @@ export async function upsertCurrentSession(req, res) {
           createdAt: new Date(),
         },
       },
-      { new: true, upsert: true, runValidators: true },
+      { returnDocument: "after", upsert: true, runValidators: true },
     ).select("+sessionKeyHash");
 
     return res.status(200).json({
@@ -457,7 +457,7 @@ export async function updateSessionTrustAdmin(req, res) {
     const updated = await Session.findByIdAndUpdate(
       id,
       { $set: { isTrusted: req.body.isTrusted } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).populate("user", "name email role isActive");
 
     if (!updated) {

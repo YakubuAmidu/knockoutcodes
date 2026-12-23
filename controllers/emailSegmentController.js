@@ -300,7 +300,7 @@ export async function updateEmailSegment(req, res, next) {
       req.params.id,
       payload,
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );

@@ -233,7 +233,7 @@ export const likeBlog = async (req, res) => {
     };
 
     const updatedBlog = await Blog.findByIdAndUpdate(blog._id, update, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       select: "likes unlikes likedBy unlikedBy",
     });
@@ -306,7 +306,7 @@ export const unlikeBlog = async (req, res) => {
     };
 
     const updatedBlog = await Blog.findByIdAndUpdate(blog._id, update, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       select: "likes unlikes likedBy unlikedBy",
     });
@@ -335,7 +335,7 @@ export const updateBlog = async (req, res) => {
       id,
       { $set: req.body },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     ).populate("author", "name");

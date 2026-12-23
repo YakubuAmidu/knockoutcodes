@@ -9,6 +9,11 @@ const userLinks = [
   { label: "Dashboard", to: "/user-dashboard" },
   { label: "My Profile", to: "/user-profile" },
   { label: "Contact", to: "/contact" },
+  { label: "FAQ", to: "/faq" },
+  { label: "eBooks", to: "/ebooks" },
+  { label: "Coaching", to: "/coachings" },
+  { label: "My Courses", to: "/my-courses" },
+  { label: "My Products", to: "/dashboard/products" },
 ];
 
 const UserNavbar = ({ currentUser, onLogout }) => {

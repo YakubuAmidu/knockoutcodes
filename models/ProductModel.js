@@ -143,7 +143,7 @@ const productSchema = new mongoose.Schema(
   },
 );
 
-productSchema.pre("validate", function (next) {
+productSchema.pre("validate", function () {
   if (!this.slug && this.title) {
     this.slug = toSlug(this.title);
   }
@@ -195,11 +195,9 @@ productSchema.pre("validate", function (next) {
       ),
     ].slice(0, 12);
   }
-
-  next();
 });
 
-productSchema.pre("findOneAndUpdate", function (next) {
+productSchema.pre("findOneAndUpdate", function () {
   const update = this.getUpdate() || {};
   const set = update.$set || update;
 
@@ -246,7 +244,6 @@ productSchema.pre("findOneAndUpdate", function (next) {
   }
 
   this.setUpdate(update);
-  next();
 });
 
 /* Avoid duplicate index warnings: indexes live here, not inside unique/index fields above */

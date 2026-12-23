@@ -1,6 +1,6 @@
 // middleware/productShield.js
 
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { noSqlShield, allowOnlyProductQueryKeys } from "./noSqlShield.js";
 import {
   publicRequestHardening,

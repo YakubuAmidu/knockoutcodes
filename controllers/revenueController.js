@@ -441,7 +441,7 @@ export const updateRevenueRecord = async (req, res) => {
       updates.updatedBy = req.user?._id || null;
 
       const updated = await Revenue.findByIdAndUpdate(id, updates, {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }).populate("user", "name email");
 
@@ -469,7 +469,7 @@ export const updateRevenueRecord = async (req, res) => {
     if (typeof updates.note === "string") orderUpdates.note = updates.note;
 
     const updatedOrder = await Order.findByIdAndUpdate(id, orderUpdates, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).populate("user", "name email");
 

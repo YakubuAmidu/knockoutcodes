@@ -134,7 +134,7 @@ async function acquireCampaignLock(campaignId) {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
     },
   );
 

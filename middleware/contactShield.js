@@ -112,7 +112,7 @@ async function upsertBlock(key, reason, expiresAt) {
   await AbuseBlock.findOneAndUpdate(
     { key },
     { $set: { reason, expiresAt }, $inc: { hits: 1 } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
 }
 
