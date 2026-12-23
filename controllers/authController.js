@@ -250,10 +250,29 @@ function getFrontendUrl() {
   ).replace(/\/$/, "");
 }
 
-async function sendVerificationEmail(user, rawToken) {
+async function sendVerificationEmail(user, rawToken, action) {
+  const tag = "[VERIFY_MAIL] " + action;
+  try {
+    const receipt = await submitVerificationEmail(user, rawToken);
+    if (receipt.accepted.length !== 1 || receipt.rejected.length) {
+      throw Object.assign(new Error("Recipient not accepted"), { code: "EENVELOPE" });
+    }
+    // Only record the generated ID prefix, never the recipient, URL or SMTP reply.
+    const ref = /^<([a-f0-9-]{32,36})@/i.exec(receipt.messageId)?.[1] || "unavailable";
+    console.info(tag, "accepted", "ref=" + ref);
+  } catch (error) {
+    const code = /^(EAUTH|ECONNECTION|ECONNRESET|ECONNREFUSED|ESOCKET|ETIMEDOUT|EDNS|ETLS|EENVELOPE|EMESSAGE|EPROTOCOL)$/.test(error?.code)
+      ? error.code : "MAIL_ERROR";
+    const status = Number.isInteger(error?.responseCode) ? error.responseCode : "none";
+    console.error(tag, "failed", code, "smtp=" + status);
+    throw new Error("Verification email submission failed.");
+  }
+}
+
+async function submitVerificationEmail(user, rawToken) {
   const verifyUrl = `${getFrontendUrl()}/verify-email/${rawToken}`;
 
-  await sendMail({
+  return sendMail({
     to: user.email,
     subject: "Verify your KnockoutCodes email",
     text: `Verify your email using this link: ${verifyUrl}
@@ -370,11 +389,13 @@ export async function register(req, res) {
     });
 
     try {
-      await sendVerificationEmail(user, rawToken);
+      await sendVerificationEmail(user, rawToken, "register");
     } catch (error) {
-      console.error("REGISTER_ERROR:", error?.message);
-
-      await User.findByIdAndDelete(user._id);
+      await User.deleteOne({
+        _id: user._id,
+        isEmailVerified: false,
+        emailVerificationToken: hashedToken,
+      });
 
       return res.status(500).json({
         success: false,
@@ -1332,7 +1353,7 @@ export async function resendVerificationEmail(req, res) {
       .toLowerCase();
 
     const genericMessage =
-      "If that account exists and is not verified, a new verification link has been sent.";
+      "If this address needs verification, check your inbox and spam folder for the latest link.";
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(200).json({ success: true, message: genericMessage });
@@ -1348,12 +1369,27 @@ export async function resendVerificationEmail(req, res) {
 
     const { rawToken, hashedToken } = createEmailVerificationToken();
 
-    user.emailVerificationToken = hashedToken;
-    user.emailVerificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-    await user.save({ validateBeforeSave: false });
-
-    await sendVerificationEmail(user, rawToken);
+    // Keep the existing link valid until SMTP accepts the replacement.
+    await sendVerificationEmail(user, rawToken, "resend");
+    const updated = await User.updateOne(
+      {
+        _id: user._id,
+        email,
+        isActive: { $ne: false },
+        isEmailVerified: { $ne: true },
+        emailVerificationToken: user.emailVerificationToken ?? null,
+      },
+      {
+        $set: {
+          emailVerificationToken: hashedToken,
+          emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      },
+    );
+    if (!updated.matchedCount) {
+      console.warn("[VERIFY_MAIL] resend account changed before link activation");
+      return res.status(200).json({ success: true, message: genericMessage });
+    }
 
     await logSecurityEvent(req, {
       user: user._id,

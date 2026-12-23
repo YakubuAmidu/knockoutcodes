@@ -226,6 +226,7 @@ export async function sendMail({ to, cc, bcc, subject, html, text, replyTo }) {
   } catch (error) {
     const safeError = new Error(error?.message || "Failed to send email");
     safeError.code = error?.code || "MAIL_SEND_FAILED";
+    if (Number.isInteger(error?.responseCode)) safeError.responseCode = error.responseCode;
     throw safeError;
   }
 }

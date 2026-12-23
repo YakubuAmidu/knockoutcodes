@@ -290,9 +290,11 @@ export function AccessForm({ joining = false }) {
       </p>
       {verify && !joining && (
         <div className="ka-note">
-          Check your inbox to verify your email.{" "}
+          Check the inbox and spam folder for{" "}
+          <strong style={{ overflowWrap: "anywhere" }}>{email}</strong>.{" "}
+          Look for “Verify your KnockoutCodes email”.{" "}
           <button type="button" disabled={!!busy} onClick={() => run("resend")}>
-            Resend link
+            {busy === "resend" ? "Sending…" : "Resend link"}
           </button>
         </div>
       )}
