@@ -115,6 +115,15 @@ const corsOptions = {
   optionsSuccessStatus: 204,
 };
 
+// Keep API data, authentication challenges and errors out of shared caches.
+app.use("/api/v1", (_req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store, no-cache, must-revalidate");
+  res.setHeader("Netlify-CDN-Cache-Control", "no-store");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  next();
+});
+
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 
@@ -192,30 +201,6 @@ app.get("/api/v1/debug-version", (_req, res) => {
     version: "coaching-cors-headers-fix-2026-06-23-v1",
     time: new Date().toISOString(),
   });
-});
-
-app.use((req, res, next) => {
-  const p = req.path || "";
-
-  if (
-    p.startsWith("/api/v1/auth") ||
-    p.startsWith("/api/v1/admin") ||
-    p.startsWith("/api/v1/dashboard") ||
-    p.startsWith("/api/v1/enrollments") ||
-    p.startsWith("/api/v1/checkout") ||
-    p.startsWith("/api/v1/orders") ||
-    p.startsWith("/api/v1/system") ||
-    p.startsWith("/api/v1/system-cleanup")
-  ) {
-    res.setHeader(
-      "Cache-Control",
-      "no-store, no-cache, must-revalidate, proxy-revalidate",
-    );
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Expires", "0");
-  }
-
-  next();
 });
 
 /**
