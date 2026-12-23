@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import styled, { useTheme } from "styled-components";
 import axiosInstance from "../../utils/axiosInstance";
+import { mediaOrigin } from "../../utils/apiBase";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
@@ -29,7 +30,6 @@ import {
 const API_BASE_URL =
   axiosInstance.defaults.baseURL || "https://knockoutcodes.onrender.com/api/v1";
 
-const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
 
 const ME_ENDPOINT = "/users/me";
 const LOGOUT_ENDPOINT = "/auth/logout";
@@ -574,7 +574,7 @@ export default function UserProfile() {
 
       const normalized = value.startsWith("/") ? value : `/${value}`;
 
-      return `${API_ORIGIN}${normalized}${qs}`;
+      return `${mediaOrigin}${normalized}${qs}`;
     }
 
     return initialsAvatarDataUrl(me?.name || me?.email || "User");

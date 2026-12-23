@@ -1,14 +1,10 @@
 // src/utils/axiosInstance.js
 import axios from "axios";
 import { getCsrfToken, clearCsrfToken } from "./csrf";
-
-const baseURL =
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  "https://knockoutcodes.onrender.com/api/v1";
+import { apiBase } from "./apiBase";
 
 const axiosInstance = axios.create({
-  baseURL,
+  baseURL: apiBase,
   withCredentials: true,
   timeout: 15000,
 });

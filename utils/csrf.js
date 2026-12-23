@@ -1,10 +1,6 @@
 // src/utils/csrf.js
 import axios from "axios";
-
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  "https://knockoutcodes.onrender.com/api/v1";
+import { apiBase, useSiteProxy } from "./apiBase";
 
 const CSRF_STORAGE_KEY = "kc_csrf_token";
 
@@ -54,18 +50,18 @@ export async function getCsrfToken({ force = false } = {}) {
     return cookieToken;
   }
 
-  if (!force && csrfTokenMemory) {
+  if (!force && !useSiteProxy && csrfTokenMemory) {
     return csrfTokenMemory;
   }
 
-  if (!force && storedToken) {
+  if (!force && !useSiteProxy && storedToken) {
     csrfTokenMemory = storedToken;
     return storedToken;
   }
 
   if (!csrfPromise) {
     csrfPromise = axios
-      .get(`${API_BASE_URL}/auth/csrf`, {
+      .get(`${apiBase}/auth/csrf`, {
         withCredentials: true,
         timeout: 10000,
         headers: {
@@ -82,6 +78,10 @@ export async function getCsrfToken({ force = false } = {}) {
           getCookie("csrfToken") ||
           "";
 
+        if (useSiteProxy && (!token || getCookie("csrfToken") !== token)) {
+          clearCsrfToken();
+          throw new Error("Could not set the sign-in cookie. Reload this page and try again.");
+        }
         csrfTokenMemory = token;
         setStoredToken(token);
 
