@@ -14,6 +14,50 @@ const FULFILLMENT_EVENTS = new Set([
 
 const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/;
 
+export const EBOOK_APPLICATION = "knockoutcodes";
+export const EBOOK_PAYMENT_KIND = "knockoutcodes_ebook";
+
+export function isScopedEbookCandidate(metadata) {
+  return metadata?.type === EBOOK_PAYMENT_KIND ||
+    metadata?.kind === EBOOK_PAYMENT_KIND;
+}
+
+export function isLegacyEbookCandidate(metadata) {
+  return metadata?.type === "ebook" || metadata?.kind === "ebook";
+}
+
+export function ebookMetadataScope(metadata) {
+  if (
+    metadata?.type === EBOOK_PAYMENT_KIND &&
+    metadata?.kind === EBOOK_PAYMENT_KIND &&
+    metadata?.application === EBOOK_APPLICATION
+  ) return "knockoutcodes";
+
+  // Previously issued Checkouts had no application marker.
+  // The router verifies a matching local reservation before processing.
+  if (
+    metadata?.type === "ebook" &&
+    metadata?.kind === "ebook" &&
+    !Object.prototype.hasOwnProperty.call(metadata, "application")
+  ) return "legacy";
+
+  return null;
+}
+
+export function ebookWebhookConfiguration(env = process.env) {
+  const secret = env.STRIPE_EBOOK_WEBHOOK_SECRET || "";
+  const key = env.STRIPE_SECRET_KEY || "";
+  const livemode = /^(sk|rk)_live_/.test(key);
+  const testmode = /^(sk|rk)_test_/.test(key);
+  if (
+    !/^whsec_[a-zA-Z0-9]+$/.test(secret) ||
+    secret === (env.STRIPE_WEBHOOK_SECRET || "").trim() ||
+    (!livemode && !testmode) ||
+    (env.NODE_ENV === "production" && !livemode)
+  ) return null;
+  return { secret, livemode };
+}
+
 /* =========================================================
    INTERNAL HELPERS
 ========================================================= */
@@ -63,10 +107,7 @@ export function isEbookFulfillmentEvent(event) {
 
   const metadata = event?.data?.object?.metadata;
 
-  return (
-    metadata?.type === "ebook" ||
-    metadata?.kind === "ebook"
-  );
+  return Boolean(ebookMetadataScope(metadata));
 }
 
 /* =========================================================
@@ -74,11 +115,8 @@ export function isEbookFulfillmentEvent(event) {
 ========================================================= */
 
 function validateMetadata(metadata) {
-  requireCondition(
-    metadata?.type === "ebook" &&
-      metadata?.kind === "ebook",
-    "Invalid eBook payment classification.",
-  );
+  const scope = ebookMetadataScope(metadata);
+  requireCondition(scope, "Invalid eBook payment classification.");
 
   const { userId, ebookId, orderId } = metadata;
 
@@ -96,11 +134,12 @@ function validateMetadata(metadata) {
     "Invalid eBook shipping configuration.",
   );
 
-  return { userId, ebookId, orderId };
+  return { userId, ebookId, orderId, scope };
 }
 
 function sameMetadata(first, second) {
   return (
+    first.scope === second.scope &&
     first.userId === second.userId &&
     first.ebookId === second.ebookId &&
     first.orderId === second.orderId

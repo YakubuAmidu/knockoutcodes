@@ -64,6 +64,10 @@ import systemCleanupRoutes from "./routes/systemCleanupRoutes.js";
 import RevenueRoutes from "./routes/revenueRoutes.js";
 
 import { stripeWebhookHandler } from "./controllers/enrollmentController.js";
+import { stripe } from "./config/stripe.js";
+import { createEbookWebhookHandler } from "./services/ebookPaymentLifecycle.js";
+
+const EBOOK_WEBHOOK_PATH = "/api/v1/ebooks/webhook/stripe";
 
 const app = express();
 const isProd = process.env.NODE_ENV === "production";
@@ -149,7 +153,8 @@ const globalApiLimiter = rateLimit({
     req.originalUrl.startsWith("/api/v1/system") ||
     req.originalUrl.startsWith("/api/v1/system-cleanup") ||
     req.originalUrl.startsWith("/api/v1/subscriptions/webhook") ||
-    req.originalUrl.startsWith("/api/v1/enrollments/webhook/stripe"),
+    req.originalUrl.startsWith("/api/v1/enrollments/webhook/stripe") ||
+    req.originalUrl.split("?")[0] === EBOOK_WEBHOOK_PATH,
 });
 
 app.use("/api", globalApiLimiter);
@@ -164,6 +169,12 @@ app.post(
   "/api/v1/enrollments/webhook/stripe",
   express.raw({ type: "application/json" }),
   stripeWebhookHandler,
+);
+
+app.post(
+  EBOOK_WEBHOOK_PATH,
+  express.raw({ type: "application/json", limit: "1mb" }),
+  createEbookWebhookHandler(stripe),
 );
 
 app.use(express.json({ limit: "1mb" }));

@@ -7,6 +7,12 @@ import Enrollment from "../models/EnrollmentModel.js";
 import UserSubscription from "../models/UserSubscriptionModel.js";
 import Ebook from "../models/EbookModel.js";
 import Order from "../models/OrderModel.js";
+import {
+  EBOOK_APPLICATION,
+  EBOOK_PAYMENT_KIND,
+  ebookMetadataScope,
+  ebookWebhookConfiguration,
+} from "../services/ebookWebhookFulfillment.js";
 
 import { hasEbookPurchase, isEbookAdmin } from "../utils/ebookAccess.js";
 import {
@@ -502,8 +508,8 @@ function matchesEbookCheckoutSession(session, order, userId, ebookId, amount) {
 
   return (
     session.mode === "payment" &&
-    session.metadata?.type === "ebook" &&
-    session.metadata?.kind === "ebook" &&
+    Boolean(ebookMetadataScope(session.metadata)) &&
+    session.metadata?.requiresShipping === "false" &&
     String(session.metadata?.orderId) === String(order._id) &&
     String(session.metadata?.userId) === String(userId) &&
     String(session.metadata?.ebookId) === String(ebookId) &&
@@ -566,7 +572,10 @@ export const createEbookCheckoutSession = asyncHandler(async (req, res) => {
          STRIPE CONFIGURATION
       ========================= */
 
-    if (!stripe?.checkout?.sessions) {
+    if (
+      !stripe?.checkout?.sessions ||
+      (process.env.NODE_ENV === "production" && !ebookWebhookConfiguration())
+    ) {
       return res.status(503).json({
         success: false,
         message: "Payment service is temporarily unavailable.",
@@ -778,8 +787,9 @@ export const createEbookCheckoutSession = asyncHandler(async (req, res) => {
         const FRONTEND_URL = getFrontendUrl();
 
         const metadata = {
-          type: "ebook",
-          kind: "ebook",
+          type: EBOOK_PAYMENT_KIND,
+          kind: EBOOK_PAYMENT_KIND,
+          application: EBOOK_APPLICATION,
 
           userId,
           ebookId,
@@ -860,6 +870,7 @@ export const createEbookCheckoutSession = asyncHandler(async (req, res) => {
         );
 
         if (
+          ebookMetadataScope(createdSession.metadata) !== "knockoutcodes" ||
           !matchesEbookCheckoutSession(
             createdSession,
             order,

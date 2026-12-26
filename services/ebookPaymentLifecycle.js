@@ -6,6 +6,10 @@ import WebhookEvent from "../models/WebhookEventModel.js";
 import {
   isEbookFulfillmentEvent,
   fulfillVerifiedEbookEvent,
+  ebookMetadataScope,
+  isScopedEbookCandidate,
+  isLegacyEbookCandidate,
+  ebookWebhookConfiguration,
 } from "./ebookWebhookFulfillment.js";
 
 /* =========================================================
@@ -23,7 +27,15 @@ const DISPUTE_EVENTS = new Set([
   "charge.dispute.closed",
 ]);
 
+const CHECKOUT_EVENTS = new Set([
+  ...SESSION_EVENTS,
+  "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "payment_intent.payment_failed",
+]);
+
 const ID_PATTERN = /^[a-f0-9]{24}$/;
+const ignored = () => ({ received: true, ignored: true });
 
 /* =========================================================
    VALIDATION HELPERS
@@ -34,10 +46,7 @@ function ensure(condition, message) {
 }
 
 function markedEbook(metadata) {
-  return (
-    metadata?.type === "ebook" ||
-    metadata?.kind === "ebook"
-  );
+  return Boolean(ebookMetadataScope(metadata));
 }
 
 function stripeId(value) {
@@ -45,10 +54,9 @@ function stripeId(value) {
 }
 
 function references(metadata) {
+  const scope = ebookMetadataScope(metadata);
   ensure(
-    metadata?.type === "ebook" &&
-      metadata?.kind === "ebook" &&
-      metadata?.requiresShipping === "false",
+    scope && metadata?.requiresShipping === "false",
     "Invalid eBook payment metadata.",
   );
 
@@ -63,7 +71,41 @@ function references(metadata) {
     "Invalid payment references.",
   );
 
-  return { orderId, userId, ebookId };
+  return { orderId, userId, ebookId, scope };
+}
+
+// Old generic Stripe metadata is recognized only for an existing local
+// eBook reservation. Foreign or unrecognized applications cannot write here.
+async function ownedReferences(metadata, checkoutId) {
+  const scope = ebookMetadataScope(metadata);
+  if (!scope) {
+    ensure(!isScopedEbookCandidate(metadata), "Invalid KnockoutCodes payment metadata.");
+    return null;
+  }
+  let refs;
+  try {
+    refs = references(metadata);
+  } catch (error) {
+    if (scope === "legacy") return null;
+    throw error;
+  }
+  if (scope === "legacy") {
+    const query = {
+      _id: refs.orderId,
+      user: refs.userId,
+      paymentMethod: "stripe",
+      items: { $elemMatch: {
+        product: refs.ebookId,
+        productType: "ebook",
+        productModel: "Ebook",
+        quantity: 1,
+      } },
+    };
+    // For Checkout events an exact Stripe session link is required.
+    if (checkoutId !== undefined) query.stripeSessionId = checkoutId;
+    if (!await Order.exists(query)) return null;
+  }
+  return refs;
 }
 
 function cents(value) {
@@ -89,6 +131,7 @@ function verifyCheckout(checkout, refs, event) {
       checkout.currency === "usd" &&
       checkout.livemode === event.livemode &&
       checkout.client_reference_id === refs.userId &&
+      metadata.scope === refs.scope &&
       metadata.orderId === refs.orderId &&
       metadata.userId === refs.userId &&
       metadata.ebookId === refs.ebookId,
@@ -351,11 +394,11 @@ async function handleFinancialEvent(event, stripe) {
 
   if (!intentId) {
     ensure(
-      !markedEbook(object.metadata),
+      !isScopedEbookCandidate(object.metadata),
       "Missing eBook payment intent.",
     );
 
-    return null;
+    return isLegacyEbookCandidate(object.metadata) ? ignored() : null;
   }
 
   /*
@@ -370,16 +413,21 @@ async function handleFinancialEvent(event, stripe) {
     { expand: ["latest_charge"] },
   );
 
-  if (!markedEbook(intent.metadata)) {
+  const refs = await ownedReferences(intent.metadata);
+  if (!refs) {
     ensure(
-      !markedEbook(object.metadata),
+      !isScopedEbookCandidate(object.metadata),
       "Payment classification mismatch.",
     );
-
-    return null;
+    return isLegacyEbookCandidate(intent.metadata) ||
+      isLegacyEbookCandidate(object.metadata) ? ignored() : null;
   }
 
-  const refs = references(intent.metadata);
+  ensure(
+    !isScopedEbookCandidate(object.metadata) ||
+      ebookMetadataScope(object.metadata) === refs.scope,
+    "Payment application mismatch.",
+  );
 
   if (await WebhookEvent.exists({ eventId: event.id })) {
     return { received: true, duplicate: true };
@@ -532,12 +580,31 @@ export async function routeVerifiedEbookWebhook(event, stripe) {
     "Invalid Stripe event.",
   );
 
-  if (isEbookFulfillmentEvent(event)) {
-    return fulfillVerifiedEbookEvent(event, stripe);
-  }
+  if (CHECKOUT_EVENTS.has(event.type)) {
+    const object = event.data?.object;
+    ensure(object && typeof object === "object", "Missing Stripe event object.");
+    const metadata = object.metadata;
+    if (!isScopedEbookCandidate(metadata) && !isLegacyEbookCandidate(metadata)) {
+      return null;
+    }
+    const isCheckout = event.type.startsWith("checkout.session.");
+    if (isCheckout) {
+      ensure(typeof object.id === "string" && object.id.startsWith("cs_"),
+        "Invalid checkout session identifier.");
+    }
+    const refs = await ownedReferences(metadata, isCheckout ? object.id : undefined);
+    if (!refs) return ignored();
 
-  if (SESSION_EVENTS.has(event.type)) {
-    return handleSessionEvent(event, stripe);
+    if (isEbookFulfillmentEvent(event)) {
+      return fulfillVerifiedEbookEvent(event, stripe);
+    }
+
+    if (SESSION_EVENTS.has(event.type)) {
+      return handleSessionEvent(event, stripe);
+    }
+
+    // Failed card attempts can be retried within the same Checkout.
+    return { received: true, paymentAttemptFailed: true, reservationRetained: true };
   }
 
   if (
@@ -547,23 +614,39 @@ export async function routeVerifiedEbookWebhook(event, stripe) {
     return handleFinancialEvent(event, stripe);
   }
 
-  if (
-    event.type === "payment_intent.payment_failed" &&
-    markedEbook(event.data?.object?.metadata)
-  ) {
-    references(event.data.object.metadata);
-
-    /*
-       A card decline can be retried within Stripe Checkout.
-       Do not release the reservation prematurely.
-    */
-
-    return {
-      received: true,
-      paymentAttemptFailed: true,
-      reservationRetained: true,
-    };
-  }
-
   return null;
+}
+
+// Dedicated endpoint: verify the raw request and Stripe mode, then
+// process only eBook events. Never fall through to a legacy handler.
+export function createEbookWebhookHandler(stripe) {
+  return async function ebookWebhookHandler(req, res) {
+    const configuration = ebookWebhookConfiguration();
+    if (!configuration) {
+      return res.status(503).json({ received: false, message: "Webhook unavailable." });
+    }
+
+    let event;
+    try {
+      const signature = req.headers["stripe-signature"];
+      if (!Buffer.isBuffer(req.body) || typeof signature !== "string") {
+        throw new Error("Invalid webhook request.");
+      }
+      event = stripe.webhooks.constructEvent(req.body, signature, configuration.secret);
+      if (event.livemode !== configuration.livemode) {
+        throw new Error("Stripe environment mismatch.");
+      }
+    } catch {
+      return res.status(400).json({ received: false, message: "Webhook verification failed." });
+    }
+
+    try {
+      const result = await routeVerifiedEbookWebhook(event, stripe);
+      return res.status(200).json(result || ignored());
+    } catch {
+      // No customer identifiers, raw payment payloads or secrets in logs.
+      console.error("[EBOOK WEBHOOK] Verified event processing failed.");
+      return res.status(500).json({ received: false, message: "Webhook processing failed." });
+    }
+  };
 }
