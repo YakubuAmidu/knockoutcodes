@@ -39,6 +39,10 @@ const Coaching = lazy(() => import("./pages/Coaching.jsx"));
 const Courses = lazy(() => import("./pages/Courses.jsx"));
 const Faq = lazy(() => import("./pages/Faq.jsx"));
 const Ebook = lazy(() => import("./pages/Ebook.jsx"));
+const EbookDetail = lazy(() => import("./pages/EbookDetail.jsx"));
+const EbookReader = lazy(() => import("./pages/EbookReader.jsx"));
+const MyEbooks = lazy(() => import("./pages/MyEbooks.jsx"));
+const AdminEbooks = lazy(() => import("./pages/AdminEbooks.jsx"));
 const Contact = lazy(() => import("./pages/Contact.jsx"));
 const SignInMethods = lazy(() => import("./pages/SignInMethods.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
@@ -259,6 +263,8 @@ function AppShell() {
           <Route path="/home" element={<Home />} />
           <Route path="/coachings" element={<Coaching />} />
           <Route path="/ebooks" element={<Ebook />} />
+          <Route path="/ebooks/read/:ebookId" element={<EbookReader />} />
+          <Route path="/ebooks/:slug" element={<EbookDetail />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<Faq />} />
           <Route path="/courses" element={<Courses />} />
@@ -294,6 +300,7 @@ function AppShell() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
+            <Route path="/my-ebooks" element={<MyEbooks />} />
             <Route path="/product/success" element={<ProductSuccess />} />
             <Route path="/sign-in-methods" element={<SignInMethods />} />
             <Route path="/user-profile" element={<UserProfile />} />
@@ -313,6 +320,7 @@ function AppShell() {
           </Route>
 
           <Route element={<AdminRoute />}>
+            <Route path="/admin/ebooks" element={<AdminEbooks />} />
             <Route path="/admin/profile" element={<AdminProfile />} />
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/blogs" element={<ManageBlogs />} />

@@ -22,6 +22,7 @@ const adminSidebarLinks = [
   { label: "Manage Courses", to: "/admin/courses" },
   { label: "Manage Blogs", to: "/admin/blogs" },
   { label: "Manage Products", to: "/admin/products" },
+  { label: "Manage eBooks", to: "/admin/ebooks" },
   { label: "Manage Coaching", to: "/admin/coachings" },
   { label: "Email Campaigns", to: "/admin/email-campaigns" },
   { label: "Email Segments", to: "/admin/email-segments" },

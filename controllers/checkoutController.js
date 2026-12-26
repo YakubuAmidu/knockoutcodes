@@ -5,6 +5,10 @@ import Product from "../models/ProductModel.js";
 import Course from "../models/CourseModel.js";
 import Enrollment from "../models/EnrollmentModel.js";
 import UserSubscription from "../models/UserSubscriptionModel.js";
+import Ebook from "../models/EbookModel.js";
+import Order from "../models/OrderModel.js";
+
+import { hasEbookPurchase, isEbookAdmin } from "../utils/ebookAccess.js";
 import {
   getCourseRequiredLevel,
   isSubscriptionActive,
@@ -415,4 +419,641 @@ export const createCourseCheckoutSession = asyncHandler(async (req, res) => {
     url: session.url,
     id: session.id,
   });
+});
+
+/* =========================================================
+   SECURE EBOOK CHECKOUT
+========================================================= */
+
+const EBOOK_CHECKOUT_DURATION_MS = 60 * 60 * 1000;
+
+const MAX_EBOOK_CHECKOUT_ATTEMPTS = 3;
+
+const EBOOK_ORDER_FIELDS = "+ebookCheckoutKey +ebookCheckoutExpiresAt";
+
+/* =========================================================
+   VERIFY REQUIRED DATABASE INDEX
+========================================================= */
+
+async function hasEbookCheckoutIndex() {
+  const indexes = await Order.collection.indexes();
+
+  return indexes.some((index) => {
+    const fieldType = index.partialFilterExpression?.ebookCheckoutKey?.$type;
+
+    return (
+      index.name === "unique_ebook_checkout_key" &&
+      index.unique === true &&
+      index.key?.ebookCheckoutKey === 1 &&
+      Object.keys(index.key).length === 1 &&
+      (fieldType === "string" || fieldType === 2)
+    );
+  });
+}
+
+/* =========================================================
+   VERIFY RESERVED ORDER
+========================================================= */
+
+function getReservedEbookAmount(order, userId, ebookId, checkoutKey) {
+  const item = order.items?.[0];
+
+  if (
+    String(order.user) !== String(userId) ||
+    order.ebookCheckoutKey !== checkoutKey ||
+    order.items?.length !== 1 ||
+    !item ||
+    item.productType !== "ebook" ||
+    item.productModel !== "Ebook" ||
+    String(item.product) !== String(ebookId) ||
+    item.quantity !== 1 ||
+    order.paymentMethod !== "stripe" ||
+    order.currency !== "USD" ||
+    item.currency !== "USD" ||
+    Number(order.discount || 0) !== 0 ||
+    Number(order.subtotal) !== Number(order.total) ||
+    Number(item.unitPrice) !== Number(order.total) ||
+    !order.ebookCheckoutExpiresAt
+  ) {
+    return null;
+  }
+
+  const amount = Math.round(Number(order.total) * 100);
+
+  if (!Number.isSafeInteger(amount) || amount < 50 || amount > 99_999_999) {
+    return null;
+  }
+
+  return amount;
+}
+
+/* =========================================================
+   VERIFY STRIPE SESSION OWNERSHIP
+========================================================= */
+
+function matchesEbookCheckoutSession(session, order, userId, ebookId, amount) {
+  if (
+    !session ||
+    typeof session.id !== "string" ||
+    !session.id.startsWith("cs_")
+  ) {
+    return false;
+  }
+
+  return (
+    session.mode === "payment" &&
+    session.metadata?.type === "ebook" &&
+    session.metadata?.kind === "ebook" &&
+    String(session.metadata?.orderId) === String(order._id) &&
+    String(session.metadata?.userId) === String(userId) &&
+    String(session.metadata?.ebookId) === String(ebookId) &&
+    String(session.client_reference_id) === String(userId) &&
+    session.currency === "usd" &&
+    session.amount_subtotal === amount &&
+    session.amount_total === amount
+  );
+}
+
+/* =========================================================
+   USER — CREATE OR RESUME EBOOK CHECKOUT
+========================================================= */
+
+export const createEbookCheckoutSession = asyncHandler(async (req, res) => {
+  res.set({
+    "Cache-Control": "private, no-store, max-age=0",
+  });
+
+  const currentUserId = req.user?._id || req.user?.id;
+
+  if (!mongoose.isObjectIdOrHexString(currentUserId)) {
+    return res.status(401).json({
+      success: false,
+      message: "Please sign in to purchase an eBook.",
+    });
+  }
+
+  if (isEbookAdmin(req.user)) {
+    return res.status(403).json({
+      success: false,
+      message: "Administrator accounts cannot purchase eBooks.",
+    });
+  }
+
+  const body = req.body;
+
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).some((field) => field !== "ebookId") ||
+    typeof body.ebookId !== "string" ||
+    !mongoose.isObjectIdOrHexString(body.ebookId)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "A valid eBook ID is required.",
+    });
+  }
+
+  const userId = String(currentUserId).toLowerCase();
+
+  const ebookId = body.ebookId.toLowerCase();
+
+  const checkoutKey = `${userId}:${ebookId}`;
+
+  try {
+    /* =========================
+         STRIPE CONFIGURATION
+      ========================= */
+
+    if (!stripe?.checkout?.sessions) {
+      return res.status(503).json({
+        success: false,
+        message: "Payment service is temporarily unavailable.",
+      });
+    }
+
+    /* =========================
+         PREVENT EXISTING BUYERS
+         FROM PAYING AGAIN
+      ========================= */
+
+    if (
+      await hasEbookPurchase({
+        userId,
+        ebookId,
+      })
+    ) {
+      return res.status(200).json({
+        success: true,
+        alreadyOwned: true,
+        ebookId,
+        message: "You already own this eBook.",
+      });
+    }
+
+    /* =========================
+         LOAD PUBLISHED BOOK
+      ========================= */
+
+    const ebook = await Ebook.findOne({
+      _id: ebookId,
+      status: "published",
+    })
+      .select("title priceInCents currency")
+      .lean();
+
+    if (!ebook) {
+      return res.status(404).json({
+        success: false,
+        message: "This eBook is not available for purchase.",
+      });
+    }
+
+    const priceInCents = ebook.priceInCents;
+
+    if (
+      ebook.currency !== "USD" ||
+      !Number.isSafeInteger(priceInCents) ||
+      priceInCents < 50 ||
+      priceInCents > 99_999_999
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: "This eBook has an invalid payment configuration.",
+      });
+    }
+
+    /* =========================
+         DATABASE SAFETY CHECK
+
+         Never create a payment session if the
+         required unique index is missing.
+      ========================= */
+
+    if (!(await hasEbookCheckoutIndex())) {
+      return res.status(503).json({
+        success: false,
+        message: "EBook checkout is temporarily unavailable.",
+      });
+    }
+
+    /* =========================
+         CREATE OR RESUME ORDER
+      ========================= */
+
+    for (let attempt = 0; attempt < MAX_EBOOK_CHECKOUT_ATTEMPTS; attempt += 1) {
+      let order = await Order.findOne({
+        ebookCheckoutKey: checkoutKey,
+      })
+        .select(EBOOK_ORDER_FIELDS)
+        .lean();
+
+      if (!order) {
+        // Recheck ownership before reserving checkout.
+
+        if (
+          await hasEbookPurchase({
+            userId,
+            ebookId,
+          })
+        ) {
+          return res.status(200).json({
+            success: true,
+            alreadyOwned: true,
+            ebookId,
+            message: "You already own this eBook.",
+          });
+        }
+
+        try {
+          const createdOrder = await Order.create({
+            user: userId,
+
+            items: [
+              {
+                productType: "ebook",
+                productModel: "Ebook",
+                product: ebookId,
+                title: ebook.title,
+                quantity: 1,
+
+                unitPrice: priceInCents / 100,
+
+                currency: "USD",
+              },
+            ],
+
+            subtotal: priceInCents / 100,
+
+            discount: 0,
+
+            total: priceInCents / 100,
+
+            currency: "USD",
+
+            paymentStatus: "pending",
+
+            paymentMethod: "stripe",
+
+            status: "new",
+
+            ebookCheckoutKey: checkoutKey,
+
+            ebookCheckoutExpiresAt: new Date(
+              Date.now() + EBOOK_CHECKOUT_DURATION_MS,
+            ),
+
+            shipping: {
+              required: false,
+            },
+
+            note: "Digital eBook purchase.",
+          });
+
+          order = createdOrder.toObject();
+        } catch (error) {
+          if (error?.code === 11000) {
+            // Another request reserved checkout first.
+            // Reload its existing order.
+            continue;
+          }
+
+          throw error;
+        }
+      }
+
+      if (["cancelled", "refunded", "on_hold"].includes(order.status)) {
+        return res.status(409).json({
+          success: false,
+
+          message: "Your previous purchase requires payment review.",
+        });
+      }
+
+      if (order.paymentStatus === "paid") {
+        return res.status(200).json({
+          success: true,
+          pendingFulfillment: true,
+          ebookId,
+          orderId: order._id,
+
+          message: "Your payment is being verified.",
+        });
+      }
+
+      if (
+        order.paymentStatus !== "pending" ||
+        !["new", "processing"].includes(order.status)
+      ) {
+        return res.status(409).json({
+          success: false,
+
+          message: "Your existing checkout requires payment review.",
+        });
+      }
+
+      const amount = getReservedEbookAmount(
+        order,
+        userId,
+        ebookId,
+        checkoutKey,
+      );
+
+      if (amount === null) {
+        return res.status(409).json({
+          success: false,
+          message: "Your checkout reservation is invalid.",
+        });
+      }
+
+      /* =========================
+           CREATE STRIPE SESSION
+
+           Stable idempotency key prevents separate
+           sessions for concurrent checkout attempts.
+        ========================= */
+
+      if (!order.stripeSessionId) {
+        const FRONTEND_URL = getFrontendUrl();
+
+        const metadata = {
+          type: "ebook",
+          kind: "ebook",
+
+          userId,
+          ebookId,
+
+          orderId: String(order._id),
+
+          requiresShipping: "false",
+        };
+
+        const expiresAt = Math.floor(
+          new Date(order.ebookCheckoutExpiresAt).getTime() / 1000,
+        );
+
+        if (!Number.isSafeInteger(expiresAt)) {
+          return res.status(409).json({
+            success: false,
+            message: "Invalid checkout expiration.",
+          });
+        }
+
+        const createdSession = await stripe.checkout.sessions.create(
+          {
+            mode: "payment",
+
+            payment_method_types: ["card"],
+
+            client_reference_id: userId,
+
+            line_items: [
+              {
+                quantity: 1,
+
+                price_data: {
+                  currency: "usd",
+
+                  unit_amount: amount,
+
+                  product_data: {
+                    name: order.items[0].title,
+                  },
+                },
+              },
+            ],
+
+            allow_promotion_codes: false,
+
+            automatic_tax: {
+              enabled: false,
+            },
+
+            adaptive_pricing: {
+              enabled: false,
+            },
+
+            expires_at: expiresAt,
+
+            metadata,
+
+            payment_intent_data: {
+              metadata,
+            },
+
+            success_url:
+              `${FRONTEND_URL}/ebooks` +
+              `?checkout=success` +
+              `&ebookId=${ebookId}` +
+              `&session_id={CHECKOUT_SESSION_ID}`,
+
+            cancel_url:
+              `${FRONTEND_URL}/ebooks` +
+              `?checkout=cancelled` +
+              `&ebookId=${ebookId}`,
+          },
+
+          {
+            idempotencyKey: `ebook-checkout-${order._id}`,
+          },
+        );
+
+        if (
+          !matchesEbookCheckoutSession(
+            createdSession,
+            order,
+            userId,
+            ebookId,
+            amount,
+          )
+        ) {
+          return res.status(409).json({
+            success: false,
+
+            message: "Checkout verification requires payment review.",
+          });
+        }
+
+        const linked = await Order.updateOne(
+          {
+            _id: order._id,
+
+            ebookCheckoutKey: checkoutKey,
+
+            paymentStatus: "pending",
+
+            status: {
+              $in: ["new", "processing"],
+            },
+
+            $or: [
+              {
+                stripeSessionId: {
+                  $exists: false,
+                },
+              },
+              {
+                stripeSessionId: createdSession.id,
+              },
+            ],
+          },
+
+          {
+            $set: {
+              stripeSessionId: createdSession.id,
+
+              status: "processing",
+            },
+          },
+        );
+
+        if (linked.matchedCount !== 1) {
+          // Another process changed the order.
+          // Reload it rather than creating another order.
+
+          continue;
+        }
+
+        order.stripeSessionId = createdSession.id;
+      }
+
+      /* =========================
+           RETRIEVE CURRENT SESSION
+
+           Do not rely on a previously returned
+           Stripe response for current payment state.
+        ========================= */
+
+      const session = await stripe.checkout.sessions.retrieve(
+        order.stripeSessionId,
+      );
+
+      if (
+        session.id !== order.stripeSessionId ||
+        !matchesEbookCheckoutSession(session, order, userId, ebookId, amount)
+      ) {
+        return res.status(409).json({
+          success: false,
+
+          message: "Checkout verification failed.",
+        });
+      }
+
+      /* =========================
+           PAYMENT ALREADY SUBMITTED
+
+           Only fulfillment may grant book access.
+        ========================= */
+
+      if (session.payment_status === "paid" || session.status === "complete") {
+        return res.status(200).json({
+          success: true,
+          pendingFulfillment: true,
+
+          ebookId,
+
+          orderId: order._id,
+
+          id: session.id,
+
+          message: "Your payment is being verified.",
+        });
+      }
+
+      /* =========================
+           EXPIRED CHECKOUT
+
+           Release a reservation only after Stripe
+           confirms the session expired unpaid.
+        ========================= */
+
+      if (session.status === "expired" && session.payment_status === "unpaid") {
+        await Order.updateOne(
+          {
+            _id: order._id,
+
+            ebookCheckoutKey: checkoutKey,
+
+            stripeSessionId: session.id,
+
+            paymentStatus: "pending",
+
+            status: {
+              $in: ["new", "processing"],
+            },
+          },
+
+          {
+            $set: {
+              paymentStatus: "failed",
+              status: "cancelled",
+
+              note: "Stripe checkout expired unpaid.",
+            },
+
+            $unset: {
+              ebookCheckoutKey: 1,
+            },
+          },
+        );
+
+        continue;
+      }
+
+      /* =========================
+           RETURN ACTIVE CHECKOUT
+        ========================= */
+
+      if (
+        session.status === "open" &&
+        session.payment_status === "unpaid" &&
+        Number(session.expires_at) * 1000 > Date.now() &&
+        typeof session.url === "string" &&
+        session.url.startsWith("https://")
+      ) {
+        return res.status(200).json({
+          success: true,
+
+          ebookId,
+
+          orderId: order._id,
+
+          id: session.id,
+
+          url: session.url,
+
+          expiresAt: new Date(session.expires_at * 1000),
+
+          amountInCents: amount,
+
+          currency: "USD",
+        });
+      }
+
+      return res.status(409).json({
+        success: false,
+
+        message:
+          "Your checkout is currently unavailable. Please try again shortly.",
+      });
+    }
+
+    return res.status(409).json({
+      success: false,
+
+      message: "Checkout is being prepared. Please try again shortly.",
+    });
+  } catch {
+    // Preserve the reservation if the result of a
+    // Stripe request is uncertain. Never risk creating
+    // another payment session blindly.
+
+    return res.status(503).json({
+      success: false,
+
+      message:
+        "Unable to prepare checkout right now. Please try again shortly.",
+    });
+  }
 });

@@ -12,10 +12,11 @@ import {
 } from "../reducers/manageReview/manageReviewActions";
 
 const STATUS_OPTIONS = ["all", "pending", "approved"];
-const TYPE_OPTIONS = ["all", "course", "product"];
+const TYPE_OPTIONS = ["all", "course", "product", "ebook"];
 const LIMIT = 24;
 
 function getReviewTargetTitle(review) {
+  if (review?.reviewType === "ebook") return review.ebook?.title || "Unknown eBook";
   if (review?.reviewType === "product") {
     return (
       review?.product?.title ||
@@ -56,6 +57,7 @@ function normalizeStatusLabel(value) {
 function normalizeTypeLabel(value) {
   if (value === "course") return "Course Reviews";
   if (value === "product") return "Product Reviews";
+  if (value === "ebook") return "eBook Reviews";
   return "All Types";
 }
 
@@ -236,7 +238,7 @@ export default function ManageReview() {
               spotlight.
             </Title>
             <Sub>
-              Approve verified course and product reviews, hold weak feedback
+              Moderate course, product and eBook reviews, hold feedback
               for moderation, remove unsafe comments, and keep KnockoutCodes
               looking premium, trusted, and enterprise-ready.
             </Sub>
@@ -333,9 +335,11 @@ export default function ManageReview() {
                 const targetTitle = getReviewTargetTitle(review);
                 const reviewer = getReviewerName(review);
                 const targetType =
-                  review?.reviewType === "product"
-                    ? "Product Review"
-                    : "Course Review";
+                  review?.reviewType === "ebook"
+                    ? "eBook Review"
+                    : review?.reviewType === "product"
+                      ? "Product Review"
+                      : "Course Review";
 
                 return (
                   <ReviewCard key={id} $approved={review.isApproved}>
@@ -522,7 +526,7 @@ export default function ManageReview() {
                   <ModalTitle>Publish this review?</ModalTitle>
                   <ModalText>
                     This will make the review visible publicly and include it in
-                    the rating average for the course or product.
+                    the rating average for the reviewed item.
                   </ModalText>
 
                   <ModalActions>

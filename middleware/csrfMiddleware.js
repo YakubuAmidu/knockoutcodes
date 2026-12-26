@@ -1,6 +1,8 @@
 // middleware/csrfMiddleware.js
 import crypto from "crypto";
 
+import { isVerifiedBearerOnlyRequest } from "./authMiddleware.js";
+
 function isProd() {
   // eslint-disable-next-line no-undef
   return process.env.NODE_ENV === "production";
@@ -62,9 +64,10 @@ export function requireCsrf(req, res, next) {
     "/auth/reset-password",
   ]);
 
-  const authHeader = String(req.headers.authorization || "");
+  // Only verified Bearer-only requests are exempt.
+  // Cookie-authenticated requests still require CSRF.
 
-  if (authHeader.startsWith("Bearer ")) {
+  if (isVerifiedBearerOnlyRequest(req)) {
     return next();
   }
 

@@ -1,5 +1,5 @@
 // middleware/rateLimiters.js
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 /**
  * Single source of truth for ALL rate limiters.
@@ -66,6 +66,7 @@ export const coachingRateLimiter = rateLimit({
 // -------------------- CONTACT -------------------- //
 // eslint-disable-next-line no-undef
 const CONTACT_WINDOW_MS = parseInt(
+  // eslint-disable-next-line no-undef
   process.env.CONTACT_RATE_WINDOW_MS || "600000",
   10,
 );
@@ -126,6 +127,94 @@ export const testimonialsReadLimiter = rateLimit({
   },
 });
 
+/* =========================================================
+   EBOOK SECURITY RATE LIMITERS
+========================================================= */
+
+function getEbookRateLimitKey(req) {
+  const userId = String(req.user?._id || req.user?.id || "");
+
+  if (/^[a-fA-F0-9]{24}$/.test(userId)) {
+    return `user:${userId.toLowerCase()}`;
+  }
+
+  return `ip:${ipKeyGenerator(req.ip)}`;
+}
+
+function createEbookLimiter({ windowMs, max, message }) {
+  return rateLimit({
+    windowMs,
+    max,
+
+    standardHeaders: true,
+    legacyHeaders: false,
+
+    keyGenerator: getEbookRateLimitKey,
+
+    message: {
+      success: false,
+      message,
+    },
+  });
+}
+
+/* =========================
+   PUBLIC / READER REQUESTS
+========================= */
+
+export const ebookReadLimiter = createEbookLimiter({
+  windowMs: 60 * 1000,
+  max: 240,
+
+  message: "Too many eBook requests. Please slow down.",
+});
+
+/* =========================
+   READING PROGRESS
+   LIKES / FAVORITES
+   BOOKMARKS
+========================= */
+
+export const ebookEngagementLimiter = createEbookLimiter({
+  windowMs: 60 * 1000,
+  max: 120,
+
+  message: "Too many reading updates. Please try again shortly.",
+});
+
+/* =========================
+   COMMENTS AND REPLIES
+========================= */
+
+export const ebookCommentLimiter = createEbookLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+
+  message: "Too many discussion requests. Please try again later.",
+});
+
+/* =========================
+   ADMIN MANAGEMENT
+========================= */
+
+export const ebookAdminWriteLimiter = createEbookLimiter({
+  windowMs: 60 * 1000,
+  max: 120,
+
+  message: "Too many eBook management requests. Please slow down.",
+});
+
+/* =========================
+   ADMIN IMAGE UPLOADS
+========================= */
+
+export const ebookUploadLimiter = createEbookLimiter({
+  windowMs: 60 * 1000,
+  max: 8,
+
+  message: "Too many image uploads. Please wait a minute.",
+});
+
 export default {
   loginLimiter,
   registerLimiter,
@@ -136,4 +225,11 @@ export default {
   reviewCreateLimiter,
   testimonialCreateLimiter,
   testimonialsReadLimiter,
+
+  // Ebook security
+  ebookReadLimiter,
+  ebookEngagementLimiter,
+  ebookCommentLimiter,
+  ebookAdminWriteLimiter,
+  ebookUploadLimiter,
 };

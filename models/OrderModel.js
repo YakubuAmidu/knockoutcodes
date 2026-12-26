@@ -173,6 +173,30 @@ const orderSchema = new mongoose.Schema(
       default: undefined,
     },
 
+    /* =========================
+   EBOOK CHECKOUT RESERVATION
+
+   One active purchase reservation per user and eBook.
+   Managed exclusively by the server.
+========================= */
+
+    ebookCheckoutKey: {
+      type: String,
+      trim: true,
+      default: undefined,
+      select: false,
+
+      maxlength: [49, "Invalid eBook checkout key length."],
+
+      match: [/^[a-f0-9]{24}:[a-f0-9]{24}$/, "Invalid eBook checkout key."],
+    },
+
+    ebookCheckoutExpiresAt: {
+      type: Date,
+      default: undefined,
+      select: false,
+    },
+
     couponCode: {
       type: String,
       trim: true,
@@ -242,6 +266,53 @@ orderSchema.pre("validate", function () {
 });
 
 /* =========================================================
+   EBOOK CHECKOUT RESERVATION VALIDATION
+========================================================= */
+
+orderSchema.pre("validate", function () {
+  if (this.ebookCheckoutKey === undefined || this.ebookCheckoutKey === null) {
+    return;
+  }
+
+  const item = this.items?.[0];
+
+  if (
+    this.items?.length !== 1 ||
+    !item ||
+    item.productType !== "ebook" ||
+    item.productModel !== "Ebook" ||
+    item.quantity !== 1
+  ) {
+    this.invalidate(
+      "ebookCheckoutKey",
+      "An eBook checkout must contain exactly one eBook.",
+    );
+
+    return;
+  }
+
+  const expectedKey = `${String(this.user)}:${String(item.product)}`;
+
+  if (this.ebookCheckoutKey !== expectedKey) {
+    this.invalidate(
+      "ebookCheckoutKey",
+      "Checkout reservation does not match the user and eBook.",
+    );
+  }
+
+  if (this.paymentMethod !== "stripe") {
+    this.invalidate("paymentMethod", "EBook checkout requires Stripe.");
+  }
+
+  if (!this.ebookCheckoutExpiresAt) {
+    this.invalidate(
+      "ebookCheckoutExpiresAt",
+      "EBook checkout requires an expiration date.",
+    );
+  }
+});
+
+/* =========================================================
    INDEXES — ONLY DEFINE THEM HERE TO AVOID DUPLICATES
 ========================================================= */
 orderSchema.index({ user: 1, createdAt: -1 });
@@ -257,6 +328,27 @@ orderSchema.index(
     unique: true,
     sparse: true,
     name: "unique_stripe_session_id",
+  },
+);
+
+/* =========================================================
+   PREVENT DUPLICATE EBOOK CHECKOUT RESERVATIONS
+========================================================= */
+
+orderSchema.index(
+  {
+    ebookCheckoutKey: 1,
+  },
+  {
+    unique: true,
+
+    partialFilterExpression: {
+      ebookCheckoutKey: {
+        $type: "string",
+      },
+    },
+
+    name: "unique_ebook_checkout_key",
   },
 );
 

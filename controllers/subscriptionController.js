@@ -8,6 +8,10 @@ import User from "../models/UserModel.js";
 import Course from "../models/CourseModel.js";
 import Order from "../models/OrderModel.js";
 import WebhookEvent from "../models/WebhookEventModel.js";
+
+import {
+  routeVerifiedEbookWebhook,
+} from "../services/ebookPaymentLifecycle.js";
 import {
   isSubscriptionActive,
   normalizeAccessLevel,
@@ -412,6 +416,29 @@ export const stripeWebhook = async (req, res) => {
     }
 
     event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
+
+    /* =========================
+       VERIFIED EBOOK FULFILLMENT
+
+       Route eBook payments before legacy event
+       deduplication or payment processing.
+    ========================= */
+
+    try {
+      const ebookResult = await routeVerifiedEbookWebhook(
+        event,
+        stripe,
+      );
+
+      if (ebookResult) {
+        return res.status(200).json(ebookResult);
+      }
+    } catch {
+      return res.status(500).json({
+        success: false,
+        message: "eBook payment processing failed.",
+      });
+    }
 
     const existingEvent = await WebhookEvent.findOne({
       eventId: event.id,

@@ -40,6 +40,7 @@ import blogRoutes from "./routes/blogRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import adminStatsRoutes from "./routes/adminStatsRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import ebookRoutes from "./routes/ebookRoutes.js";
 import revenueRoutes from "./routes/revenueRoutes.js";
 import courseRoutes from "./routes/courseRoutes.js";
 import enrollmentRoutes from "./routes/enrollmentRoutes.js";
@@ -117,7 +118,10 @@ const corsOptions = {
 
 // Keep API data, authentication challenges and errors out of shared caches.
 app.use("/api/v1", (_req, res, next) => {
-  res.setHeader("Cache-Control", "private, no-store, no-cache, must-revalidate");
+  res.setHeader(
+    "Cache-Control",
+    "private, no-store, no-cache, must-revalidate",
+  );
   res.setHeader("Netlify-CDN-Cache-Control", "no-store");
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Expires", "0");
@@ -223,6 +227,7 @@ app.use("/api/v1/blogs", blogRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/admin", adminStatsRoutes);
 app.use("/api/v1/reviews", reviewRoutes);
+app.use("/api/v1/ebooks", ebookRoutes);
 app.use("/api/v1/admin/revenue", revenueRoutes);
 app.use("/api/v1/courses", slowApi, coursesReadLimiter, courseRoutes);
 app.use("/api/v1/enrollments", enrollmentRoutes);

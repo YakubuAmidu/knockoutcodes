@@ -100,6 +100,47 @@ function verifyAccessToken(token) {
   });
 }
 
+/* =========================================================
+   VERIFIED BEARER-ONLY AUTHENTICATION
+
+   Cookie-authenticated requests must never bypass CSRF.
+========================================================= */
+
+export function isVerifiedBearerOnlyRequest(req) {
+  if (req.cookies?.accessToken || req.cookies?.refreshToken) {
+    return false;
+  }
+
+  const authHeader = req.headers?.authorization;
+
+  if (typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) {
+    return false;
+  }
+
+  const bearer = authHeader.slice(7).trim();
+
+  if (!bearer) {
+    return false;
+  }
+
+  try {
+    // Reuse existing authentication rules, including
+    // production Bearer-token restrictions.
+
+    const token = getAccessToken(req);
+
+    if (!token || token !== bearer) {
+      return false;
+    }
+
+    verifyAccessToken(token);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Require authenticated user.
  * Lightweight: trusts JWT after signature verification.

@@ -1,12 +1,22 @@
+// models/ReviewModel.js
+
 import mongoose from "mongoose";
 
-const REVIEW_TYPES = ["course", "product", "membership"];
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const REVIEW_TYPES = ["course", "product", "membership", "ebook"];
 
 function normalizeText(value) {
   return String(value || "")
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/* =========================================================
+   REVIEW SCHEMA
+========================================================= */
 
 const reviewSchema = new mongoose.Schema(
   {
@@ -23,6 +33,10 @@ const reviewSchema = new mongoose.Schema(
       trim: true,
       lowercase: true,
     },
+
+    /* =========================
+       Review targets
+    ========================= */
 
     course: {
       type: mongoose.Schema.Types.ObjectId,
@@ -42,6 +56,16 @@ const reviewSchema = new mongoose.Schema(
       default: null,
     },
 
+    ebook: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ebook",
+      default: null,
+    },
+
+    /* =========================
+       Rating and written review
+    ========================= */
+
     rating: {
       type: Number,
       required: [true, "Rating is required"],
@@ -60,77 +84,112 @@ const reviewSchema = new mongoose.Schema(
     comment: {
       type: String,
       trim: true,
-      required: [true, "Review comment is required"],
-      minlength: [10, "Review comment must be at least 10 characters"],
+      default: "",
+
+      required: [
+        function () {
+          return this.reviewType !== "ebook";
+        },
+        "Review comment is required",
+      ],
+
       maxlength: [1000, "Review comment cannot exceed 1000 characters"],
+
       set: normalizeText,
+
+      validate: {
+        validator(value) {
+          // Permit rating-only submissions for eBooks.
+          // Existing review types still require written reviews.
+
+          if (this.reviewType === "ebook" && !value) {
+            return true;
+          }
+
+          return typeof value === "string" && value.length >= 10;
+        },
+
+        message: "Review comment must be at least 10 characters",
+      },
     },
+
+    /* =========================
+       Admin moderation
+    ========================= */
 
     isApproved: {
       type: Boolean,
       default: false,
     },
   },
+
   {
     timestamps: true,
   },
 );
 
-reviewSchema.pre("validate", function () {
-  const hasCourse = Boolean(this.course);
-  const hasProduct = Boolean(this.product);
-  const hasMembership = Boolean(this.membership);
+/* =========================================================
+   REVIEW TARGET VALIDATION
+========================================================= */
 
-  const targetCount = [hasCourse, hasProduct, hasMembership].filter(
-    Boolean,
-  ).length;
+reviewSchema.pre("validate", function () {
+  const targets = {
+    course: Boolean(this.course),
+    product: Boolean(this.product),
+    membership: Boolean(this.membership),
+    ebook: Boolean(this.ebook),
+  };
+
+  const targetCount = Object.values(targets).filter(Boolean).length;
 
   if (targetCount !== 1) {
-    throw new Error(
-        "Review must belong to exactly one course, product, or membership.",
-      );
+    this.invalidate(
+      "reviewType",
+      "Review must belong to exactly one course, product, membership, or eBook.",
+    );
+
+    return;
   }
 
-  if (this.reviewType === "course" && !hasCourse) {
-    throw new Error("Course review must include a course.");
+  if (REVIEW_TYPES.includes(this.reviewType) && !targets[this.reviewType]) {
+    this.invalidate(
+      this.reviewType,
+      `Review must include its matching ${this.reviewType} reference.`,
+    );
   }
 
-  if (this.reviewType === "product" && !hasProduct) {
-    throw new Error("Product review must include a product.");
-  }
-
-  if (this.reviewType === "membership" && !hasMembership) {
-    throw new Error("Membership review must include a membership.");
-  }
-
-  if (this.reviewType === "course" && (hasProduct || hasMembership)) {
-    throw new Error("Course review cannot include product or membership.");
-  }
-
-  if (this.reviewType === "product" && (hasCourse || hasMembership)) {
-    throw new Error("Product review cannot include course or membership.");
-  }
-
-  if (this.reviewType === "membership" && (hasCourse || hasProduct)) {
-    throw new Error("Membership review cannot include course or product.");
+  if (this.reviewType === "ebook" && !Number.isInteger(this.rating)) {
+    this.invalidate(
+      "rating",
+      "EBook ratings must be whole numbers from 1 to 5.",
+    );
   }
 });
 
-/**
- * Indexes
- * Do not add `index: true` above for these same fields.
- * This avoids duplicate index warnings in Mongoose.
- */
+/* =========================================================
+   EXISTING INDEXES
+========================================================= */
+
 reviewSchema.index({ reviewType: 1 });
 reviewSchema.index({ course: 1 });
 reviewSchema.index({ product: 1 });
 reviewSchema.index({ membership: 1 });
 reviewSchema.index({ isApproved: 1 });
 
+/* =========================================================
+   UNIQUE COURSE REVIEW
+========================================================= */
+
 reviewSchema.index(
-  { user: 1, reviewType: 1, course: 1 },
+  {
+    user: 1,
+    reviewType: 1,
+    course: 1,
+  },
+
   {
     unique: true,
+
     partialFilterExpression: {
       reviewType: "course",
       course: { $type: "objectId" },
@@ -138,10 +197,20 @@ reviewSchema.index(
   },
 );
 
+/* =========================================================
+   UNIQUE PRODUCT REVIEW
+========================================================= */
+
 reviewSchema.index(
-  { user: 1, reviewType: 1, product: 1 },
+  {
+    user: 1,
+    reviewType: 1,
+    product: 1,
+  },
+
   {
     unique: true,
+
     partialFilterExpression: {
       reviewType: "product",
       product: { $type: "objectId" },
@@ -149,10 +218,20 @@ reviewSchema.index(
   },
 );
 
+/* =========================================================
+   UNIQUE MEMBERSHIP REVIEW
+========================================================= */
+
 reviewSchema.index(
-  { user: 1, reviewType: 1, membership: 1 },
+  {
+    user: 1,
+    reviewType: 1,
+    membership: 1,
+  },
+
   {
     unique: true,
+
     partialFilterExpression: {
       reviewType: "membership",
       membership: { $type: "objectId" },
@@ -160,11 +239,69 @@ reviewSchema.index(
   },
 );
 
-reviewSchema.index({ course: 1, isApproved: 1, createdAt: -1 });
-reviewSchema.index({ product: 1, isApproved: 1, createdAt: -1 });
-reviewSchema.index({ membership: 1, isApproved: 1, createdAt: -1 });
-reviewSchema.index({ user: 1, createdAt: -1 });
-reviewSchema.index({ reviewType: 1, isApproved: 1, createdAt: -1 });
+/* =========================================================
+   UNIQUE EBOOK REVIEW
+========================================================= */
+
+reviewSchema.index(
+  {
+    user: 1,
+    reviewType: 1,
+    ebook: 1,
+  },
+
+  {
+    unique: true,
+
+    partialFilterExpression: {
+      reviewType: "ebook",
+      ebook: { $type: "objectId" },
+    },
+  },
+);
+
+/* =========================================================
+   REVIEW LOOKUP INDEXES
+========================================================= */
+
+reviewSchema.index({
+  course: 1,
+  isApproved: 1,
+  createdAt: -1,
+});
+
+reviewSchema.index({
+  product: 1,
+  isApproved: 1,
+  createdAt: -1,
+});
+
+reviewSchema.index({
+  membership: 1,
+  isApproved: 1,
+  createdAt: -1,
+});
+
+reviewSchema.index({
+  ebook: 1,
+  isApproved: 1,
+  createdAt: -1,
+});
+
+reviewSchema.index({
+  user: 1,
+  createdAt: -1,
+});
+
+reviewSchema.index({
+  reviewType: 1,
+  isApproved: 1,
+  createdAt: -1,
+});
+
+/* =========================================================
+   MODEL EXPORT
+========================================================= */
 
 const Review = mongoose.models.Review || mongoose.model("Review", reviewSchema);
 

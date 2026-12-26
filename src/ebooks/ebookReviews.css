@@ -1,0 +1,33 @@
+.kc-ebook .eb-reviews{margin-top:24px}
+.kc-ebook .eb-review-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.kc-ebook .eb-review-header h2{font-family:Georgia,serif;font-weight:500;font-size:clamp(1.45rem,3vw,2rem)}
+.kc-ebook .eb-review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:24px;align-items:start}
+.kc-ebook .eb-review-compose,.kc-ebook .eb-review-list,.kc-ebook .eb-review-form,.kc-ebook .eb-review-own{display:grid;gap:16px;min-width:0}
+.kc-ebook .eb-review-summary,.kc-ebook .eb-review-card,.kc-ebook .eb-review-own{background:var(--eb-raised);padding:20px;border-radius:14px;overflow-wrap:anywhere}
+.kc-ebook .eb-review-summary{display:grid;gap:10px}
+.kc-ebook .eb-review-summary>strong{font:500 3.1rem/1 Georgia,serif}
+.kc-ebook .eb-review-summary>strong>span{font-weight:500;line-height:1.2;color:var(--eb-muted);font-size:1rem}
+.kc-ebook .eb-review-stars,.kc-ebook .eb-review-choice{color:var(--eb-accent);display:flex;gap:4px;align-items:center}
+.kc-ebook .eb-review-bar-row{display:grid;grid-template-columns:32px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:.78rem;color:var(--eb-muted)}
+.kc-ebook .eb-review-track{height:7px;border-radius:8px;overflow:hidden;background:var(--eb-alt)}
+.kc-ebook .eb-review-track>span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#96623b,#c89b6c)}
+.kc-ebook .eb-review-card{display:grid;gap:10px}
+.kc-ebook .eb-review-card-top{display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap}
+.kc-ebook .eb-review-card-top small{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--eb-muted)}
+.kc-ebook .eb-review-card h3{font-size:1.04rem}
+.kc-ebook .eb-review-card p,.kc-ebook .eb-review-own p{white-space:pre-wrap;overflow-wrap:anywhere}
+.kc-ebook .eb-review-card time{font-size:.75rem;color:var(--eb-muted)}
+.kc-ebook .eb-review-form fieldset{min-width:0;border:0;padding:0;margin:0}
+.kc-ebook .eb-review-form legend{font-size:.84rem;color:var(--eb-muted);margin-bottom:8px}
+.kc-ebook .eb-review-choice{gap:8px;flex-wrap:wrap}
+.kc-ebook .eb-review-choice label{display:grid;place-items:center;position:relative;gap:3px;cursor:pointer;color:var(--eb-accent);font-size:.65rem;min-width:42px;padding:6px 2px;border-radius:8px}
+.kc-ebook .eb-review-choice label:has(input:checked){background:var(--eb-alt)}
+.kc-ebook .eb-review-choice input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.kc-ebook .eb-review-choice label:focus-within{outline:2px solid var(--eb-focus);outline-offset:2px}
+.kc-ebook .eb-review-pagination{justify-content:center}
+.kc-ebook .eb-review-compose a{text-decoration:underline;color:var(--eb-accent)}
+@media(max-width:760px){.kc-ebook .eb-review-layout{grid-template-columns:1fr}.kc-ebook .eb-review-header{align-items:flex-start}.kc-ebook .eb-review-summary,.kc-ebook .eb-review-card,.kc-ebook .eb-review-own{padding:16px}}
+
+.kc-ebook .eb-review-highlights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:start}
+.kc-ebook #reviews{scroll-margin-top:100px}
+.kc-ebook .eb-review-link{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;align-self:flex-start}

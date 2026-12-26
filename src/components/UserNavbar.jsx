@@ -13,6 +13,7 @@ const userLinks = [
   { label: "eBooks", to: "/ebooks" },
   { label: "Coaching", to: "/coachings" },
   { label: "My Courses", to: "/my-courses" },
+  { label: "My eBooks", to: "/my-ebooks" },
   { label: "My Products", to: "/dashboard/products" },
 ];
 
