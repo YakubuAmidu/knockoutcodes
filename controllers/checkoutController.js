@@ -36,11 +36,11 @@ function getFrontendUrl() {
     process.env.FRONTEND_URL ||
       // eslint-disable-next-line no-undef
       process.env.CLIENT_URL ||
-      "https://silver-pasca-64a87c.netlify.app",
+      "https://knockoutcodes.netlify.app",
   ).trim();
 
   if (!/^https?:\/\//i.test(url)) {
-    return "https://silver-pasca-64a87c.netlify.app";
+    return "https://knockoutcodes.netlify.app";
   }
 
   return url.replace(/\/$/, "");

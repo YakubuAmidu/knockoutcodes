@@ -246,7 +246,7 @@ function getFrontendUrl() {
     process.env.FRONTEND_URL ||
     // eslint-disable-next-line no-undef
     process.env.CLIENT_URL ||
-    "https://silver-pasca-64a87c.netlify.app"
+    "https://knockoutcodes.netlify.app"
   ).replace(/\/$/, "");
 }
 
@@ -1134,7 +1134,7 @@ export async function forgotPassword(req, res) {
       process.env.FRONTEND_URL ||
       // eslint-disable-next-line no-undef
       process.env.CLIENT_URL ||
-      "https://silver-pasca-64a87c.netlify.app";
+      "https://knockoutcodes.netlify.app";
 
     const resetUrl = `${frontendUrl.replace(/\/$/, "")}/reset-password/${rawToken}`;
 

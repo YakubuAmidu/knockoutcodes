@@ -20,6 +20,7 @@ function getAllowedOrigins() {
   return [
     "http://localhost:5173",
     "http://localhost:3000",
+    "https://knockoutcodes.netlify.app",
     "https://silver-pasca-64a87c.netlify.app",
     "https://knockoutcodes.com",
     "https://www.knockoutcodes.com",
