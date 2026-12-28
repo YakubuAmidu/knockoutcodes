@@ -1,7 +1,8 @@
 // src/pages/AdminProfile.jsx
 import { useMemo, useState, useEffect, useRef } from "react";
-import styled, { keyframes } from "styled-components";
+import styled, { keyframes, useTheme } from "styled-components";
 import { useNavigate } from "react-router-dom";
+import MemberAppearance from "../components/MemberAppearance.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -90,14 +91,18 @@ const pulseGlow = keyframes`
 `;
 
 const Wrap = styled.div`
+  --profile-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --profile-inset: ${({theme}) => theme.mode === "light" ? "#f1e5d8" : "#2a1a11"};
+  --profile-muted: ${({theme}) => theme.mode === "light" ? "#76533b" : "#cdb29d"};
+  --profile-line: ${({theme}) => theme.colors.border || "rgba(214,182,159,.18)"};
   --darkBrown: ${({ theme }) =>
     theme?.colors?.darkBrown || FallbackTheme.colors.darkBrown};
   --brown: ${({ theme }) => theme?.colors?.brown || FallbackTheme.colors.brown};
   --light: ${({ theme }) =>
-    theme?.colors?.lightBrown || FallbackTheme.colors.lightBrown};
+    theme?.colors?.accent || FallbackTheme.colors.lightBrown};
   --black: ${({ theme }) => theme?.colors?.black || FallbackTheme.colors.black};
   --white: ${({ theme }) => theme?.colors?.white || FallbackTheme.colors.white};
-  --ivory: ${({ theme }) => theme?.colors?.ivory || FallbackTheme.colors.ivory};
+  --ivory: ${({ theme }) => theme?.colors?.textPrimary || FallbackTheme.colors.ivory};
   --cocoa: ${({ theme }) => theme?.colors?.cocoa || FallbackTheme.colors.cocoa};
   --glass: ${({ theme }) => theme?.colors?.glass || FallbackTheme.colors.glass};
 
@@ -129,7 +134,7 @@ const Wrap = styled.div`
       rgba(61, 38, 26, 0.25),
       transparent 60%
     ),
-    linear-gradient(180deg, var(--black), var(--darkBrown));
+    ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#21140d"};
   display: flex;
   justify-content: center;
   padding: 48px 20px 72px;
@@ -169,12 +174,12 @@ const Hook = styled.div`
     line-height: 1.1;
     letter-spacing: 0.02em;
     color: var(--ivory);
-    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35);
+
   }
 
   p {
     margin: 0;
-    color: rgba(255, 255, 255, 0.78);
+    color: var(--profile-muted);
     max-width: 70ch;
   }
 `;
@@ -190,12 +195,8 @@ const Grid = styled.div`
 `;
 
 const Card = styled.section`
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.04),
-    rgba(255, 255, 255, 0.02)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--profile-panel);
+  border: 1px solid var(--profile-line);
   border-radius: var(--r-xl);
   box-shadow: var(--shadow-glow);
   backdrop-filter: blur(8px);
@@ -219,7 +220,7 @@ const ProfileTop = styled.div`
   align-items: center;
   gap: 16px;
   padding: 8px 6px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--profile-line);
 
   .avatarWrap {
     position: relative;
@@ -261,8 +262,8 @@ const ProfileTop = styled.div`
     font-size: 14px;
     padding: 4px 10px;
     border-radius: var(--r-pill);
-    color: var(--black);
-    background: var(--light);
+    color: #28180e;
+    background: #d6b69f;
     font-weight: 700;
     letter-spacing: 0.06em;
   }
@@ -299,15 +300,15 @@ const Field = styled.label`
   display: grid;
   gap: 8px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--profile-muted);
 
   input,
   textarea,
   select {
     width: 100%;
     color: var(--ivory);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--profile-inset);
+    border: 1px solid var(--profile-line);
     border-radius: var(--r-lg);
     padding: 12px 14px;
     outline: none;
@@ -320,7 +321,7 @@ const Field = styled.label`
 
   input::placeholder,
   textarea::placeholder {
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--profile-muted);
   }
 
   input:focus,
@@ -414,12 +415,8 @@ const StatGrid = styled.div`
 `;
 
 const StatCard = styled.div`
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.05),
-    rgba(255, 255, 255, 0.02)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--profile-panel);
+  border: 1px solid var(--profile-line);
   border-radius: var(--r-lg);
   padding: 14px;
   text-align: center;
@@ -437,7 +434,7 @@ const StatCard = styled.div`
 
   .label {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.68);
+    color: var(--profile-muted);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -457,8 +454,8 @@ const List = styled.ul`
   gap: 10px;
 
   li {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--profile-inset);
+    border: 1px solid var(--profile-line);
     border-radius: var(--r-lg);
     padding: 12px 14px;
     display: flex;
@@ -477,7 +474,7 @@ const List = styled.ul`
 
   .when {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--profile-muted);
     white-space: nowrap;
   }
 `;
@@ -498,7 +495,7 @@ const Toggle = styled.label`
     border-radius: 40px;
     background: ${({ $on }) =>
       $on ? "rgba(214,182,159,0.5)" : "rgba(255,255,255,0.18)"};
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid var(--profile-line);
     position: relative;
     transition: background 0.2s ease;
   }
@@ -517,13 +514,14 @@ const Toggle = styled.label`
   }
 
   .label {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--profile-muted);
     font-size: 14px;
   }
 `;
 
 export default function AdminProfile({ theme }) {
-  const brand = useBrand(theme);
+  const activeTheme = useTheme();
+  const brand = useBrand(theme || activeTheme);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const toast = useToast();
@@ -1142,9 +1140,7 @@ export default function AdminProfile({ theme }) {
           <div className="badge">KnockoutCodes • Admin Profile</div>
           <h1>{profile.headline}</h1>
           <p>
-            Luxury admin control for a combat-sport brand: clean UI,
-            hard-hitting first impression, and everything you need to manage
-            users, content, and sales — fast.
+            Manage your administrator profile, security and appearance.
           </p>
         </Hook>
 
@@ -1423,6 +1419,8 @@ export default function AdminProfile({ theme }) {
             </List>
           </Card>
         </Grid>
+
+        <div style={{ margin: "22px 0" }}><MemberAppearance /></div>
 
         <div style={{ height: 22 }} />
 

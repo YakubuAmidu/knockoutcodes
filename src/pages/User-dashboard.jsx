@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, GraduationCap, ShoppingBag, ReceiptText, ClipboardList, MessageSquare, UserRound, ShieldCheck, MonitorSmartphone, ArrowUpRight, RefreshCw } from "lucide-react";
+import { useAuth } from "../context/AuthContext.jsx";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -30,7 +32,7 @@ const fallbackNextSteps = [
     title: "Continue your strongest lesson",
     desc: "Open your course library and finish the next lesson today.",
     action: "Continue Training",
-    to: "/courses",
+    to: "/my-courses",
   },
   {
     title: "Build your boxing IQ",
@@ -58,24 +60,23 @@ const fallbackActivity = [
 ];
 
 const quickActions = [
-  { title: "Courses", desc: "Continue or explore training.", to: "/courses" },
-  { title: "Lessons", desc: "Jump into your next lesson.", to: "/lessons" },
-  {
-    title: "Curriculum",
-    desc: "View your full learning path.",
-    to: "/curriculum",
-  },
-  { title: "Coaching", desc: "Book or view coaching.", to: "/coachings" },
-  { title: "E-Books", desc: "Open premium guides.", to: "/ebooks" },
-  { title: "Products", desc: "View training products.", to: "/products" },
+  { title: "My eBooks", desc: "Purchased digital editions", to: "/my-ebooks", icon: BookOpen },
+  { title: "My Courses", desc: "Your unlocked training", to: "/my-courses", icon: GraduationCap },
+  { title: "My Products", desc: "Your purchased products", to: "/dashboard/products", icon: ShoppingBag },
+  { title: "My Orders", desc: "Order and payment history", to: "/dashboard/my-orders", icon: ReceiptText },
+  { title: "My Enrollments", desc: "Your course access", to: "/enrollment", icon: ClipboardList },
+  { title: "My Messages", desc: "Your conversations", to: "/my-messages", icon: MessageSquare },
+  { title: "My Profile", desc: "Account and appearance", to: "/user-profile", icon: UserRound },
+  { title: "Sign-in & Security", desc: "Authentication settings", to: "/sign-in-methods", icon: ShieldCheck },
+  { title: "Manage Devices", desc: "Connected devices", to: "/manage-devices", icon: MonitorSmartphone },
 ];
 
 const recommendedItems = [
   {
-    title: "Footwork Before Power",
-    type: "Training Blog",
-    desc: "Improve balance before trying to hit harder.",
-    to: "/blog",
+    title: "Explore boxing courses",
+    type: "Training",
+    desc: "Find a program for your current level.",
+    to: "/courses",
   },
   {
     title: "Beginner Boxer Blueprint",
@@ -96,7 +97,8 @@ export default function UserDashboard() {
   const dispatch = useDispatch();
   const { showToast } = useToast();
 
-  const isFetchingRef = useRef(false);
+  const { user } = useAuth();
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const hasFetchedRef = useRef(false);
   const hasFetchedEnrollments = useRef(false);
 
@@ -153,16 +155,14 @@ export default function UserDashboard() {
     const controller = new AbortController();
 
     const fetchDashboard = async () => {
-      if (isFetchingRef.current) return;
-      isFetchingRef.current = true;
-
       dispatch(userDashboardRequest());
 
       try {
-        const res = await axiosInstance.get(`/dashboard?range=${timeRange}`, {
+        const res = await axiosInstance.get(`/dashboard?range=${["7d", "30d", "90d"].includes(timeRange) ? timeRange : "7d"}`, {
           signal: controller.signal,
         });
 
+        if (controller.signal.aborted) return;
         dispatch(userDashboardSuccess(res.data));
 
         if (!hasFetchedRef.current) {
@@ -172,7 +172,7 @@ export default function UserDashboard() {
       } catch (err) {
         const canceled =
           err?.name === "CanceledError" || err?.code === "ERR_CANCELED";
-        if (canceled) return;
+        if (canceled || controller.signal.aborted) return;
 
         const message =
           err?.response?.data?.message ||
@@ -180,15 +180,13 @@ export default function UserDashboard() {
           "Failed to load dashboard.";
 
         dispatch(userDashboardFail(message));
-      } finally {
-        isFetchingRef.current = false;
       }
     };
 
     fetchDashboard();
 
     return () => controller.abort();
-  }, [dispatch, showToast, timeRange]);
+  }, [dispatch, showToast, timeRange, refreshVersion]);
 
   useEffect(() => {
     const handleAuthExpired = (e) => {
@@ -264,45 +262,20 @@ export default function UserDashboard() {
           transition={{ duration: 0.28, ease: "easeOut" }}
         >
           <HeroContent>
-            <Eyebrow>KNOCKOUTCODES MEMBER COMMAND CENTER</Eyebrow>
+            <Eyebrow>My training dashboard</Eyebrow>
             <Title>
-              {greeting}. Train sharper, move cleaner, and keep building
-              champion discipline.
+              {greeting}{user?.name ? ", " + String(user.name).trim().split(/\s+/)[0] : ""}.
             </Title>
             <Subtitle>
-              Your courses, lessons, curriculum, coaching, purchases, saved
-              items, updates, and support are organized in one premium
-              dashboard.
+              Continue your boxing journey, access your purchases and manage your account.
             </Subtitle>
 
             <HeroActions>
               <PrimaryButton type="button" onClick={openFirstCourse}>
                 Continue Training
               </PrimaryButton>
-              <GhostButton
-                type="button"
-                onClick={() => navigate("/my-courses")}
-              >
-                My Courses
-              </GhostButton>
-              <GhostButton
-                type="button"
-                onClick={() => navigate("/dashboard/products")}
-              >
-                My Products
-              </GhostButton>
-              <GhostButton
-                type="button"
-                onClick={() => navigate("/my-messages")}
-              >
-                My Messages
-              </GhostButton>
-              <GhostButton type="button" onClick={() => navigate("/courses")}>
-                Explore Courses
-              </GhostButton>
-              <GhostButton type="button" onClick={() => navigate("/contact")}>
-                Contact Support
-              </GhostButton>
+              <GhostButton type="button" onClick={() => navigate("/my-ebooks")}><BookOpen size={17}/> My eBooks</GhostButton>
+              <GhostButton type="button" onClick={() => setRefreshVersion(v => v + 1)} disabled={loading}><RefreshCw size={16}/> {loading ? "Refreshing…" : "Refresh dashboard"}</GhostButton>
             </HeroActions>
           </HeroContent>
 
@@ -314,7 +287,8 @@ export default function UserDashboard() {
                 <RangeButton
                   key={range}
                   type="button"
-                  $active={timeRange === range}
+                  $active={(["7d", "30d", "90d"].includes(timeRange) ? timeRange : "7d") === range}
+                  aria-pressed={(["7d", "30d", "90d"].includes(timeRange) ? timeRange : "7d") === range}
                   onClick={() => onChangeRange(range)}
                 >
                   {range.toUpperCase()}
@@ -366,9 +340,11 @@ export default function UserDashboard() {
           </StatCard>
         </StatsGrid>
 
+        <SectionHeading>My account</SectionHeading>
         <QuickActionsGrid>
           {quickActions.map((item) => (
-            <QuickActionCard key={item.title} onClick={() => navigate(item.to)}>
+            <QuickActionCard type="button" key={item.title} onClick={() => navigate(item.to)}>
+              <QuickIcon><item.icon size={23} strokeWidth={1.8}/><ArrowUpRight size={17}/></QuickIcon>
               <QuickTitle>{item.title}</QuickTitle>
               <QuickDesc>{item.desc}</QuickDesc>
             </QuickActionCard>
@@ -453,9 +429,9 @@ export default function UserDashboard() {
                           </PrimaryButton>
                           <GhostButton
                             type="button"
-                            onClick={() => navigate("/courses")}
+                            onClick={() => navigate("/my-courses")}
                           >
-                            View More
+                            My Courses
                           </GhostButton>
                         </CourseActions>
                       </CourseCard>
@@ -468,8 +444,7 @@ export default function UserDashboard() {
             <Panel>
               <PanelTitle>Lessons & Curriculum Progress</PanelTitle>
               <PanelSub>
-                Track your learning path without turning the dashboard into a
-                full curriculum page.
+                Review your learning progress and continue your courses.
               </PanelSub>
 
               <InfoGrid>
@@ -480,9 +455,9 @@ export default function UserDashboard() {
                   </InfoValue>
                   <SmallButton
                     type="button"
-                    onClick={() => navigate("/lessons")}
+                    onClick={() => navigate("/my-courses")}
                   >
-                    Open Lessons
+                    My Courses
                   </SmallButton>
                 </InfoCard>
 
@@ -506,7 +481,7 @@ export default function UserDashboard() {
                   </InfoValue>
                   <SmallButton
                     type="button"
-                    onClick={() => navigate("/lessons")}
+                    onClick={() => navigate("/my-courses")}
                   >
                     Continue
                   </SmallButton>
@@ -523,18 +498,18 @@ export default function UserDashboard() {
               <InfoGrid>
                 <InfoCard>
                   <InfoLabel>E-Books</InfoLabel>
-                  <InfoValue>{stats?.ebooksCount ?? 0} available</InfoValue>
+                  <InfoValue>Purchased editions</InfoValue>
                   <SmallButton
                     type="button"
-                    onClick={() => navigate("/ebooks")}
+                    onClick={() => navigate("/my-ebooks")}
                   >
-                    Open E-Books
+                    My eBooks
                   </SmallButton>
                 </InfoCard>
 
                 <InfoCard>
                   <InfoLabel>Products</InfoLabel>
-                  <InfoValue>{stats?.productsCount ?? 0} items</InfoValue>
+                  <InfoValue>Purchased products</InfoValue>
                   <SmallButton
                     type="button"
                     onClick={() => navigate("/dashboard/products")}
@@ -545,10 +520,10 @@ export default function UserDashboard() {
 
                 <InfoCard>
                   <InfoLabel>Orders</InfoLabel>
-                  <InfoValue>{stats?.ordersCount ?? 0} orders</InfoValue>
+                  <InfoValue>Order history</InfoValue>
                   <SmallButton
                     type="button"
-                    onClick={() => navigate("/dashboard/orders")}
+                    onClick={() => navigate("/dashboard/my-orders")}
                   >
                     View Orders
                   </SmallButton>
@@ -563,9 +538,6 @@ export default function UserDashboard() {
               <ActionGrid>
                 {premiumNextSteps.map((step, idx) => (
                   <ActionCard key={`${step?.title || "step"}-${idx}`}>
-                    <ActionNumber>
-                      {String(idx + 1).padStart(2, "0")}
-                    </ActionNumber>
                     <ActionTitle>{step?.title || "Next step"}</ActionTitle>
                     <ActionDesc>
                       {step?.desc ||
@@ -574,7 +546,7 @@ export default function UserDashboard() {
                     </ActionDesc>
                     <SmallButton
                       type="button"
-                      onClick={() => navigate(step?.to || "/courses")}
+                      onClick={() => navigate(({ "/lessons": "/my-courses", "/dashboard/orders": "/dashboard/my-orders", "/newsletter": "/contact", "/blog": "/home" })[step?.to] || step?.to || "/my-courses")}
                     >
                       {step?.action || "Open"}
                     </SmallButton>
@@ -586,7 +558,7 @@ export default function UserDashboard() {
             <Panel>
               <PanelTitle>Recommended For You</PanelTitle>
               <PanelSub>
-                A clean mix of courses, blogs, ebooks, coaching, and products.
+                Explore available training, books and coaching.
               </PanelSub>
 
               <RecommendationGrid>
@@ -719,7 +691,7 @@ export default function UserDashboard() {
                   <SideTitle>Status</SideTitle>
                   <SideText>
                     {stats?.newsletterStatus ||
-                      "Subscribed / preference not loaded yet."}
+                      "Preference not available."}
                   </SideText>
                 </SideItem>
               </SideList>
@@ -727,9 +699,9 @@ export default function UserDashboard() {
               <ButtonStack>
                 <GhostButton
                   type="button"
-                  onClick={() => navigate("/newsletter")}
+                  onClick={() => navigate("/contact")}
                 >
-                  Manage Newsletter
+                  Contact about preferences
                 </GhostButton>
               </ButtonStack>
             </Panel>
@@ -787,11 +759,13 @@ export default function UserDashboard() {
 
 /* styles: keep all your existing styles, then add these new ones at the bottom */
 
+const SectionHeading = styled.h2`margin:30px 0 0;font-size:1.4rem;letter-spacing:-.035em;`;
+const QuickIcon = styled.div`display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--dash-accent);margin-bottom:13px;`;
 const QuickActionsGrid = styled.div`
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 
   @media (max-width: 1050px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -804,18 +778,18 @@ const QuickActionsGrid = styled.div`
 
 const QuickActionCard = styled.button`
   text-align: left;
-  padding: 14px;
-  border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.32);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--dash-panel);
+  color: var(--dash-text);
+  border: 1px solid var(--dash-line);
   cursor: pointer;
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--dash-shadow);
 
   &:hover {
     transform: translateY(-2px);
     border-color: rgba(214, 182, 159, 0.42);
-    box-shadow: ${({ theme }) => theme.shadow.glow};
+    box-shadow: var(--dash-shadow);
   }
 `;
 
@@ -825,7 +799,7 @@ const QuickTitle = styled.div`
 
 const QuickDesc = styled.div`
   margin-top: 6px;
-  color: rgba(255, 249, 242, 0.66);
+  color: var(--dash-muted);
   line-height: 1.35;
   font-size: 0.88rem;
 `;
@@ -844,12 +818,12 @@ const InfoGrid = styled.div`
 const InfoCard = styled.div`
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 `;
 
 const InfoLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--dash-accent);
   font-size: 0.78rem;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -859,7 +833,7 @@ const InfoLabel = styled.div`
 const InfoValue = styled.div`
   margin: 8px 0 12px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--dash-text);
 `;
 
 const RecommendationGrid = styled.div`
@@ -876,8 +850,8 @@ const RecommendationGrid = styled.div`
 const RecommendationCard = styled.div`
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 `;
 
 const SideList = styled.div`
@@ -889,8 +863,8 @@ const SideList = styled.div`
 const SideItem = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 `;
 
 const SideTitle = styled.div`
@@ -899,7 +873,7 @@ const SideTitle = styled.div`
 
 const SideText = styled.div`
   margin-top: 5px;
-  color: rgba(255, 249, 242, 0.68);
+  color: var(--dash-muted);
   line-height: 1.4;
 `;
 
@@ -911,33 +885,31 @@ const ButtonStack = styled.div`
 `;
 
 const Page = styled.main`
-  min-height: 100vh;
-  background:
-    radial-gradient(
-      900px 520px at 15% 8%,
-      rgba(214, 182, 159, 0.14),
-      transparent 58%
-    ),
-    radial-gradient(
-      900px 520px at 88% 18%,
-      rgba(90, 56, 37, 0.22),
-      transparent 60%
-    ),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.ivory};
+  --dash-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --dash-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --dash-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --dash-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --dash-text: ${({theme}) => theme.colors.textPrimary};
+  --dash-muted: ${({theme}) => theme.colors.textMuted};
+  --dash-line: ${({theme}) => theme.colors.border};
+  --dash-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --dash-positive: ${({theme}) => theme.mode === "light" ? "#267449" : "#91d7af"};
+  --dash-negative: ${({theme}) => theme.mode === "light" ? "#a93636" : "#ff9b9b"};
+  --dash-warn: ${({theme}) => theme.mode === "light" ? "#8b5417" : "#ffcf7e"};
+  color:var(--dash-text);
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 44%),var(--dash-bg);
+  min-height:100vh;
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & [tabindex]:focus-visible { outline:2px solid var(--dash-accent); outline-offset:3px; }
 `;
 
 const Shell = styled.div`
-  width: min(1200px, calc(100% - 32px));
+  width: min(1440px, calc(100% - 40px));
   margin: 0 auto;
   padding: 30px 0 70px;
 
   @media (max-width: 520px) {
-    width: min(100% - 22px, 1200px);
+    width: calc(100% - 22px);
     padding-top: 20px;
   }
 `;
@@ -946,17 +918,13 @@ const Hero = styled.section`
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
   gap: 18px;
-  padding: 22px;
+  padding: clamp(20px,3.5vw,44px);
   border-radius: ${({ theme }) => theme.radius.xl};
 
-  background: linear-gradient(
-    145deg,
-    rgba(214, 182, 159, 0.09),
-    rgba(0, 0, 0, 0.58)
-  );
+  background: radial-gradient(ellipse at 100% 0%,#b9875b33,transparent 65%),var(--dash-panel);
 
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  border: 1px solid var(--dash-line);
+  box-shadow: var(--dash-shadow);
 
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -991,8 +959,8 @@ const HeroActions = styled.div`
 const HeroPanel = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 `;
 
 const RangeRow = styled.div`
@@ -1004,22 +972,23 @@ const RangeRow = styled.div`
 /* ================= HERO TEXT ================= */
 
 const Eyebrow = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
-  font-size: 0.8rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  color: var(--dash-accent);
+  font-size: .85rem;
+  font-weight: 750;
+  letter-spacing: .04em;
 `;
 
 const Title = styled.h1`
   margin: 0;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  letter-spacing:-.05em;
   font-weight: 950;
   line-height: 1.1;
 `;
 
 const Subtitle = styled.p`
   margin: 0;
-  color: rgba(255, 249, 242, 0.75);
+  color: var(--dash-muted);
   line-height: 1.6;
 `;
 
@@ -1027,7 +996,7 @@ const Subtitle = styled.p`
 
 const PanelLabel = styled.div`
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--dash-accent);
   margin-bottom: 10px;
 `;
 
@@ -1036,10 +1005,10 @@ const PanelLabel = styled.div`
 const RangeButton = styled.button`
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214,182,159,0.7)" : "rgba(255,255,255,0.12)"};
+      $active ? "rgba(214,182,159,0.7)" : "var(--dash-line)"};
   background: ${({ $active }) =>
-    $active ? "rgba(214,182,159,0.16)" : "rgba(255,255,255,0.04)"};
-  color: ${({ theme }) => theme.colors.ivory};
+    $active ? "rgba(214,182,159,0.16)" : "var(--dash-inset)"};
+  color: var(--dash-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 9px 13px;
   font-weight: 900;
@@ -1052,7 +1021,7 @@ const ProgressBox = styled.div`
   margin-top: 14px;
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--dash-inset);
 `;
 
 const ProgressHead = styled.div`
@@ -1062,13 +1031,13 @@ const ProgressHead = styled.div`
   margin-bottom: 10px;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--dash-accent);
   }
 `;
 
 const ProgressTrack = styled.div`
   height: 10px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--dash-inset);
   border-radius: ${({ theme }) => theme.radius.pill};
   overflow: hidden;
 `;
@@ -1092,7 +1061,7 @@ const ProgressMeta = styled.div`
 const MetaPill = styled.div`
   padding: 6px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--dash-inset);
   font-size: 0.85rem;
 `;
 
@@ -1117,16 +1086,18 @@ const PrimaryButton = styled.button`
 `;
 
 const GhostButton = styled.button`
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  &:disabled { opacity:.65; cursor:wait; }
+  border: 1px solid var(--dash-line);
   cursor: pointer;
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 10px 14px;
   font-weight: 900;
   background: transparent;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--dash-text);
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors.lightBrown};
+    border-color: var(--dash-accent);
   }
 `;
 
@@ -1148,13 +1119,13 @@ const StatsGrid = styled.div`
 const StatCard = styled.div`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  background: var(--dash-panel);
+  border: 1px solid var(--dash-line);
+  box-shadow: var(--dash-shadow);
 `;
 
 const StatLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--dash-accent);
   font-weight: 900;
   font-size: 0.8rem;
   letter-spacing: 0.12em;
@@ -1168,14 +1139,14 @@ const StatValue = styled.div`
 
 const StatText = styled.div`
   margin-top: 4px;
-  color: rgba(255, 249, 242, 0.7);
+  color: var(--dash-muted);
   font-size: 0.9rem;
 `;
 
 const MainGrid = styled.div`
   margin-top: 14px;
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr);
   gap: 14px;
 
   @media (max-width: 950px) {
@@ -1194,21 +1165,24 @@ const RightColumn = styled.div`
 `;
 
 const Panel = styled.div`
-  padding: 16px;
+  min-width:0;
+  padding: clamp(16px,2vw,24px);
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  background: var(--dash-panel);
+  border: 1px solid var(--dash-line);
+  box-shadow: var(--dash-shadow);
 `;
 
 const PanelTitle = styled.div`
-  font-weight: 950;
+  font-size:1.2rem;
+  letter-spacing:-.025em;
+  font-weight: 850;
   font-size: 1.1rem;
 `;
 
 const PanelSub = styled.div`
   margin-top: 6px;
-  color: rgba(255, 249, 242, 0.7);
+  color: var(--dash-muted);
   font-size: 0.95rem;
 `;
 
@@ -1234,8 +1208,8 @@ const CourseGrid = styled.div`
 const CourseCard = styled.article`
   padding: 15px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 `;
 
 const CourseTop = styled.div`
@@ -1260,7 +1234,7 @@ const CourseBadge = styled.span`
 `;
 
 const CourseDesc = styled.p`
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--dash-muted);
   line-height: 1.5;
 `;
 
@@ -1273,8 +1247,8 @@ const CourseMeta = styled.div`
 const CoursePill = styled.span`
   padding: 7px 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 249, 242, 0.78);
+  background: var(--dash-inset);
+  color: var(--dash-muted);
   font-size: 0.88rem;
 `;
 
@@ -1294,8 +1268,8 @@ const EmptyState = styled.div`
   margin-top: 13px;
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.26);
-  color: rgba(255, 249, 242, 0.72);
+  background: var(--dash-inset);
+  color: var(--dash-muted);
 `;
 
 const ActionGrid = styled.div`
@@ -1307,18 +1281,13 @@ const ActionGrid = styled.div`
 const ActionCard = styled.div`
   padding: 13px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
 
   &:hover {
     transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: var(--dash-line);
   }
-`;
-
-const ActionNumber = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
-  font-weight: 950;
 `;
 
 const ActionTitle = styled.div`
@@ -1328,7 +1297,7 @@ const ActionTitle = styled.div`
 
 const ActionDesc = styled.div`
   margin: 6px 0 12px;
-  color: rgba(255, 249, 242, 0.68);
+  color: var(--dash-muted);
   line-height: 1.45;
 `;
 
@@ -1347,15 +1316,15 @@ const NotificationCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
 
   background: ${({ $unread }) =>
-    $unread ? "rgba(214,182,159,0.10)" : "rgba(0,0,0,0.3)"};
+    $unread ? "rgba(214,182,159,0.10)" : "var(--dash-inset)"};
 
   border: 1px solid
     ${({ $unread }) =>
-      $unread ? "rgba(214,182,159,0.28)" : "rgba(255,255,255,0.08)"};
+      $unread ? "rgba(214,182,159,0.28)" : "var(--dash-line)"};
 
   &:hover {
     transform: translateY(-1px);
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: var(--dash-line);
   }
 `;
 
@@ -1365,7 +1334,7 @@ const NotifTitle = styled.div`
 
 const NotifDesc = styled.div`
   margin-top: 6px;
-  color: rgba(255, 249, 242, 0.68);
+  color: var(--dash-muted);
   line-height: 1.4;
 `;
 
@@ -1376,7 +1345,7 @@ const UnreadDot = styled.div`
   width: 10px;
   height: 10px;
   border-radius: 999px;
-  background: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--dash-accent);
   box-shadow: 0 0 0 5px rgba(214, 182, 159, 0.12);
 `;
 
@@ -1399,7 +1368,7 @@ const ActivityDot = styled.div`
   height: 11px;
   margin-top: 5px;
   border-radius: 999px;
-  background: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--dash-accent);
 `;
 
 const ActivityTitle = styled.div`
@@ -1408,7 +1377,7 @@ const ActivityTitle = styled.div`
 
 const ActivityDesc = styled.div`
   margin-top: 4px;
-  color: rgba(255, 249, 242, 0.66);
+  color: var(--dash-muted);
 `;
 
 /* ================= SUPPORT ================= */
@@ -1417,14 +1386,10 @@ const SupportPanel = styled.div`
   padding: 17px;
   border-radius: ${({ theme }) => theme.radius.xl};
 
-  background: linear-gradient(
-    145deg,
-    rgba(214, 182, 159, 0.12),
-    rgba(0, 0, 0, 0.48)
-  );
+  background: var(--dash-panel);
 
   border: 1px solid rgba(214, 182, 159, 0.18);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  box-shadow: var(--dash-shadow);
 `;
 
 const SupportTitle = styled.div`
@@ -1434,6 +1399,6 @@ const SupportTitle = styled.div`
 
 const SupportText = styled.div`
   margin-top: 6px;
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--dash-muted);
   line-height: 1.5;
 `;

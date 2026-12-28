@@ -3,24 +3,26 @@ import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import axiosInstance from "../../utils/axiosInstance";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAdminStats } from "../reducers/adminStats/adminStatsActions";
+import { useAuth } from "../context/AuthContext.jsx";
+import { RefreshCw, BookOpen, ReceiptText, Users, ChartNoAxesCombined, ArrowUpRight } from "lucide-react";
 import { useToast } from "../components/Toast";
 
-const mockStats = [
+const emptyStats = [
   {
     id: "users",
     label: "Total Users",
-    value: "0",
-    delta: "0 new this week",
+    value: "—",
+    delta: "Not loaded",
     trend: "neutral",
     icon: "👤",
   },
   {
     id: "courses",
     label: "Courses",
-    value: "0",
+    value: "—",
     delta: "All live programs & lessons",
     trend: "neutral",
     icon: "🎓",
@@ -28,7 +30,7 @@ const mockStats = [
   {
     id: "orders",
     label: "Orders",
-    value: "0",
+    value: "—",
     delta: "E-books, courses & coaching sales",
     trend: "neutral",
     icon: "🧾",
@@ -36,14 +38,16 @@ const mockStats = [
   {
     id: "revenue",
     label: "Monthly Revenue",
-    value: "$0",
-    delta: "Today: $0",
+    value: "—",
+    delta: "Not loaded",
     trend: "neutral",
     icon: "💰",
   },
 ];
 
 const quickActions = [
+  { id:"ebooks", label:"eBook studio", hint:"Publish digital editions", icon:"📖", path:"/admin/ebooks" },
+  { id:"revenues", label:"Revenue", hint:"Revenue reports", icon:"📈", path:"/admin/revenues" },
   {
     id: "dashboard",
     label: "Dashboard",
@@ -215,22 +219,28 @@ const quickActions = [
 ];
 
 const Page = styled.main`
-  min-height: 100vh;
-  background: radial-gradient(
-    circle at top,
-    ${({ theme }) => theme.colors.brown} 0%,
-    ${({ theme }) => theme.colors.darkBrown} 38%,
-    #050302 100%
-  );
-  color: ${({ theme }) => theme.colors.ivory};
-  padding: 32px 18px 48px;
-  display: flex;
-  justify-content: center;
+  --dash-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --dash-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --dash-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --dash-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --dash-text: ${({theme}) => theme.colors.textPrimary};
+  --dash-muted: ${({theme}) => theme.colors.textMuted};
+  --dash-line: ${({theme}) => theme.colors.border};
+  --dash-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --dash-positive: ${({theme}) => theme.mode === "light" ? "#267449" : "#91d7af"};
+  --dash-negative: ${({theme}) => theme.mode === "light" ? "#a93636" : "#ff9b9b"};
+  --dash-warn: ${({theme}) => theme.mode === "light" ? "#8b5417" : "#ffcf7e"};
+  color:var(--dash-text);
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 44%),var(--dash-bg);
+  min-height:100vh;
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & [tabindex]:focus-visible { outline:2px solid var(--dash-accent); outline-offset:3px; }
+  padding:32px 18px 58px; display:flex; justify-content:center;
 `;
 
 const Shell = styled.div`
   width: 100%;
-  max-width: ${({ theme }) => theme.layout.max};
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -238,6 +248,7 @@ const Shell = styled.div`
 `;
 
 const HeaderRow = styled.header`
+  padding:clamp(22px,4vw,46px);border-radius:26px;background:radial-gradient(ellipse at right top,#b9875b33,transparent 70%),var(--dash-panel);box-shadow:var(--dash-shadow);
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -255,18 +266,16 @@ const Kicker = styled.span`
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-size: 11px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--dash-accent);
 `;
 
 const Title = styled.h1`
-  font-size: clamp(26px, 3vw, 32px);
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  margin:0; font-size:clamp(2rem,4vw,3.65rem);font-weight:850;letter-spacing:-.05em;line-height:1.08;
 `;
 
 const Subtitle = styled.p`
   font-size: 14px;
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--dash-muted);
   max-width: 520px;
 `;
 
@@ -281,8 +290,8 @@ const AdminBadge = styled.div`
     rgba(214, 182, 159, 0.08),
     rgba(255, 255, 255, 0.01)
   );
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  border: 1px solid var(--dash-line);
+  box-shadow: var(--dash-shadow);
 `;
 
 const Avatar = styled.div`
@@ -308,13 +317,23 @@ const AdminText = styled.div`
 
   span:last-child {
     font-size: 11px;
-    color: rgba(255, 249, 242, 0.65);
+    color: var(--dash-muted);
   }
 `;
 
+const HeaderActions = styled.div`display:flex;flex-wrap:wrap;align-items:center;gap:12px;`;
+const RefreshButton = styled.button`display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:0;border-radius:14px;background:linear-gradient(135deg,#ead2bb,#c38e62);color:#29180e;font:inherit;font-weight:750;cursor:pointer;&:disabled{opacity:.65;cursor:wait;}`;
+const Operations = styled.nav`display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;@media(max-width:900px){grid-template-columns:repeat(2,minmax(0,1fr));}@media(max-width:520px){grid-template-columns:1fr;}`;
+const OperationLink = styled(Link)`
+  display:flex;align-items:center;gap:12px;padding:18px;border-radius:19px;text-decoration:none;color:var(--dash-text);background:var(--dash-panel);box-shadow:var(--dash-shadow);min-width:0;
+  > svg {color:var(--dash-accent);flex-shrink:0;}
+  span {display:grid;gap:5px;flex:1;min-width:0;}
+  small {color:var(--dash-muted);font-size:12px;}
+  &:hover{background:var(--dash-inset);}
+`;
 const StatsGrid = styled.section`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,220px), 1fr));
   gap: 16px;
 `;
 
@@ -327,9 +346,9 @@ const StatCard = styled(motion.article)`
     ),
     ${({ theme }) => theme.colors.glass};
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--dash-line);
   padding: 16px;
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  box-shadow: var(--dash-shadow);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -359,27 +378,27 @@ const StatLabel = styled.span`
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: rgba(255, 249, 242, 0.7);
+  color: var(--dash-muted);
 `;
 
 const StatValue = styled.div`
-  font-size: 22px;
-  font-weight: 700;
+  font-size:clamp(1.65rem,3vw,2.4rem);
+  font-weight:850;letter-spacing:-.04em;
 `;
 
 const StatDelta = styled.div`
   font-size: 12px;
   color: ${({ $trend }) =>
     $trend === "up"
-      ? "#7CFFB2"
+      ? "var(--dash-positive)"
       : $trend === "down"
-        ? "#FF7C7C"
-        : "rgba(255, 249, 242, 0.72)"};
+        ? "var(--dash-negative)"
+        : "var(--dash-muted)"};
 `;
 
 const MainGrid = styled.section`
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(260px, 1.1fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 18px;
 
   @media (max-width: 1024px) {
@@ -388,10 +407,11 @@ const MainGrid = styled.section`
 `;
 
 const Panel = styled(motion.section)`
-  background: ${({ theme }) => theme.colors.glass};
+  min-width:0;
+  background: var(--dash-panel);
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  border: 1px solid var(--dash-line);
+  box-shadow: var(--dash-shadow);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -407,15 +427,15 @@ const PanelHeader = styled.div`
 `;
 
 const PanelTitle = styled.h2`
-  font-size: 15px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  font-size: 1.2rem;
+  letter-spacing: -.025em;
+  margin:0;
+  color: var(--dash-accent);
 `;
 
 const PanelSubtitle = styled.span`
   font-size: 12px;
-  color: rgba(255, 249, 242, 0.65);
+  color: var(--dash-muted);
 `;
 
 const PanelBody = styled.div`
@@ -441,7 +461,7 @@ const RevenueBar = styled.div`
     ${({ theme }) => theme.colors.lightBrown},
     ${({ theme }) => theme.colors.cocoa}
   );
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--dash-shadow);
   height: ${({ $height }) => `${$height}px`};
 `;
 
@@ -455,7 +475,7 @@ const RevenueXAxis = styled.div`
     flex: 1;
     text-align: center;
     font-size: 12px;
-    color: rgba(255, 249, 242, 0.75);
+    color: var(--dash-muted);
     white-space: nowrap;
   }
 `;
@@ -465,16 +485,16 @@ const RevenueLegend = styled.div`
   justify-content: space-between;
   gap: 12px;
   font-size: 11px;
-  color: rgba(255, 249, 242, 0.75);
+  color: var(--dash-muted);
   flex-wrap: wrap;
 `;
 
 const EmptyTableState = styled.div`
   padding: 18px 14px;
   font-size: 13px;
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--dash-muted);
   text-align: center;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--dash-inset);
 `;
 
 const TableWrapper = styled.div`
@@ -485,13 +505,9 @@ const TableWrapper = styled.div`
 const Table = styled.div`
   min-width: 680px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--dash-line);
   overflow: hidden;
-  background: radial-gradient(
-    circle at top,
-    rgba(214, 182, 159, 0.08),
-    rgba(0, 0, 0, 0.5)
-  );
+  background:var(--dash-panel);
 `;
 
 const TableHeader = styled.div`
@@ -501,8 +517,8 @@ const TableHeader = styled.div`
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  background: rgba(0, 0, 0, 0.38);
-  color: rgba(255, 249, 242, 0.7);
+  background: var(--dash-inset);
+  color: var(--dash-muted);
 `;
 
 const TableRow = styled.div`
@@ -510,7 +526,7 @@ const TableRow = styled.div`
   grid-template-columns: ${({ $cols }) => $cols};
   padding: 9px 10px;
   font-size: 13px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--dash-line);
   align-items: center;
 
   &:hover {
@@ -533,16 +549,16 @@ const Badge = styled.span`
           : "rgba(255,255,255,0.35)"};
   color: ${({ $variant }) =>
     $variant === "success"
-      ? "#7CFFB2"
+      ? "var(--dash-positive)"
       : $variant === "warning"
-        ? "#FFCF7E"
-        : "#F8E4D0"};
-  background: rgba(0, 0, 0, 0.35);
+        ? "var(--dash-warn)"
+        : "var(--dash-text)"};
+  background: var(--dash-inset);
 `;
 
 const StarRating = styled.span`
   font-size: 12px;
-  color: #ffd27f;
+  color: var(--dash-warn);
 `;
 
 const QuickActionGrid = styled.div`
@@ -561,9 +577,9 @@ const QuickActionCard = styled(motion.button)`
   text-align: left;
   padding: 10px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--dash-inset);
+  border: 1px solid var(--dash-line);
+  color: var(--dash-text);
   display: flex;
   gap: 8px;
   align-items: center;
@@ -578,7 +594,7 @@ const QAIcon = styled.span`
   width: 26px;
   height: 26px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--dash-inset);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -595,7 +611,7 @@ const QAContent = styled.div`
 
   span:last-child {
     font-size: 11px;
-    color: rgba(255, 249, 242, 0.8);
+    color: var(--dash-muted);
   }
 `;
 
@@ -613,12 +629,12 @@ const ActivityItem = styled.li`
   justify-content: space-between;
   gap: 12px;
   font-size: 13px;
-  color: rgba(255, 249, 242, 0.9);
+  color: var(--dash-muted);
 `;
 
 const ActivityTime = styled.span`
   font-size: 11px;
-  color: rgba(255, 249, 242, 0.6);
+  color: var(--dash-muted);
   white-space: nowrap;
 `;
 
@@ -686,6 +702,7 @@ const formatRating = (rating) => {
 
 export default function AdminDashboard() {
   const { addToast } = useToast();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -1052,7 +1069,7 @@ export default function AdminDashboard() {
           icon: "📝",
         },
       ]
-    : mockStats;
+    : emptyStats;
 
   const revenueSeries =
     revenue.revenueByMonth?.map((item) => {
@@ -1236,21 +1253,29 @@ export default function AdminDashboard() {
         <HeaderRow>
           <HeadingBlock>
             <Kicker>KnockoutCodes · Admin Control</Kicker>
-            <Title>5-Star Knockout Command Center</Title>
+            <Title>Business overview</Title>
             <Subtitle>
-              One luxury dashboard to see every punch of your business — users,
-              bookings, sales, and live activity in real time.
+              Manage KnockoutCodes sales, customers, content and recent activity.
             </Subtitle>
           </HeadingBlock>
 
-          <AdminBadge>
+          <HeaderActions><AdminBadge>
             <Avatar>🥊</Avatar>
             <AdminText>
-              <span>Yakubu · Super Admin</span>
-              <span>Running the whole boxing empire</span>
+              <span>{user?.name || "Administrator"}</span>
+              <span>Administrator</span>
             </AdminText>
           </AdminBadge>
+          <RefreshButton type="button" disabled={statsLoading} onClick={() => dispatch(fetchAdminStats())}><RefreshCw size={16}/>{statsLoading ? "Refreshing…" : "Refresh statistics"}</RefreshButton></HeaderActions>
         </HeaderRow>
+        <Operations aria-label="Priority admin tools">
+          {[
+            { to:"/admin/ebooks", label:"eBook studio", detail:"Publish and manage editions", icon:BookOpen },
+            { to:"/admin/orders", label:"Orders", detail:"Review payments", icon:ReceiptText },
+            { to:"/admin/users", label:"Users", detail:"Manage customer accounts", icon:Users },
+            { to:"/admin/revenues", label:"Revenue", detail:"View financial reports", icon:ChartNoAxesCombined },
+          ].map(item => <OperationLink key={item.to} to={item.to}><item.icon size={25}/><span><strong>{item.label}</strong><small>{item.detail}</small></span><ArrowUpRight size={17}/></OperationLink>)}
+        </Operations>
 
         <StatsGrid>
           {statCards.map((stat) => (
@@ -1272,7 +1297,7 @@ export default function AdminDashboard() {
         </StatsGrid>
 
         <MainGrid>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
             <Panel
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1428,7 +1453,7 @@ export default function AdminDashboard() {
             </Panel>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
             <Panel
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1475,7 +1500,7 @@ export default function AdminDashboard() {
                     Latest e-book, course & coaching payments
                   </PanelSubtitle>
                 </div>
-                <PanelSubtitle>View all orders</PanelSubtitle>
+                <Link to="/admin/orders" style={{color:"var(--dash-accent)",fontSize:13,fontWeight:700}}>View all orders</Link>
               </PanelHeader>
 
               <PanelBody>
