@@ -1,641 +1,418 @@
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import styled from "styled-components";
-import { motion, AnimatePresence } from "framer-motion";
+import styled, { css } from "styled-components";
 import { useSelector } from "react-redux";
+import {
+  LayoutDashboard, GraduationCap, BookOpen, ShoppingBag, ReceiptText,
+  MessageSquare, UserRound, ShieldCheck, MonitorSmartphone, ClipboardList,
+  Menu, X, ChevronRight, LogOut, House, CircleHelp, Mail,
+} from "lucide-react";
 import { useToast } from "../components/Toast";
 
-const userLinks = [
-  { label: "Dashboard", to: "/user-dashboard" },
-  { label: "My Profile", to: "/user-profile" },
-  { label: "Contact", to: "/contact" },
-  { label: "FAQ", to: "/faq" },
-  { label: "eBooks", to: "/ebooks" },
-  { label: "Coaching", to: "/coachings" },
-  { label: "My Courses", to: "/my-courses" },
-  { label: "My eBooks", to: "/my-ebooks" },
-  { label: "My Products", to: "/dashboard/products" },
+// Private account destinations and selected public discovery and support links.
+// Detail/player/payment-return routes remain contextual, not menu destinations.
+const groups = [
+  {
+    label: "Overview",
+    links: [
+      { label: "Dashboard", to: "/user-dashboard", icon: LayoutDashboard, detail: "Your account overview" },
+    ],
+  },
+  {
+    label: "My learning & purchases",
+    links: [
+      { label: "My Courses", to: "/my-courses", icon: GraduationCap, detail: "Your enrolled courses", related: ["/course-player"] },
+      { label: "My eBooks", to: "/my-ebooks", icon: BookOpen, detail: "Your digital library" },
+      { label: "My Enrollments", to: "/enrollment", icon: ClipboardList, detail: "View your enrollment" },
+      { label: "My Products", to: "/dashboard/products", icon: ShoppingBag, detail: "Your purchased products" },
+      { label: "My Orders", to: "/dashboard/my-orders", icon: ReceiptText, detail: "Your orders and payments" },
+    ],
+  },
+  {
+    label: "Account & security",
+    links: [
+      { label: "My Messages", to: "/my-messages", icon: MessageSquare, detail: "Your private conversations" },
+      { label: "My Profile", to: "/user-profile", icon: UserRound, detail: "Your personal information" },
+      { label: "Sign-in & Security", to: "/sign-in-methods", icon: ShieldCheck, detail: "Your authentication settings" },
+      { label: "Manage Devices", to: "/manage-devices", icon: MonitorSmartphone, detail: "Your connected devices" },
+    ],
+  },
+  {
+    label: "Explore & support",
+    links: [
+      { label: "Home", to: "/home", icon: House, detail: "KnockoutCodes homepage" },
+      { label: "Browse eBooks", to: "/ebooks", icon: BookOpen, detail: "Discover digital editions" },
+      { label: "Browse Courses", to: "/courses", icon: GraduationCap, detail: "Explore available training" },
+      { label: "Shop Products", to: "/products", icon: ShoppingBag, detail: "Browse boxing equipment" },
+      { label: "FAQ", to: "/faq", icon: CircleHelp, detail: "Frequently asked questions" },
+      { label: "Contact", to: "/contact", icon: Mail, detail: "Contact KnockoutCodes" },
+    ],
+  },
 ];
 
-const UserNavbar = ({ currentUser, onLogout }) => {
-  const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const links = groups.flatMap((group) => group.links);
+const quickPaths = ["/user-dashboard", "/my-courses", "/my-ebooks", "/dashboard/my-orders"];
+const quickLinks = quickPaths.map((path) => links.find((link) => link.to === path));
+
+function matchesPath(pathname, path) {
+  return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+function isActive(pathname, link) {
+  return [link.to, ...(link.related || [])].some((path) => matchesPath(pathname, path));
+}
+
+export default function UserNavbar({ currentUser, onLogout }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const dialogRef = useRef(null);
+  const menuRef = useRef(null);
+  const closeRef = useRef(null);
+  const drawerId = useId();
+  const titleId = useId();
   const { showToast } = useToast();
+  const rawNotifications = useSelector((state) => state?.userDashboard?.stats?.notificationsCount || 0);
+  const count = Math.max(0, Math.floor(Number(rawNotifications) || 0));
+  const countLabel = count > 99 ? "99+" : String(count);
+  const name = typeof currentUser?.name === "string" && currentUser.name.trim()
+    ? currentUser.name.trim() : "Member";
+  const initials = useMemo(() => name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase(), [name]);
 
-  const notificationsCount = useSelector(
-    (state) => state?.userDashboard?.stats?.notificationsCount || 0,
-  );
+  useEffect(() => { setOpen(false); }, [pathname]);
 
-  const initials = useMemo(() => {
-    if (!currentUser?.name) return "KC";
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open) {
+      if (!dialog.open) dialog.showModal();
+      closeRef.current?.focus();
+      const previous = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = previous; };
+    }
+    if (dialog.open) {
+      dialog.close();
+      menuRef.current?.focus();
+    }
+  }, [open]);
 
-    return currentUser.name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-  }, [currentUser]);
+  async function handleLogout() {
+    if (!onLogout || loggingOut) return;
+    setLoggingOut(true);
+    setOpen(false);
+    try {
+      await onLogout();
+      showToast("Logged out successfully", "success");
+    } catch {
+      showToast("Unable to log out. Please try again.", "error");
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
-  const handleNavClick = () => setIsMenuOpen(false);
-
-  const handleLogoutClick = () => {
-    setIsMenuOpen(false);
-    showToast("Logged out successfully", "success");
-    onLogout?.();
-  };
+  // AppShell only mounts this component for an authenticated non-admin user.
+  // Never render account navigation until the current user is available.
+  if (!currentUser) return null;
 
   return (
-    <Bar
-      as={motion.nav}
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-    >
+    <Bar aria-label="Member navigation">
       <Inner>
-        <Brand to="/home" aria-label="Home">
-          <LogoMark>KC</LogoMark>
-
+        <Brand to="/home" aria-label="KnockoutCodes home">
+          <Mark aria-hidden="true">KC</Mark>
           <BrandText>
-            <BrandTitle>KNOCKOUTCODES</BrandTitle>
-            <BrandSub>
-              <span>Premium Member Area</span>
-
-              {!!notificationsCount && (
-                <Badge title="Unread notifications">
-                  {notificationsCount > 99 ? "99+" : notificationsCount}
-                </Badge>
-              )}
-            </BrandSub>
+            <strong>KnockoutCodes</strong>
+            <span>Member account</span>
           </BrandText>
         </Brand>
 
-        <LuxuryCenter>
-          <CenterLine />
-          <CenterText>Member navigation inside sidebar</CenterText>
-          <CenterLine />
-        </LuxuryCenter>
+        <QuickNav aria-label="Member shortcuts">
+          {quickLinks.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(pathname, link);
+            return (
+              <QuickLink key={link.to} to={link.to} $active={active} aria-current={active ? "page" : undefined}>
+                <Icon size={17} aria-hidden="true" />
+                {link.label}
+                {link.to === "/user-dashboard" && count > 0 && <Count aria-label={`${count} notifications`}>{countLabel}</Count>}
+              </QuickLink>
+            );
+          })}
+        </QuickNav>
 
-        <RightSide>
-          <ProfileArea>
-            <AvatarCircle>{initials}</AvatarCircle>
-
-            <ProfileMeta>
-              <ProfileName>{currentUser?.name || "Member"}</ProfileName>
-              <ProfileRole>Member Area</ProfileRole>
-            </ProfileMeta>
-
-            {onLogout ? (
-              <LogoutButton type="button" onClick={handleLogoutClick}>
-                Logout
-              </LogoutButton>
-            ) : null}
-          </ProfileArea>
-
-          <MenuButton
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMenuOpen}
-          >
-            <MenuIcon $open={isMenuOpen}>
-              <span />
-              <span />
-              <span />
-            </MenuIcon>
+        <AccountActions>
+          <ProfileLink to="/user-profile" aria-label="My profile">
+            <Avatar aria-hidden="true">{initials}</Avatar>
+            <ProfileMeta><strong>{name}</strong><span>My profile</span></ProfileMeta>
+          </ProfileLink>
+          <MenuButton ref={menuRef} type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls={drawerId} aria-label="Open all account links">
+            <Menu size={22} aria-hidden="true" />
+            <span>Menu</span>
           </MenuButton>
-        </RightSide>
+        </AccountActions>
       </Inner>
 
-      <AnimatePresence>
-        {isMenuOpen && (
-          <SidebarOverlay
-            as={motion.div}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            <SidebarPanel
-              as={motion.aside}
-              initial={{ x: 340, opacity: 0.96 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: 340, opacity: 0.96 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <SidebarLuxuryGlow />
-              <SidebarTopLine />
+      <Drawer
+        ref={dialogRef}
+        id={drawerId}
+        aria-labelledby={titleId}
+        onCancel={(event) => { event.preventDefault(); setOpen(false); }}
+        onClose={() => setOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) setOpen(false); }}
+      >
+        <DrawerInner>
+          <DrawerHeader>
+            <div>
+              <DrawerTitle id={titleId}>My account</DrawerTitle>
+            </div>
+            <IconButton ref={closeRef} type="button" aria-label="Close account menu" onClick={() => setOpen(false)}>
+              <X size={23} aria-hidden="true" />
+            </IconButton>
+          </DrawerHeader>
 
-              <SidebarHeader>
-                <SidebarAvatar>{initials}</SidebarAvatar>
+          <AccountCard to="/user-profile" onClick={() => setOpen(false)}>
+            <LargeAvatar aria-hidden="true">{initials}</LargeAvatar>
+            <AccountCardText><strong>{name}</strong><span>View my profile</span></AccountCardText>
+            <ChevronRight size={19} aria-hidden="true" />
+          </AccountCard>
 
-                <SidebarMeta>
-                  <SidebarName>{currentUser?.name || "Member"}</SidebarName>
-                  <SidebarRole>Premium Member Area</SidebarRole>
-                </SidebarMeta>
-              </SidebarHeader>
-
-              <SidebarDivider />
-
-              <SidebarNav>
-                {userLinks.map((link) => {
-                  const active = location.pathname === link.to;
-
+          <DrawerNav aria-label="Account navigation and support">
+            {groups.map((group) => (
+              <Group key={group.label}>
+                <GroupTitle>{group.label}</GroupTitle>
+                {group.links.map((link) => {
+                  const Icon = link.icon;
+                  const active = isActive(pathname, link);
                   return (
-                    <SidebarNavItem
-                      key={link.to}
-                      to={link.to}
-                      $active={active ? 1 : 0}
-                      onClick={handleNavClick}
-                    >
-                      <span>{link.label}</span>
-
-                      {link.to === "/user-dashboard" &&
-                      notificationsCount > 0 ? (
-                        <SidebarBadge>
-                          {notificationsCount > 99 ? "99+" : notificationsCount}
-                        </SidebarBadge>
-                      ) : null}
-                    </SidebarNavItem>
+                    <DrawerLink key={link.to} to={link.to} $active={active} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}>
+                      <LinkIcon><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></LinkIcon>
+                      <LinkText><strong>{link.label}</strong><span>{link.detail}</span></LinkText>
+                      {link.to === "/user-dashboard" && count > 0 ? <Count aria-label={`${count} notifications`}>{countLabel}</Count> : <ChevronRight size={17} aria-hidden="true" />}
+                    </DrawerLink>
                   );
                 })}
-              </SidebarNav>
+              </Group>
+            ))}
+          </DrawerNav>
 
-              <SidebarFooter>
-                {onLogout ? (
-                  <SidebarLogoutButton
-                    type="button"
-                    onClick={handleLogoutClick}
-                  >
-                    Logout
-                  </SidebarLogoutButton>
-                ) : null}
-              </SidebarFooter>
-            </SidebarPanel>
-          </SidebarOverlay>
-        )}
-      </AnimatePresence>
+          {onLogout && <DrawerFooter>
+            <LogoutButton type="button" onClick={handleLogout} disabled={loggingOut}>
+              <LogOut size={19} aria-hidden="true" />
+              {loggingOut ? "Signing out…" : "Sign out"}
+            </LogoutButton>
+          </DrawerFooter>}
+        </DrawerInner>
+      </Drawer>
     </Bar>
   );
-};
+}
 
-export default UserNavbar;
+const palette = css`
+  --kn-surface: ${({ theme }) => theme.mode === "light" ? "#fff9f2" : "#25170f"};
+  --kn-panel: ${({ theme }) => theme.mode === "light" ? "#f3e6d9" : "#342116"};
+  --kn-panel-soft: ${({ theme }) => theme.mode === "light" ? "#faf0e5" : "#2c1b13"};
+  --kn-text: ${({ theme }) => theme.mode === "light" ? "#2f1b12" : "#fff9f2"};
+  --kn-muted: ${({ theme }) => theme.mode === "light" ? "#73533e" : "#c9ae99"};
+  --kn-accent: ${({ theme }) => theme.mode === "light" ? "#865737" : "#d6b69f"};
+  --kn-active: ${({ theme }) => theme.mode === "light" ? "#e6cbb3" : "#513523"};
+  --kn-hover: ${({ theme }) => theme.mode === "light" ? "#eadacc" : "#432a1b"};
+  --kn-shadow: ${({ theme }) => theme.mode === "light" ? "rgba(75,43,23,.12)" : "rgba(0,0,0,.36)"};
+  color: var(--kn-text);
+  color-scheme: ${({ theme }) => theme.mode === "light" ? "light" : "dark"};
+  & * { box-sizing: border-box; }
+  & a:focus-visible, & button:focus-visible { outline: 2px solid var(--kn-accent); outline-offset: 3px; }
+  & button { font: inherit; }
+  @media (prefers-reduced-motion: reduce) { &, & * { transition: none !important; animation: none !important; } }
+`;
 
-/* -------------------- styles -------------------- */
-
-const Bar = styled.div`
+const Bar = styled.header`
+  ${palette}
   position: sticky;
   top: 0;
   z-index: 50;
   width: 100%;
-  overflow-x: clip;
-  backdrop-filter: blur(22px);
-  background:
-    radial-gradient(
-      circle at 12% 0%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    linear-gradient(
-      130deg,
-      ${({ theme }) => theme.colors.black} 0%,
-      ${({ theme }) => theme.colors.cocoa} 42%,
-      rgba(0, 0, 0, 0.94) 100%
-    );
-  border-bottom: 1px solid rgba(214, 182, 159, 0.14);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: radial-gradient(ellipse at 6% 0%, var(--kn-panel) 0%, transparent 46%), var(--kn-surface);
+  box-shadow: 0 10px 35px var(--kn-shadow);
 `;
 
 const Inner = styled.div`
-  width: min(100%, ${({ theme }) => theme.layout.max});
-  margin: 0 auto;
-  padding: 13px clamp(14px, 2vw, 26px);
+  width: 100%;
+  max-width: ${({ theme }) => theme.layout?.max || "1440px"};
+  margin: auto;
+  min-height: 76px;
+  padding: 10px clamp(14px, 2.8vw, 34px);
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.5vw, 22px);
+  gap: clamp(12px, 2vw, 30px);
+  @media (max-width: 600px) { min-height: 68px; padding: 9px 12px; gap: 10px; }
 `;
 
 const Brand = styled(Link)`
   display: flex;
   align-items: center;
   gap: 11px;
-  min-width: 0;
+  color: var(--kn-text);
   text-decoration: none;
-`;
-
-const LogoMark = styled.div`
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  border-radius: ${({ theme }) => theme.radius.lg};
-  background: radial-gradient(
-    circle at 30% 0%,
-    ${({ theme }) => theme.colors.lightBrown} 0%,
-    ${({ theme }) => theme.colors.brown} 48%,
-    ${({ theme }) => theme.colors.darkBrown} 100%
-  );
-  display: grid;
-  place-items: center;
-  color: ${({ theme }) => theme.colors.ivory};
-  font-weight: 950;
-  font-size: 15px;
-  letter-spacing: 0.12em;
-  box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.35),
-    0 0 0 4px rgba(214, 182, 159, 0.08);
-`;
-
-const BrandText = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-shrink: 0;
   min-width: 0;
+  @media (max-width: 380px) { gap: 7px; }
 `;
 
-const BrandTitle = styled.div`
-  font-size: clamp(12px, 1.2vw, 15px);
-  font-weight: 950;
-  letter-spacing: clamp(0.13em, 0.9vw, 0.22em);
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.ivory};
-  white-space: nowrap;
+const Mark = styled.span`
+  width: 46px; height: 46px; flex: 0 0 46px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, #e2bfa0 1%, #b57d51 45%, #704226 100%);
+  color: #21130c; font-size: 16px; font-weight: 950; letter-spacing: .08em;
+  box-shadow: 0 6px 18px var(--kn-shadow), inset 0 1px 0 rgba(255,255,255,.55);
+  @media (max-width: 380px) { width:38px; height:38px; flex-basis:38px; }
 `;
 
-const BrandSub = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.64);
-
-  @media (max-width: 700px) {
-    span:first-child {
-      display: none;
-    }
-  }
+const BrandText = styled.span`
+  display: grid; gap: 3px;
+  strong { font-size: clamp(13px, 1.3vw, 17px); font-weight: 900; letter-spacing: -.03em; }
+  span { font-size: 11px; font-weight: 600; color: var(--kn-muted); }
+  @media (max-width: 380px) { span { font-size: 10px; } }
 `;
 
-const Badge = styled.span`
-  padding: 3px 9px;
-  border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(214, 182, 159, 0.5);
-  background: rgba(214, 182, 159, 0.16);
-  color: ${({ theme }) => theme.colors.ivory};
-  font-size: 10px;
-  font-weight: 950;
-`;
-
-const LuxuryCenter = styled.div`
-  flex: 1;
+const QuickNav = styled.nav`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 13px;
-  min-width: 0;
-
-  @media (max-width: 1000px) {
-    display: none;
-  }
+  gap: 3px;
+  margin-inline: auto;
+  @media (max-width: 1050px) { display: none; }
 `;
 
-const CenterLine = styled.div`
-  width: min(90px, 10vw);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(214, 182, 159, 0.45),
-    transparent
-  );
+const QuickLink = styled(Link)`
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 42px; padding: 9px 12px; border-radius: 10px;
+  text-decoration: none; white-space: nowrap;
+  font-size: 13px; font-weight: 750;
+  color: ${({ $active }) => $active ? "var(--kn-text)" : "var(--kn-muted)"};
+  background: ${({ $active }) => $active ? "var(--kn-active)" : "transparent"};
+  transition: background .18s ease, color .18s ease;
+  &:hover { background: var(--kn-hover); color: var(--kn-text); }
 `;
 
-const CenterText = styled.div`
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.42);
-  white-space: nowrap;
-`;
-
-const RightSide = styled.div`
+const AccountActions = styled.div`
   margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: clamp(9px, 1vw, 14px);
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 10px;
 `;
 
-const ProfileArea = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-
-  @media (max-width: 900px) {
-    display: none;
-  }
+const ProfileLink = styled(Link)`
+  display: flex; align-items: center; gap: 9px;
+  text-decoration: none; color: var(--kn-text);
+  @media (max-width: 660px) { display: none; }
 `;
 
-const AvatarCircle = styled.div`
-  width: 34px;
-  height: 34px;
-  border-radius: ${({ theme }) => theme.radius.lg};
-  background: radial-gradient(
-    circle at 30% 0,
-    ${({ theme }) => theme.colors.lightBrown},
-    ${({ theme }) => theme.colors.darkBrown}
-  );
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  color: ${({ theme }) => theme.colors.ivory};
-  text-transform: uppercase;
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+const Avatar = styled.span`
+  width: 40px; height: 40px; flex: 0 0 40px;
+  border-radius: 50%; display: grid; place-items: center;
+  background: var(--kn-active); color: var(--kn-text);
+  font-weight: 850; font-size: 13px; letter-spacing: .04em;
+  box-shadow: 0 4px 12px var(--kn-shadow);
 `;
 
-const ProfileMeta = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-width: 140px;
-  min-width: 0;
-`;
-
-const ProfileName = styled.div`
-  font-size: 12px;
-  font-weight: 800;
-  color: ${({ theme }) => theme.colors.ivory};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-`;
-
-const ProfileRole = styled.div`
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.62);
-`;
-
-const LogoutButton = styled.button`
-  border-radius: ${({ theme }) => theme.radius.pill};
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 8px 13px;
-  border: 1px solid rgba(214, 182, 159, 0.42);
-  background: rgba(0, 0, 0, 0.18);
-  color: rgba(255, 249, 242, 0.92);
-  cursor: pointer;
-
-  &:hover {
-    background: rgba(214, 182, 159, 0.1);
-    border-color: rgba(214, 182, 159, 0.7);
-  }
+const ProfileMeta = styled.span`
+  display: grid; gap: 3px; max-width: 112px;
+  strong { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  span { font-size: 11px; color: var(--kn-muted); }
+  @media (max-width: 760px) { display: none; }
 `;
 
 const MenuButton = styled.button`
-  width: 44px;
-  height: 44px;
-  border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(214, 182, 159, 0.35);
-  background: rgba(255, 255, 255, 0.045);
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-
-  &:hover {
-    background: rgba(214, 182, 159, 0.13);
-    border-color: rgba(214, 182, 159, 0.7);
-  }
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 14px; border: 0; border-radius: 13px;
+  background: linear-gradient(145deg, #e1bc9d, #bb855a);
+  color: #2a190e; font-weight: 850; cursor: pointer;
+  box-shadow: 0 6px 16px var(--kn-shadow), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: filter .18s ease, transform .18s ease;
+  &:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  @media (max-width: 420px) { width: 44px; min-height: 44px; padding: 0; span { display: none; } }
 `;
 
-const MenuIcon = styled.div`
-  width: 22px;
-  height: 18px;
-  position: relative;
-
-  span {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    border-radius: 999px;
-    background: ${({ theme }) => theme.colors.ivory};
-    transition: 0.2s ease;
-  }
-
-  span:nth-child(1) {
-    top: ${({ $open }) => ($open ? "8px" : "0px")};
-    transform: ${({ $open }) => ($open ? "rotate(45deg)" : "none")};
-  }
-
-  span:nth-child(2) {
-    top: 8px;
-    opacity: ${({ $open }) => ($open ? 0 : 1)};
-  }
-
-  span:nth-child(3) {
-    bottom: ${({ $open }) => ($open ? "8px" : "0px")};
-    transform: ${({ $open }) => ($open ? "rotate(-45deg)" : "none")};
-  }
+const Drawer = styled.dialog`
+  ${palette}
+  position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0;
+  width: min(440px, 100vw); max-width: 100vw;
+  height: 100%; max-height: 100%; height: 100dvh;
+  border: 0; overflow: hidden;
+  background: var(--kn-surface);
+  box-shadow: -20px 0 72px rgba(0,0,0,.38);
+  &::backdrop { background: rgba(13,8,5,.66); backdrop-filter: blur(4px); }
+  &[open] { animation: kn-drawer-in .22s ease-out; }
+  @keyframes kn-drawer-in { from { transform: translateX(18px); opacity: .75; } to { transform: translateX(0); opacity: 1; } }
 `;
 
-const SidebarOverlay = styled.div`
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(214, 182, 159, 0.18),
-      transparent 35%
-    ),
-    rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(10px);
-  display: flex;
-  justify-content: flex-end;
+const DrawerInner = styled.div`
+  height: 100%; display: flex; flex-direction: column;
+  padding: 24px 22px max(16px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 90% 0%, var(--kn-panel) 0%, transparent 45%);
+  @media (max-width: 420px) { padding: 18px 14px max(14px, env(safe-area-inset-bottom)); }
 `;
 
-const SidebarPanel = styled.div`
-  position: relative;
-  isolation: isolate;
-  width: min(350px, 90vw);
-  height: 100dvh;
-  padding: 22px 18px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  overflow-y: auto;
-
-  background: linear-gradient(
-    145deg,
-    rgba(0, 0, 0, 0.98),
-    rgba(47, 27, 18, 0.98) 44%,
-    rgba(0, 0, 0, 0.98)
-  );
-
-  border-left: 1px solid rgba(214, 182, 159, 0.3);
-  box-shadow:
-    -26px 0 70px rgba(0, 0, 0, 0.65),
-    inset 1px 0 0 rgba(255, 255, 255, 0.08);
+const DrawerHeader = styled.div`
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px;
 `;
-
-const SidebarLuxuryGlow = styled.div`
-  position: absolute;
-  top: -90px;
-  right: -90px;
-  width: 230px;
-  height: 230px;
-  border-radius: 50%;
-  background: rgba(214, 182, 159, 0.2);
-  filter: blur(36px);
-  pointer-events: none;
-  z-index: -1;
+const DrawerTitle = styled.h2`
+  margin: 0; font-size: 29px; line-height: 1.1; letter-spacing: -.045em; font-weight: 850;
 `;
-
-const SidebarTopLine = styled.div`
-  height: 3px;
-  width: 86px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(214, 182, 159, 1),
-    rgba(214, 182, 159, 0.18)
-  );
-  box-shadow: 0 0 24px rgba(214, 182, 159, 0.42);
+const IconButton = styled.button`
+  width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 12px;
+  display: grid; place-items: center; background: var(--kn-panel); color: var(--kn-text); cursor: pointer;
+  &:hover { background: var(--kn-hover); }
 `;
-
-const SidebarHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(214, 182, 159, 0.2);
+const AccountCard = styled(Link)`
+  display: flex; align-items: center; gap: 13px; padding: 16px; margin-bottom: 18px;
+  border-radius: 18px; text-decoration: none; color: var(--kn-text);
+  background: linear-gradient(140deg, var(--kn-active), var(--kn-panel-soft));
+  box-shadow: 0 7px 20px var(--kn-shadow);
+  &:hover { background: var(--kn-hover); }
 `;
-
-const SidebarAvatar = styled(AvatarCircle)`
-  width: 44px;
-  height: 44px;
+const LargeAvatar = styled(Avatar)`width: 51px; height: 51px; flex-basis: 51px; font-size: 18px;`;
+const AccountCardText = styled.span`
+  flex: 1; min-width: 0; display: grid; gap: 4px;
+  strong { font-size: 16px; font-weight: 850; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  span { font-size: 12px; color: var(--kn-muted); }
 `;
-
-const SidebarMeta = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+const DrawerNav = styled.nav`
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 19px; padding: 5px 3px 9px;
+  scrollbar-width: thin; scrollbar-color: var(--kn-accent) transparent;
 `;
-
-const SidebarName = styled.span`
-  font-size: 14px;
-  font-weight: 900;
-  color: ${({ theme }) => theme.colors.ivory};
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+const Group = styled.section`display: grid; gap: 4px;`;
+const GroupTitle = styled.h3`
+  margin: 0 0 5px 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--kn-muted); font-weight: 800;
 `;
-
-const SidebarRole = styled.span`
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.62);
+const DrawerLink = styled(Link)`
+  display: flex; align-items: center; gap: 11px; min-height: 61px; padding: 8px 10px;
+  border-radius: 13px; text-decoration: none; color: var(--kn-text);
+  background: ${({ $active }) => $active ? "var(--kn-active)" : "transparent"};
+  transition: background .18s ease;
+  &:hover { background: var(--kn-hover); }
+  > svg { color: var(--kn-accent); flex-shrink: 0; }
 `;
-
-const SidebarDivider = styled.div`
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(214, 182, 159, 0.38),
-    transparent
-  );
+const LinkIcon = styled.span`
+  display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px;
+  color: var(--kn-accent); background: var(--kn-panel);
 `;
-
-const SidebarNav = styled.nav`
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+const LinkText = styled.span`
+  flex: 1; min-width: 0; display: grid; gap: 3px;
+  strong { font-size: 13.5px; line-height: 1.25; font-weight: 800; }
+  span { font-size: 11.5px; line-height: 1.25; color: var(--kn-muted); }
 `;
-
-const SidebarNavItem = styled(Link)`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 13px;
-  border-radius: ${({ theme }) => theme.radius.lg};
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.11em;
-  line-height: 1.25;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: ${({ theme, $active }) =>
-    $active ? theme.colors.ivory : "rgba(255,255,255,0.76)"};
-  background: ${({ $active }) =>
-    $active
-      ? "linear-gradient(135deg, rgba(214,182,159,0.24), rgba(0,0,0,0.4))"
-      : "rgba(0,0,0,0.3)"};
-  border: 1px solid
-    ${({ $active }) =>
-      $active ? "rgba(214,182,159,0.66)" : "rgba(255,255,255,0.09)"};
-
-  &:hover {
-    transform: translateX(-2px);
-    background: linear-gradient(
-      135deg,
-      rgba(214, 182, 159, 0.22),
-      rgba(0, 0, 0, 0.42)
-    );
-    border-color: rgba(214, 182, 159, 0.72);
-  }
+const Count = styled.span`
+  min-width: 23px; padding: 3px 6px; text-align: center; border-radius: 999px;
+  color: #28170d; background: #d6b69f; font-size: 10px; line-height: 1.25; font-weight: 900;
 `;
-
-const SidebarBadge = styled.span`
-  padding: 3px 9px;
-  border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(214, 182, 159, 0.5);
-  background: rgba(214, 182, 159, 0.16);
-  color: ${({ theme }) => theme.colors.ivory};
-  font-size: 11px;
-  font-weight: 950;
-`;
-
-const SidebarFooter = styled.div`
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid rgba(214, 182, 159, 0.16);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const SidebarLogoutButton = styled.button`
-  width: 100%;
-  border-radius: ${({ theme }) => theme.radius.pill};
-  font-size: 11px;
-  font-weight: 950;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  padding: 11px 12px;
-  border: 1px solid rgba(214, 182, 159, 0.56);
-  background: rgba(0, 0, 0, 0.24);
-  color: rgba(255, 249, 242, 0.95);
-  cursor: pointer;
-
-  &:hover {
-    background: rgba(214, 182, 159, 0.14);
-    border-color: rgba(214, 182, 159, 0.78);
-  }
+const DrawerFooter = styled.div`padding: 13px 3px 0;`;
+const LogoutButton = styled.button`
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 47px; padding: 11px; border: 0; border-radius: 13px; cursor: pointer;
+  background: var(--kn-panel); color: var(--kn-text); font-weight: 800;
+  &:hover { background: var(--kn-hover); }
+  &:disabled { opacity: .6; cursor: not-allowed; }
 `;

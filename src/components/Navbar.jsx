@@ -40,7 +40,7 @@ export default function Navbar() {
 
   const { isAuthenticated, isAdmin, logout } = useAuth();
 
-  const { mode, isDark, toggleMode } = useThemeMode();
+  const { mode } = useThemeMode();
 
   const closeMenu = () => setOpen(false);
 
@@ -57,7 +57,6 @@ export default function Navbar() {
 
   const profileLabel = isAdmin ? "Admin Profile" : "My Profile";
 
-  const themeLabel = isDark ? "Switch to light mode" : "Switch to dark mode";
 
   /* =========================
      Mobile menu accessibility
@@ -182,14 +181,6 @@ export default function Navbar() {
 
               <NavDivider aria-hidden="true" />
 
-              <ThemeButton
-                type="button"
-                onClick={toggleMode}
-                aria-label={themeLabel}
-                title={themeLabel}
-              >
-                <ThemeIcon aria-hidden="true">{isDark ? "☀" : "☾"}</ThemeIcon>
-              </ThemeButton>
 
               {isAuthenticated ? (
                 <LogoutButton type="button" onClick={handleLogout}>
@@ -207,14 +198,6 @@ export default function Navbar() {
             {/* Mobile navigation controls */}
 
             <MobileActions>
-              <ThemeButton
-                type="button"
-                onClick={toggleMode}
-                aria-label={themeLabel}
-                title={themeLabel}
-              >
-                <ThemeIcon aria-hidden="true">{isDark ? "☀" : "☾"}</ThemeIcon>
-              </ThemeButton>
 
               <MenuButton
                 type="button"
@@ -316,17 +299,6 @@ export default function Navbar() {
                 )}
               </DrawerLinks>
 
-              <DrawerThemeButton
-                type="button"
-                onClick={toggleMode}
-                aria-label={themeLabel}
-              >
-                <span>
-                  {isDark ? "Switch to light mode" : "Switch to dark mode"}
-                </span>
-
-                <ThemeIcon aria-hidden="true">{isDark ? "☀" : "☾"}</ThemeIcon>
-              </DrawerThemeButton>
             </DrawerBody>
           </Drawer>
         </>
@@ -781,30 +753,7 @@ const iconButton = css`
   }
 `;
 
-const ThemeButton = styled.button`
-  ${iconButton}
 
-  ${({ theme }) =>
-    theme.mode === "light" &&
-    css`
-      background: ${theme.gradients.bronze};
-      color: ${theme.colors.espresso};
-
-      &:hover {
-        background: ${theme.colors.champagne};
-      }
-    `}
-`;
-
-const ThemeIcon = styled.span`
-  display: inline-grid;
-  place-items: center;
-
-  font-size: 1.43rem;
-  line-height: 1;
-
-  flex-shrink: 0;
-`;
 
 const MobileActions = styled.div`
   display: none;
@@ -1094,17 +1043,5 @@ const DrawerLogoutButton = styled.button`
     background: rgba(179, 56, 56, 0.13);
 
     border-color: rgba(179, 56, 56, 0.5);
-  }
-`;
-
-const DrawerThemeButton = styled.button`
-  ${drawerItem}
-
-  margin-top: 24px;
-
-  color: ${({ theme }) => theme.colors.textSecondary};
-
-  ${ThemeIcon} {
-    color: ${({ theme }) => theme.colors.accent};
   }
 `;

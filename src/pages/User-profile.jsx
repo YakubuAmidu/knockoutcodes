@@ -5,6 +5,7 @@ import axiosInstance from "../../utils/axiosInstance";
 import { mediaOrigin } from "../../utils/apiBase";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import MemberAppearance from "../components/MemberAppearance.jsx";
 
 // ✅ Redux
 import { useDispatch, useSelector } from "react-redux";
@@ -1711,6 +1712,7 @@ export default function UserProfile() {
               </SaveActions>
             )}
           </WideCard>
+          <MemberAppearance />
         </MainGrid>
 
         {error ? <ErrorNote $t={t}>{error}</ErrorNote> : null}
