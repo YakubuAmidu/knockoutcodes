@@ -8,7 +8,7 @@ const configuredBase =
 export const useSiteProxy =
   import.meta.env.PROD &&
   typeof window !== "undefined" &&
-  ["https://knockoutcodes.netlify.app", "https://silver-pasca-64a87c.netlify.app"].includes(window.location.origin);
+  window.location.origin === "https://knockoutcodes.netlify.app";
 
 export const apiBase = useSiteProxy ? "/api/v1" : configuredBase;
 export const mediaOrigin = configuredBase.replace(/\/api\/v1\/?$/, "");
