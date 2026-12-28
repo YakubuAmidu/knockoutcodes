@@ -1,5 +1,6 @@
 // src/pages/admin/ManageOrders.jsx
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, RefreshCw, ShieldCheck } from "lucide-react";
 import styled from "styled-components";
 import { useDispatch, useSelector } from "react-redux";
 import { useToast } from "../components/Toast";
@@ -39,22 +40,28 @@ import {
 // =======================
 
 const Page = styled.main`
+  --pc-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --pc-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --pc-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --pc-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --pc-text: ${({theme}) => theme.colors.textPrimary};
+  --pc-muted: ${({theme}) => theme.colors.textMuted};
+  --pc-line: ${({theme}) => theme.colors.border};
+  --pc-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --pc-positive: ${({theme}) => theme.mode === "light" ? "#21673d" : "#a4e3bd"};
+  --pc-negative: ${({theme}) => theme.mode === "light" ? "#a12c27" : "#ffb3ad"};
+  --pc-warn: ${({theme}) => theme.mode === "light" ? "#8c5c21" : "#f7d594"};
+  --pc-info: ${({theme}) => theme.mode === "light" ? "#245f85" : "#c8e3f8"};
+  color-scheme: ${({theme}) => theme.mode === "light" ? "light" : "dark"};
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--pc-accent);outline-offset:3px; }
+  @media(prefers-reduced-motion:reduce){ & *{animation-duration:.01ms!important;transition-duration:.01ms!important;} }
   min-height: 100vh;
   width: 100%;
   overflow-x: hidden;
   padding: 34px 20px 44px;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      rgba(90, 56, 37, 0.34),
-      ${({ theme }) => theme.colors.black} 58%
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 46%),var(--pc-bg);
+  color: var(--pc-text);
 
   @media (max-width: 520px) {
     padding: 22px 12px 34px;
@@ -63,7 +70,7 @@ const Page = styled.main`
 
 const Inner = styled.div`
   width: 100%;
-  max-width: ${({ theme }) => theme.layout.max};
+  max-width: 1440px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -76,13 +83,9 @@ const Header = styled.header`
   min-width: 0;
   padding: 26px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(0, 0, 0, 0.7)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -103,7 +106,7 @@ const Hook = styled.p`
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   margin-bottom: 8px;
   overflow-wrap: anywhere;
 
@@ -114,25 +117,18 @@ const Hook = styled.p`
 `;
 
 const Title = styled.h1`
-  font-size: clamp(30px, 5vw, 56px);
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-size:clamp(2.2rem,4.7vw,4rem);
+  line-height:1.08;
+
   letter-spacing: -0.04em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.lightBrown},
-    ${({ theme }) => theme.colors.white},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
-  -webkit-background-clip: text;
-  color: transparent;
+  color:var(--pc-text);
   overflow-wrap: anywhere;
 `;
 
 const SubTitle = styled.p`
   margin-top: 12px;
   max-width: 680px;
-  color: rgba(255, 249, 242, 0.78);
+  color: var(--pc-muted);
   line-height: 1.65;
   overflow-wrap: anywhere;
 `;
@@ -148,8 +144,8 @@ const BadgeRow = styled.div`
 const StatChip = styled.div`
   padding: 10px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -161,11 +157,11 @@ const Layout = styled.section`
   width: 100%;
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
   gap: 20px;
   align-items: start;
 
-  @media (max-width: 1050px) {
+  @media (max-width: 1120px) {
     grid-template-columns: 1fr;
   }
 `;
@@ -174,15 +170,10 @@ const Panel = styled.section`
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  background: linear-gradient(
-    145deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.darkBrown},
-    #050303
-  );
+  background: var(--pc-panel);
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   padding: 18px;
 
   @media (max-width: 520px) {
@@ -218,7 +209,7 @@ const PanelTitle = styled.h2`
 const PanelHint = styled.p`
   margin-top: 6px;
   font-size: 12px;
-  color: rgba(255, 249, 242, 0.65);
+  color: var(--pc-muted);
   overflow-wrap: anywhere;
 `;
 
@@ -236,13 +227,13 @@ const Input = styled.input`
   width: 100%;
   padding: 11px 13px;
   border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   outline: none;
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.lightBrown};
+    border-color: var(--pc-accent);
   }
 `;
 
@@ -252,9 +243,9 @@ const Select = styled.select`
   max-width: 100%;
   padding: 11px 13px;
   border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.5);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   outline: none;
 `;
 
@@ -265,24 +256,23 @@ const FilterSelect = styled(Select)`
 const TableWrap = styled.div`
   width: 100%;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
 `;
 
 const TableHead = styled.div`
   display: grid;
   grid-template-columns:
-    minmax(130px, 1fr) minmax(120px, 1.15fr) minmax(80px, 0.7fr)
-    minmax(90px, 0.75fr) minmax(105px, 0.65fr);
+    minmax(90px,1fr) minmax(90px,1.1fr) minmax(65px,.75fr) minmax(85px,.95fr) minmax(85px,.85fr);
   gap: 10px;
   padding: 12px 14px;
   background: rgba(214, 182, 159, 0.12);
   font-size: 11px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.76);
+  color: var(--pc-muted);
 
   > div {
     min-width: 0;
@@ -310,16 +300,16 @@ const Row = styled.button`
   box-sizing: border-box;
   display: grid;
   grid-template-columns:
-    minmax(130px, 1fr) minmax(120px, 1.15fr) minmax(80px, 0.7fr)
-    minmax(90px, 0.75fr) minmax(105px, 0.65fr);
+    minmax(90px,1fr) minmax(90px,1.1fr) minmax(65px,.75fr) minmax(85px,.95fr) minmax(85px,.85fr);
   gap: 10px;
   padding: 13px 14px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--pc-line);
   background: ${({ $selected }) =>
     $selected ? "rgba(214,182,159,0.16)" : "transparent"};
   transition: 0.18s ease;
 
+  &:disabled {cursor:wait;opacity:.75;}
   &:hover {
     background: rgba(214, 182, 159, 0.12);
     transform: translateY(-1px);
@@ -366,7 +356,7 @@ const TableMono = styled(Mono)`
 `;
 
 const Muted = styled.span`
-  color: rgba(255, 249, 242, 0.62);
+  color: var(--pc-muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 `;
@@ -407,8 +397,8 @@ const DetailCard = styled.div`
   overflow: hidden;
   padding: 11px 12px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const DetailFull = styled(DetailCard)`
@@ -419,7 +409,7 @@ const Label = styled.div`
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 249, 242, 0.54);
+  color: var(--pc-muted);
   margin-bottom: 5px;
   overflow-wrap: anywhere;
 `;
@@ -441,9 +431,9 @@ const Textarea = styled.textarea`
   box-sizing: border-box;
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   outline: none;
   overflow-wrap: anywhere;
 `;
@@ -455,8 +445,8 @@ const ItemsBox = styled.div`
   padding: 12px;
   box-sizing: border-box;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
   overflow: hidden;
 `;
 
@@ -504,19 +494,19 @@ const Button = styled.button`
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 10px 15px;
   cursor: pointer;
-  color: ${({ theme }) => theme.colors.white};
+  color: ${({$variant})=>["danger","success"].includes($variant) ? "#fff9f2" : $variant === "primary" ? "#28180e" : "var(--pc-text)"};
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 11px;
-  background: ${({ $variant, theme }) =>
+  background: ${({ $variant }) =>
     $variant === "primary"
-      ? `linear-gradient(135deg, ${theme.colors.lightBrown}, ${theme.colors.brown})`
+      ? `linear-gradient(135deg,#ead2bb,#c38e62)`
       : $variant === "danger"
         ? "linear-gradient(135deg, #ff5252, #8f1111)"
         : $variant === "success"
           ? "linear-gradient(135deg, #2ecc71, #145a32)"
-          : "rgba(0,0,0,0.62)"};
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+          : "var(--pc-inset)"};
+  box-shadow: var(--pc-shadow);
   opacity: ${({ disabled }) => (disabled ? 0.55 : 1)};
   pointer-events: ${({ disabled }) => (disabled ? "none" : "auto")};
   max-width: 100%;
@@ -528,25 +518,26 @@ const Button = styled.button`
   @media (max-width: 520px) {
     width: 100%;
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const Empty = styled.div`
   padding: 26px;
   text-align: center;
-  color: rgba(255, 249, 242, 0.66);
+  color: var(--pc-muted);
   overflow-wrap: anywhere;
 `;
 
 const ErrorText = styled.div`
   margin-top: 12px;
-  color: #ffb4b4;
+  color: var(--pc-negative);
   font-size: 13px;
   overflow-wrap: anywhere;
 `;
 
 const Skeleton = styled.div`
   height: 48px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--pc-line);
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.06),
@@ -570,12 +561,14 @@ const getCustomerName = (order) =>
 const getCustomerEmail = (order) => order?.user?.email || order?.email || "—";
 
 const formatMoney = (value, currency = "USD") => {
-  const num = Number(value || 0);
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency || "USD",
-  }).format(num);
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  try { return new Intl.NumberFormat("en-US",{style:"currency",currency:currency || "USD"}).format(value); }
+  catch { return "—"; }
 };
+const orderItems = order => Array.isArray(order?.items) ? order.items : [];
+const includesType = (order,type) => orderItems(order).some(item => item?.productType === type);
+const ebookOrder = order => orderItems(order).some(item => item?.productType === "ebook" || item?.productModel === "Ebook");
+const shippingOrder = order => order?.shipping?.required === true || includesType(order,"product");
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -611,6 +604,7 @@ const getReturnedOrder = (res) => res?.data || res?.order || res;
 const ManageOrders = () => {
   const dispatch = useDispatch();
   const { push } = useToast();
+  const [itemType, setItemType] = useState("all");
 
   const {
     orders,
@@ -624,6 +618,8 @@ const ManageOrders = () => {
     filter,
   } = useSelector((state) => state.manageOrders);
 
+  const protectedEbook = ebookOrder(editOrder) || ebookOrder(selectedOrder);
+  const busy = loading || updating || deleting;
   const toast = (title, variant = "info") => {
     push({ title, variant });
   };
@@ -640,6 +636,9 @@ const ManageOrders = () => {
       if (list.length > 0) {
         dispatch(setSelectedManageOrder(list[0]));
         dispatch(setEditManageOrder(list[0]));
+      } else {
+        dispatch(clearSelectedManageOrder());
+        dispatch(clearEditManageOrder());
       }
 
       toast(`Loaded ${list.length} orders.`, "success");
@@ -668,29 +667,34 @@ const ManageOrders = () => {
       const status = String(order?.status || "").toLowerCase();
       const payment = String(order?.paymentStatus || "").toLowerCase();
 
+      const titles = orderItems(order).map(item=>item.title || "").join(" ").toLowerCase();
       const matchesSearch =
-        !q || id.includes(q) || customer.includes(q) || email.includes(q);
+        !q || id.includes(q) || customer.includes(q) || email.includes(q) || titles.includes(q);
 
       const matchesFilter =
         filter === "all" || status === filter || payment === filter;
 
-      return matchesSearch && matchesFilter;
+      return matchesSearch && matchesFilter && (itemType === "all" || includesType(order,itemType));
     });
-  }, [orders, search, filter]);
+  }, [orders, search, filter, itemType]);
 
   const stats = useMemo(() => {
     const total = orders.length;
-    const revenue = orders.reduce(
-      (sum, order) => sum + Number(order?.total || 0),
-      0,
-    );
+    const totals = new Map();
+    for (const order of orders) {
+      if (order?.paymentStatus !== "paid" || typeof order.total !== "number" || !Number.isFinite(order.total) || order.total < 0) continue;
+      const currency = String(order.currency || "").toUpperCase();
+      if (/^[A-Z]{3}$/.test(currency)) totals.set(currency,(totals.get(currency) || 0) + order.total);
+    }
+    const paidTotals = [...totals].map(([currency,total])=>formatMoney(total,currency)).join(" · ") || "—";
     const paid = orders.filter((o) => o.paymentStatus === "paid").length;
     const unseen = orders.filter((o) => !o.isSeenByAdmin).length;
 
-    return { total, revenue, paid, unseen };
+    return { total, paidTotals, paid, unseen };
   }, [orders]);
 
   const selectOrder = async (order) => {
+    if (busy) return;
     dispatch(setSelectedManageOrder(order));
     dispatch(setEditManageOrder(order));
 
@@ -705,7 +709,7 @@ const ManageOrders = () => {
   };
 
   const saveOrder = async () => {
-    if (!editOrder) return;
+    if (!editOrder || busy || protectedEbook) return;
 
     try {
       dispatch(updateManageOrderStart());
@@ -732,7 +736,7 @@ const ManageOrders = () => {
   };
 
   const saveTracking = async () => {
-    if (!editOrder) return;
+    if (!editOrder || busy || protectedEbook || !shippingOrder(editOrder)) return;
 
     try {
       dispatch(updateManageOrderStart());
@@ -762,7 +766,8 @@ const ManageOrders = () => {
   };
 
   const quickAction = async (type) => {
-    if (!selectedOrder) return;
+    if (!selectedOrder || busy || protectedEbook || !["fulfill","cancel","refund"].includes(type)) return;
+    if (type !== "fulfill" && !window.confirm(`Confirm ${type} for this order?`)) return;
 
     const id = getOrderId(selectedOrder);
     const note = editOrder?.note || "";
@@ -794,7 +799,7 @@ const ManageOrders = () => {
   };
 
   const removeOrder = async () => {
-    if (!selectedOrder) return;
+    if (!selectedOrder || busy || protectedEbook) return;
 
     const ok = window.confirm(
       "Delete this order permanently? This cannot be undone.",
@@ -826,18 +831,16 @@ const ManageOrders = () => {
         <Inner>
           <Header>
             <div>
-              <Hook>FIRST 2 SECONDS: CONTROL EVERY PAID ORDER</Hook>
-              <Title>Order Command Center</Title>
+              <Hook>Sales & fulfillment</Hook>
+              <Title>Manage orders</Title>
               <SubTitle>
-                A premium admin workflow for tracking orders, updating
-                fulfillment, managing refunds, protecting Stripe records, and
-                keeping the database clean.
+                Review customer purchases, payment states and fulfillment records.
               </SubTitle>
             </div>
 
             <BadgeRow>
-              <StatChip>{stats.total} Orders</StatChip>
-              <StatChip>{formatMoney(stats.revenue)} Revenue</StatChip>
+              <StatChip>{stats.total} loaded orders</StatChip>
+              <StatChip>{stats.paidTotals} · paid order totals</StatChip>
               <StatChip>{stats.paid} Paid</StatChip>
               <StatChip>{stats.unseen} New</StatChip>
             </BadgeRow>
@@ -847,20 +850,21 @@ const ManageOrders = () => {
             <Panel>
               <PanelTop>
                 <div>
-                  <PanelTitle>Orders Timeline</PanelTitle>
+                  <PanelTitle>Order records</PanelTitle>
                   <PanelHint>
-                    Search, filter, select, and manage every order cleanly.
+                    {filteredOrders.length} matching orders of {orders.length} loaded
                   </PanelHint>
                 </div>
 
-                <Button type="button" onClick={loadOrders}>
-                  Refresh
+                <Button type="button" onClick={loadOrders} disabled={busy}>
+                  <RefreshCw size={15}/> {loading ? "Refreshing…" : "Refresh"}
                 </Button>
               </PanelTop>
 
               <Filters>
                 <Input
-                  placeholder="Search order ID, customer, email..."
+                  aria-label="Search orders"
+                  placeholder="Order ID, customer, email or item title…"
                   value={search}
                   onChange={(e) =>
                     dispatch(setManageOrderSearch(e.target.value))
@@ -868,6 +872,7 @@ const ManageOrders = () => {
                 />
 
                 <FilterSelect
+                  aria-label="Order or payment status"
                   value={filter}
                   onChange={(e) =>
                     dispatch(setManageOrderFilter(e.target.value))
@@ -886,6 +891,9 @@ const ManageOrders = () => {
                   <option value="paid">Paid</option>
                   <option value="pending">Payment Pending</option>
                   <option value="failed">Failed</option>
+                </FilterSelect>
+                <FilterSelect aria-label="Item type" value={itemType} onChange={e=>setItemType(e.target.value)}>
+                  <option value="all">All item types</option><option value="ebook">eBooks</option><option value="product">Physical products</option><option value="course">Courses</option><option value="subscription">Subscriptions</option><option value="booking">Bookings</option><option value="other">Other</option>
                 </FilterSelect>
               </Filters>
 
@@ -911,7 +919,7 @@ const ManageOrders = () => {
                     <Empty>No matching orders found.</Empty>
                   )}
 
-                  {!loading &&
+                  {!loading && !error &&
                     filteredOrders.map((order) => {
                       const id = getOrderId(order);
                       const selected = getOrderId(selectedOrder) === id;
@@ -921,13 +929,16 @@ const ManageOrders = () => {
                           key={id}
                           type="button"
                           $selected={selected}
+                          aria-pressed={selected}
+                          disabled={busy}
                           onClick={() => selectOrder(order)}
                         >
                           <Cell>
                             {!order.isSeenByAdmin && (
                               <Pill $tone="warn">New</Pill>
                             )}
-                            <TableMono>{id}</TableMono>
+                            <TableMono title={id}>#{id.slice(-8).toUpperCase()}</TableMono>
+                            {ebookOrder(order) && <BookOpen size={14} aria-label="eBook order"/>}
                           </Cell>
 
                           <Cell>
@@ -939,9 +950,7 @@ const ManageOrders = () => {
                           </Cell>
 
                           <Cell>
-                            <Pill $tone={getStatusTone(order.status)}>
-                              {order.status || "new"}
-                            </Pill>
+                            <StatusStack><Pill $tone={getStatusTone(order.paymentStatus)}>{order.paymentStatus || "Unknown"}</Pill><Muted>{order.status || "—"}</Muted></StatusStack>
                           </Cell>
 
                           <Cell>
@@ -961,7 +970,7 @@ const ManageOrders = () => {
                 <div>
                   <PanelTitle>Order Detail</PanelTitle>
                   <PanelHint>
-                    Edit status, payment state, notes, and fulfillment actions.
+                    Review order details and available management actions.
                   </PanelHint>
                 </div>
 
@@ -982,6 +991,7 @@ const ManageOrders = () => {
 
               {editOrder && (
                 <>
+                  {protectedEbook && <ReadOnlyNotice><ShieldCheck size={20}/><div><strong>eBook order · payment-managed</strong><p>Payment, access, refunds and revocations are managed by the Stripe checkout lifecycle. This generic order form is read-only for eBook orders. Review the matching Stripe payment before taking a payment action.</p></div></ReadOnlyNotice>}
                   <DetailGrid>
                     <DetailFull>
                       <Label>Order ID</Label>
@@ -1007,16 +1017,20 @@ const ManageOrders = () => {
                       </Value>
                     </DetailCard>
 
+                    <DetailCard><Label>Subtotal</Label><Value>{formatMoney(editOrder.subtotal,editOrder.currency)}</Value></DetailCard>
+                    <DetailCard><Label>Discount</Label><Value>{formatMoney(editOrder.discount,editOrder.currency)}</Value></DetailCard>
                     <DetailCard>
                       <Label>Status</Label>
                       <Select
-                        value={editOrder.status || "new"}
+                        disabled={busy || protectedEbook}
+                        value={editOrder.status || ""}
                         onChange={(e) =>
                           dispatch(
                             updateManageOrderField("status", e.target.value),
                           )
                         }
                       >
+                        <option value="" disabled>Unknown</option>
                         <option value="new">New</option>
                         <option value="processing">Processing</option>
                         <option value="fulfilled">Fulfilled</option>
@@ -1032,7 +1046,8 @@ const ManageOrders = () => {
                     <DetailCard>
                       <Label>Payment</Label>
                       <Select
-                        value={editOrder.paymentStatus || "pending"}
+                        disabled={busy || protectedEbook}
+                        value={editOrder.paymentStatus || ""}
                         onChange={(e) =>
                           dispatch(
                             updateManageOrderField(
@@ -1042,6 +1057,7 @@ const ManageOrders = () => {
                           )
                         }
                       >
+                        <option value="" disabled>Unknown</option>
                         <option value="pending">Pending</option>
                         <option value="paid">Paid</option>
                         <option value="failed">Failed</option>
@@ -1103,6 +1119,7 @@ const ManageOrders = () => {
                     )}
                   </ItemsBox>
 
+                  {shippingOrder(editOrder) && (
                   <ItemsBox>
                     <Label>Shipping & Tracking</Label>
                     <DetailGrid>
@@ -1147,7 +1164,7 @@ const ManageOrders = () => {
                     <DetailGrid>
                       <DetailCard>
                         <Label>Carrier</Label>
-                        <Select
+                        <Select disabled={busy || protectedEbook}
                           value={editOrder?.shipping?.carrier || ""}
                           onChange={(e) =>
                             dispatch(
@@ -1169,7 +1186,7 @@ const ManageOrders = () => {
 
                       <DetailCard>
                         <Label>Tracking Number</Label>
-                        <Input
+                        <Input disabled={busy || protectedEbook}
                           value={editOrder?.shipping?.trackingNumber || ""}
                           placeholder="Enter tracking number..."
                           onChange={(e) =>
@@ -1185,7 +1202,7 @@ const ManageOrders = () => {
 
                       <DetailFull>
                         <Label>Tracking URL</Label>
-                        <Input
+                        <Input disabled={busy || protectedEbook}
                           value={editOrder?.shipping?.trackingUrl || ""}
                           placeholder="https://carrier.com/track/..."
                           onChange={(e) =>
@@ -1204,17 +1221,19 @@ const ManageOrders = () => {
                       <Button
                         type="button"
                         $variant="primary"
-                        disabled={updating}
+                        disabled={busy || protectedEbook}
                         onClick={saveTracking}
                       >
                         {updating ? "Saving..." : "Save Tracking"}
                       </Button>
                     </ButtonRow>
                   </ItemsBox>
+                  )}
 
                   <ItemsBox>
                     <Label>Admin Note</Label>
                     <Textarea
+                      disabled={busy || protectedEbook}
                       value={editOrder.note || ""}
                       placeholder="Add internal fulfillment note..."
                       onChange={(e) =>
@@ -1223,11 +1242,12 @@ const ManageOrders = () => {
                     />
                   </ItemsBox>
 
+                  {!protectedEbook && (
                   <ButtonRow>
                     <Button
                       type="button"
                       $variant="primary"
-                      disabled={updating}
+                      disabled={busy}
                       onClick={saveOrder}
                     >
                       {updating ? "Saving..." : "Save Changes"}
@@ -1236,7 +1256,7 @@ const ManageOrders = () => {
                     <Button
                       type="button"
                       $variant="success"
-                      disabled={updating}
+                      disabled={busy}
                       onClick={() => quickAction("fulfill")}
                     >
                       Fulfill
@@ -1244,7 +1264,7 @@ const ManageOrders = () => {
 
                     <Button
                       type="button"
-                      disabled={updating}
+                      disabled={busy}
                       onClick={() => quickAction("cancel")}
                     >
                       Cancel
@@ -1252,7 +1272,7 @@ const ManageOrders = () => {
 
                     <Button
                       type="button"
-                      disabled={updating}
+                      disabled={busy}
                       onClick={() => quickAction("refund")}
                     >
                       Refund
@@ -1261,12 +1281,13 @@ const ManageOrders = () => {
                     <Button
                       type="button"
                       $variant="danger"
-                      disabled={deleting}
+                      disabled={busy}
                       onClick={removeOrder}
                     >
                       {deleting ? "Deleting..." : "Delete"}
                     </Button>
                   </ButtonRow>
+                  )}
 
                   {error && <ErrorText>{error}</ErrorText>}
                 </>
@@ -1280,3 +1301,9 @@ const ManageOrders = () => {
 };
 
 export default ManageOrders;
+
+const ReadOnlyNotice = styled.div`
+  display:flex;align-items:flex-start;gap:12px;border-radius:14px;padding:14px;margin-bottom:18px;background:var(--pc-inset);color:var(--pc-accent);
+  svg{flex-shrink:0;} strong{font-size:14px;} p{font-size:12px;line-height:1.55;color:var(--pc-muted);margin:7px 0 0;}
+`;
+const StatusStack = styled.span`display:grid;gap:5px;justify-items:start;min-width:0;`;

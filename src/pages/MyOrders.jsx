@@ -1,5 +1,6 @@
 // src/pages/MyOrders.jsx
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, GraduationCap, ReceiptText, RefreshCw, Search } from "lucide-react";
 import { socket, connectUserSocket } from "../../utils/socket";
 import styled, { keyframes } from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,8 +13,6 @@ import {
   refreshMyOrders,
   setMyOrdersPage,
 } from "../reducers/myOrders/myOrderActions";
-
-const LIMIT = 12;
 
 function formatDateTime(value) {
   if (!value) return "—";
@@ -31,6 +30,7 @@ function formatDateTime(value) {
 }
 
 function formatCurrency(amount, currency = "USD") {
+  if (amount === null || amount === undefined || amount === "") return "—";
   const n = Number(amount);
   if (!Number.isFinite(n)) return "—";
 
@@ -49,7 +49,7 @@ function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-function normalizeStatus(value, fallback = "pending") {
+function normalizeStatus(value, fallback = "unknown") {
   return String(value || fallback)
     .toLowerCase()
     .trim();
@@ -61,12 +61,22 @@ function shortText(value, max = 48) {
   return text.length > max ? `${text.slice(0, max)}...` : text;
 }
 
+function orderContains(order, type) {
+  return safeArray(order?.items).some(item => item?.productType === type);
+}
+function requiresShipping(order) {
+  return order?.shipping?.required === true || orderContains(order,"product");
+}
+function safeTrackingUrl(value) {
+  try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; }
+  catch { return ""; }
+}
 function hasTracking(order) {
   return Boolean(
     order?.shipping?.trackingNumber ||
     order?.shipping?.trackingUrl ||
     order?.shipping?.carrier ||
-    order?.shipping?.shippedAt,
+    order?.shipping?.shippedAt || order?.shipping?.deliveredAt,
   );
 }
 
@@ -93,6 +103,9 @@ export default function MyOrders() {
   const push = toast?.push || toast?.showToast;
 
   const dispatch = useDispatch();
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [query, setQuery] = useState("");
 
   const authUser = useSelector(
     (state) => state.auth?.user || state.auth?.currentUser,
@@ -123,10 +136,26 @@ export default function MyOrders() {
     [orders],
   );
 
-  const totalSpent = useMemo(
-    () => orders.reduce((sum, order) => sum + Number(order?.total || 0), 0),
-    [orders],
-  );
+  const paidTotals = useMemo(() => {
+    const totals = new Map();
+    for (const order of orders) {
+      if (normalizeStatus(order?.paymentStatus) !== "paid" || typeof order.total !== "number" || !Number.isFinite(order.total) || order.total < 0) continue;
+      const currency = String(order.currency || "").toUpperCase();
+      if (!/^[A-Z]{3}$/.test(currency)) continue;
+      totals.set(currency,(totals.get(currency) || 0) + order.total);
+    }
+    return [...totals].map(([currency, amount]) => formatCurrency(amount,currency)).join(" · ") || "—";
+  }, [orders]);
+
+  const visibleOrders = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return orders.filter(order => {
+      const text = [order._id, ...safeArray(order.items).map(item=>item?.title)].filter(Boolean).join(" ").toLowerCase();
+      return (typeFilter === "all" || orderContains(order,typeFilter)) &&
+        (paymentFilter === "all" || normalizeStatus(order.paymentStatus) === paymentFilter) &&
+        (!term || text.includes(term));
+    });
+  }, [orders, query, typeFilter, paymentFilter]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -198,95 +227,59 @@ export default function MyOrders() {
           transition={{ duration: 0.38 }}
         >
           <HeroText>
-            <Badge>
-              <LiveDot />
-              KNOCKOUTCODES • PRIVATE ORDER VAULT
-            </Badge>
-
-            <Title>
-              Your purchases.{" "}
-              <span>Clear, protected, and easy to understand.</span>
-            </Title>
-
-            <Subtitle>
-              View every product order connected to your account, including
-              payment status, order status, items purchased, quantity, total
-              paid, shipping details, reviews, and order date.
-            </Subtitle>
+            <Badge><ReceiptText size={17}/> Private purchase history</Badge>
+            <Title>My orders</Title>
+            <Subtitle>Review eBooks, courses, equipment and other purchases. Find payment details and delivery updates in your own order history.</Subtitle>
 
             <HeroActions>
               <PrimaryButton
                 type="button"
                 onClick={() => navigate("/products")}
               >
-                Shop More Products
+                Browse products
               </PrimaryButton>
 
-              <GhostButton type="button" onClick={refreshOrders}>
-                Refresh Orders
+              <GhostButton type="button" onClick={refreshOrders} disabled={loading}>
+                <RefreshCw size={16}/> {loading ? "Refreshing…" : "Refresh"}
               </GhostButton>
 
-              <GhostLink to="/user-dashboard">Back To Dashboard</GhostLink>
+              <GhostLink to="/my-ebooks"><BookOpen size={16}/> My eBooks</GhostLink>
+              <GhostLink to="/my-courses"><GraduationCap size={16}/> My courses</GhostLink>
+              <GhostLink to="/user-dashboard">Dashboard</GhostLink>
             </HeroActions>
           </HeroText>
 
           <HeroPanel>
-            <PanelEyebrow>Order Control</PanelEyebrow>
+            <PanelEyebrow>Order history</PanelEyebrow>
 
             <HeroStat>
-              <HeroStatValue>{total}</HeroStatValue>
+              <HeroStatValue>{loading || error ? "—" : total}</HeroStatValue>
               <HeroStatLabel>Total Orders</HeroStatLabel>
             </HeroStat>
 
             <HeroMiniGrid>
               <HeroMiniCard>
-                <MiniValue>{paidCount}</MiniValue>
-                <MiniLabel>Paid</MiniLabel>
+                <MiniValue>{loading || error ? "—" : paidCount}</MiniValue>
+                <MiniLabel>Paid on this page</MiniLabel>
               </HeroMiniCard>
 
               <HeroMiniCard>
-                <MiniValue>{processingCount}</MiniValue>
-                <MiniLabel>Processing</MiniLabel>
+                <MiniValue>{loading || error ? "—" : processingCount}</MiniValue>
+                <MiniLabel>Processing on this page</MiniLabel>
               </HeroMiniCard>
 
               <HeroMiniCard>
-                <MiniValue>{formatCurrency(totalSpent, "USD")}</MiniValue>
-                <MiniLabel>Page Total</MiniLabel>
+                <MiniValue>{loading || error ? "—" : paidTotals}</MiniValue>
+                <MiniLabel>Paid order totals · this page</MiniLabel>
               </HeroMiniCard>
             </HeroMiniGrid>
           </HeroPanel>
         </Hero>
 
-        <StatsGrid>
-          <StatCard>
-            <StatLabel>Payment</StatLabel>
-            <StatValue>Verified</StatValue>
-            <StatText>
-              Paid orders are confirmed through Stripe before appearing here.
-            </StatText>
-          </StatCard>
-
-          <StatCard>
-            <StatLabel>Access</StatLabel>
-            <StatValue>Private</StatValue>
-            <StatText>
-              This page only loads orders that belong to your user account.
-            </StatText>
-          </StatCard>
-
-          <StatCard>
-            <StatLabel>Tracking</StatLabel>
-            <StatValue>Clear</StatValue>
-            <StatText>
-              Each card shows item details, status, total, and transaction info.
-            </StatText>
-          </StatCard>
-        </StatsGrid>
-
         <OrdersPanel>
           <PanelHeader>
             <div>
-              <PanelTitle>My Products & Orders</PanelTitle>
+              <PanelTitle>All purchase records</PanelTitle>
               <PanelSub>
                 Page {page} of {pages} • {total} total order
                 {total === 1 ? "" : "s"}
@@ -304,6 +297,12 @@ export default function MyOrders() {
             </PanelActions>
           </PanelHeader>
 
+          <OrderFilters aria-label="Find orders on this page">
+            <label><span>Search this page</span><span className="search-field"><Search size={16}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Order ID or title"/></span></label>
+            <label><span>Item type</span><select value={typeFilter} onChange={event=>setTypeFilter(event.target.value)}><option value="all">All item types</option><option value="ebook">eBooks</option><option value="course">Courses</option><option value="product">Physical products</option><option value="subscription">Subscriptions</option><option value="booking">Bookings</option><option value="other">Other</option></select></label>
+            <label><span>Payment</span><select value={paymentFilter} onChange={event=>setPaymentFilter(event.target.value)}><option value="all">All payments</option><option value="paid">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option></select></label>
+            <p>{loading || error ? "Filters apply to this page." : `${visibleOrders.length} of ${orders.length} orders on this page.`}</p>
+          </OrderFilters>
           {loading ? (
             <StateBox>
               <Spinner />
@@ -329,7 +328,7 @@ export default function MyOrders() {
               <StateIcon>⌁</StateIcon>
               <StateTitle>No orders yet.</StateTitle>
               <StateText>
-                When you buy KnockoutCodes products, your verified orders will
+                When you make a KnockoutCodes purchase, your orders will
                 appear here.
               </StateText>
               <StateActions>
@@ -341,9 +340,11 @@ export default function MyOrders() {
                 </PrimaryButton>
               </StateActions>
             </StateBox>
+          ) : visibleOrders.length === 0 ? (
+            <StateBox><StateTitle>No matching orders on this page.</StateTitle><GhostButton type="button" onClick={()=>{setQuery("");setTypeFilter("all");setPaymentFilter("all");}}>Clear filters</GhostButton></StateBox>
           ) : (
             <OrderGrid>
-              {orders.map((order) => {
+              {visibleOrders.map((order) => {
                 const paymentStatus = normalizeStatus(order?.paymentStatus);
                 const orderStatus = normalizeStatus(order?.status, "new");
                 const itemList = safeArray(order?.items);
@@ -353,6 +354,10 @@ export default function MyOrders() {
                   : "ORDER";
                 const currency = order?.currency || "USD";
                 const firstItem = itemList[0] || {};
+                const physical = requiresShipping(order);
+                const hasEbook = orderContains(order,"ebook");
+                const hasCourse = orderContains(order,"course");
+                const trackingUrl = safeTrackingUrl(order?.shipping?.trackingUrl);
                 const totalQty = itemList.reduce(
                   (sum, item) => sum + Number(item?.quantity || 0),
                   0,
@@ -381,7 +386,7 @@ export default function MyOrders() {
                     </OrderTop>
 
                     <ProductBlock>
-                      <Label>Product</Label>
+                      <Label>{hasEbook ? "eBook order" : hasCourse ? "Course order" : physical ? "Physical order" : "Purchase"}</Label>
                       <ProductTitle
                         title={firstItem?.title || "Purchased item"}
                       >
@@ -420,7 +425,7 @@ export default function MyOrders() {
                       </DetailBox>
 
                       <DetailBox>
-                        <DetailLabel>Total Paid</DetailLabel>
+                        <DetailLabel>{paymentStatus === "paid" ? "Recorded amount paid" : paymentStatus === "refunded" ? "Original order total" : "Order total"}</DetailLabel>
                         <DetailValue>
                           {formatCurrency(order?.total, currency)}
                         </DetailValue>
@@ -434,12 +439,17 @@ export default function MyOrders() {
                       <DetailBox>
                         <DetailLabel>Method</DetailLabel>
                         <DetailValue>
-                          {order?.paymentMethod || "stripe"}
+                          {order?.paymentMethod || "—"}
                         </DetailValue>
                       </DetailBox>
                     </DetailsGrid>
 
-                    {hasTracking(order) ? (
+                    {Number(order?.discount) > 0 && <FooterChip>Discount: {formatCurrency(order.discount,currency)}</FooterChip>}
+                    {paymentStatus === "paid" && (hasEbook || hasCourse) && <DigitalActions>
+                      {hasEbook && <GhostLink to="/my-ebooks"><BookOpen size={16}/> Open my eBook library</GhostLink>}
+                      {hasCourse && <GhostLink to="/my-courses"><GraduationCap size={16}/> Open my courses</GhostLink>}
+                    </DigitalActions>}
+                    {physical && (hasTracking(order) ? (
                       <TrackingBox>
                         <Label>Shipping & Tracking</Label>
 
@@ -466,16 +476,16 @@ export default function MyOrders() {
                           </DetailBox>
 
                           <DetailBox>
-                            <DetailLabel>Status</DetailLabel>
+                            <DetailLabel>Delivered at</DetailLabel>
                             <DetailValue>
-                              {order?.status || "processing"}
+                              {formatDateTime(order?.shipping?.deliveredAt)}
                             </DetailValue>
                           </DetailBox>
                         </TrackingGrid>
 
-                        {order?.shipping?.trackingUrl ? (
+                        {trackingUrl ? (
                           <TrackingLink
-                            href={order.shipping.trackingUrl}
+                            href={trackingUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                           >
@@ -490,9 +500,9 @@ export default function MyOrders() {
                           Tracking will appear here once your order is shipped.
                         </TrackingEmpty>
                       </TrackingBox>
-                    )}
+                    ))}
 
-                    {order?.shippingAddress ? (
+                    {physical && order?.shippingAddress ? (
                       <TrackingBox>
                         <Label>Shipping Address</Label>
 
@@ -631,7 +641,7 @@ export default function MyOrders() {
 
         {orders.length > 0 ? (
           <PaginationRow>
-            <PageButton type="button" disabled={page <= 1} onClick={handlePrev}>
+            <PageButton type="button" disabled={loading || page <= 1} onClick={handlePrev}>
               ← Previous
             </PageButton>
 
@@ -641,7 +651,7 @@ export default function MyOrders() {
 
             <PageButton
               type="button"
-              disabled={page >= pages}
+              disabled={loading || page >= pages}
               onClick={handleNext}
             >
               Next →
@@ -653,33 +663,33 @@ export default function MyOrders() {
   );
 }
 
-const pulse = keyframes`
-  0%, 100% { transform: scale(1); opacity: .8; }
-  50% { transform: scale(1.35); opacity: 1; }
-`;
-
 const spin = keyframes`
   to { transform: rotate(360deg); }
 `;
 
 const Page = styled.main`
+  --pc-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --pc-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --pc-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --pc-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --pc-text: ${({theme}) => theme.colors.textPrimary};
+  --pc-muted: ${({theme}) => theme.colors.textMuted};
+  --pc-line: ${({theme}) => theme.colors.border};
+  --pc-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --pc-positive: ${({theme}) => theme.mode === "light" ? "#21673d" : "#a4e3bd"};
+  --pc-negative: ${({theme}) => theme.mode === "light" ? "#a12c27" : "#ffb3ad"};
+  --pc-warn: ${({theme}) => theme.mode === "light" ? "#8c5c21" : "#f7d594"};
+  --pc-info: ${({theme}) => theme.mode === "light" ? "#245f85" : "#c8e3f8"};
+  color-scheme: ${({theme}) => theme.mode === "light" ? "light" : "dark"};
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--pc-accent);outline-offset:3px; }
+  @media(prefers-reduced-motion:reduce){ & *{animation-duration:.01ms!important;transition-duration:.01ms!important;} }
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  padding: 96px 18px 76px;
-  color: ${({ theme }) => theme.colors.ivory};
-  background:
-    radial-gradient(
-      circle at 14% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 38%
-    ),
-    radial-gradient(circle at 86% 16%, rgba(90, 56, 37, 0.32), transparent 42%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      ${({ theme }) => theme.colors.black} 86%
-    );
+  padding:30px 18px 76px;
+  color: var(--pc-text);
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 46%),var(--pc-bg);
 `;
 
 const GlowOne = styled.div`
@@ -708,7 +718,7 @@ const Shell = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: ${({ theme }) => theme.layout.max};
+  max-width: 1440px;
   margin: 0 auto;
 `;
 
@@ -724,17 +734,11 @@ const Hero = styled.section`
 `;
 
 const HeroText = styled.div`
-  padding: 24px;
+  padding: clamp(24px,4vw,44px);
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.035)
-    ),
-    rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 249, 242, 0.12);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   backdrop-filter: blur(18px);
 `;
 
@@ -744,40 +748,31 @@ const Badge = styled.div`
   gap: 10px;
   padding: 10px 13px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--pc-inset);
+  color: var(--pc-text);
   border: 1px solid rgba(214, 182, 159, 0.25);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
 `;
 
-const LiveDot = styled.span`
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: ${({ theme }) => theme.colors.lightBrown};
-  box-shadow: 0 0 0 6px rgba(214, 182, 159, 0.13);
-  animation: ${pulse} 1.4s ease-in-out infinite;
-`;
-
 const Title = styled.h1`
   margin: 16px 0 10px;
   max-width: 860px;
-  font-size: clamp(34px, 5.5vw, 76px);
+  font-size:clamp(2.2rem,4.7vw,4rem);
   line-height: 0.94;
   letter-spacing: -0.06em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
 
   span {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--pc-accent);
   }
 `;
 
 const Subtitle = styled.p`
   margin: 0;
   max-width: 740px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.84;
   line-height: 1.75;
 `;
@@ -802,7 +797,7 @@ const PrimaryButton = styled.button`
   );
   color: ${({ theme }) => theme.colors.black};
   font-weight: 950;
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--pc-shadow);
 
   &:hover {
     transform: translateY(-1px);
@@ -812,16 +807,17 @@ const PrimaryButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const GhostButton = styled.button`
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  border: 1px solid var(--pc-line);
   cursor: pointer;
   min-height: 45px;
   padding: 0 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.24);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--pc-inset);
+  color: var(--pc-text);
   font-weight: 950;
 
   &:hover {
@@ -833,6 +829,7 @@ const GhostButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const GhostLink = styled(Link)`
@@ -842,9 +839,9 @@ const GhostLink = styled(Link)`
   min-height: 45px;
   padding: 0 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  background: rgba(0, 0, 0, 0.24);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   text-decoration: none;
   font-weight: 950;
 
@@ -852,21 +849,20 @@ const GhostLink = styled(Link)`
     border-color: rgba(214, 182, 159, 0.42);
     transform: translateY(-1px);
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const HeroPanel = styled.aside`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(145deg, rgba(214, 182, 159, 0.12), rgba(0, 0, 0, 0.42)),
-    ${({ theme }) => theme.colors.glass};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
   border: 1px solid rgba(214, 182, 159, 0.18);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  box-shadow: var(--pc-shadow);
   backdrop-filter: blur(18px);
 `;
 
 const PanelEyebrow = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -877,17 +873,17 @@ const HeroStat = styled.div`
   margin-top: 14px;
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--pc-inset);
 `;
 
 const HeroStatValue = styled.div`
   font-size: 44px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
 `;
 
 const HeroStatLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -903,81 +899,32 @@ const HeroMiniGrid = styled.div`
 const HeroMiniCard = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 249, 242, 0.09);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const MiniValue = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 18px;
   font-weight: 950;
 `;
 
 const MiniLabel = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 `;
 
-const StatsGrid = styled.div`
-  margin-top: 16px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-
-  @media (max-width: 760px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const StatCard = styled.div`
-  padding: 16px;
-  border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
-  backdrop-filter: blur(14px);
-`;
-
-const StatLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
-  font-size: 12px;
-  font-weight: 950;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-`;
-
-const StatValue = styled.div`
-  margin-top: 8px;
-  color: ${({ theme }) => theme.colors.ivory};
-  font-size: 22px;
-  font-weight: 950;
-`;
-
-const StatText = styled.p`
-  margin: 6px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
-  opacity: 0.72;
-  line-height: 1.5;
-  font-size: 13px;
-`;
-
 const OrdersPanel = styled.section`
   margin-top: 16px;
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.065),
-      rgba(255, 255, 255, 0.025)
-    ),
-    rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 249, 242, 0.11);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   backdrop-filter: blur(18px);
 `;
 
@@ -991,14 +938,14 @@ const PanelHeader = styled.div`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 22px;
   letter-spacing: -0.02em;
 `;
 
 const PanelSub = styled.p`
   margin: 6px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.72;
 `;
 
@@ -1037,22 +984,16 @@ const OrderCard = styled.article`
     border-color 0.25s ease,
     box-shadow 0.25s ease;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.055),
-      rgba(255, 255, 255, 0.02)
-    ),
-    rgba(0, 0, 0, 0.31);
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  min-height: 520px;
+  background: var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  min-height: 0;
   height: auto;
   display: flex;
   flex-direction: column;
 
   &:hover {
     border-color: rgba(214, 182, 159, 0.34);
-    box-shadow: ${({ theme }) => theme.shadow.soft};
+    box-shadow: var(--pc-shadow);
   }
 `;
 
@@ -1078,7 +1019,7 @@ const OrderIdentity = styled.div`
 `;
 
 const OrderBadge = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -1086,7 +1027,7 @@ const OrderBadge = styled.div`
 `;
 
 const OrderDate = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.68;
   font-size: 12px;
   line-height: 1.4;
@@ -1103,7 +1044,7 @@ const ProductBlock = styled.div`
 `;
 
 const Label = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1112,7 +1053,7 @@ const Label = styled.div`
 
 const ProductTitle = styled.h3`
   margin: 6px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 16px;
   line-height: 1.25;
   font-weight: 950;
@@ -1124,7 +1065,7 @@ const ProductTitle = styled.h3`
 
 const ExtraItems = styled.div`
   margin-top: 7px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 900;
 `;
@@ -1139,13 +1080,13 @@ const DetailsGrid = styled.div`
 const DetailBox = styled.div`
   padding: 10px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 249, 242, 0.08);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
   min-width: 0;
 `;
 
 const DetailLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -1154,7 +1095,7 @@ const DetailLabel = styled.div`
 
 const DetailValue = styled.div`
   margin-top: 5px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 12px;
   font-weight: 900;
   word-break: break-word;
@@ -1175,10 +1116,10 @@ const ItemLine = styled.div`
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 10px;
   align-items: flex-start;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 249, 242, 0.06);
+  border-bottom: 1px solid var(--pc-line);
 
   &:last-child {
     border-bottom: 0;
@@ -1208,7 +1149,7 @@ const ItemText = styled.div`
   }
 
   small {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--pc-text);
     opacity: 0.62;
     line-height: 1.45;
     word-break: break-word;
@@ -1217,7 +1158,7 @@ const ItemText = styled.div`
 
 const ItemTotal = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-weight: 950;
   font-size: 12px;
   white-space: nowrap;
@@ -1238,12 +1179,12 @@ const OrderInfoGrid = styled.div`
 const InfoRow = styled.div`
   padding: 9px 10px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 249, 242, 0.075);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const InfoLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -1252,7 +1193,7 @@ const InfoLabel = styled.div`
 
 const InfoValue = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.76;
   font-size: 11px;
   word-break: break-all;
@@ -1266,23 +1207,23 @@ const PaymentBadge = styled.span`
   font-size: 11px;
   font-weight: 950;
   text-transform: capitalize;
-  border: 1px solid rgba(255, 249, 242, 0.16);
+  border: 1px solid var(--pc-line);
 
   &[data-status="paid"] {
-    color: #d9ffe7;
+    color: var(--pc-positive);
     background: rgba(46, 204, 113, 0.16);
     border-color: rgba(46, 204, 113, 0.55);
   }
 
   &[data-status="pending"] {
-    color: #fff3c4;
+    color: var(--pc-warn);
     background: rgba(241, 196, 15, 0.16);
     border-color: rgba(241, 196, 15, 0.55);
   }
 
   &[data-status="failed"],
   &[data-status="refunded"] {
-    color: #ffd1d1;
+    color: var(--pc-negative);
     background: rgba(231, 76, 60, 0.16);
     border-color: rgba(231, 76, 60, 0.55);
   }
@@ -1296,29 +1237,29 @@ const StatusBadge = styled.span`
   font-size: 11px;
   font-weight: 950;
   text-transform: capitalize;
-  border: 1px solid rgba(255, 249, 242, 0.16);
+  border: 1px solid var(--pc-line);
 
   &[data-status="new"] {
-    color: #d7efff;
+    color: var(--pc-info);
     background: rgba(52, 152, 219, 0.16);
     border-color: rgba(52, 152, 219, 0.55);
   }
 
   &[data-status="processing"] {
-    color: #fff3c4;
+    color: var(--pc-warn);
     background: rgba(241, 196, 15, 0.16);
     border-color: rgba(241, 196, 15, 0.55);
   }
 
   &[data-status="completed"] {
-    color: #d9ffe7;
+    color: var(--pc-positive);
     background: rgba(46, 204, 113, 0.16);
     border-color: rgba(46, 204, 113, 0.55);
   }
 
   &[data-status="cancelled"],
   &[data-status="canceled"] {
-    color: #ffd1d1;
+    color: var(--pc-negative);
     background: rgba(231, 76, 60, 0.16);
     border-color: rgba(231, 76, 60, 0.55);
   }
@@ -1334,7 +1275,7 @@ const FooterChip = styled.div`
   width: fit-content;
   padding: 7px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   background: rgba(214, 182, 159, 0.11);
   border: 1px solid rgba(214, 182, 159, 0.2);
   font-size: 12px;
@@ -1348,8 +1289,8 @@ const StateBox = styled.div`
   place-items: center;
   text-align: center;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const StateIcon = styled.div`
@@ -1358,7 +1299,7 @@ const StateIcon = styled.div`
   display: grid;
   place-items: center;
   border-radius: 999px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   background: rgba(214, 182, 159, 0.12);
   border: 1px solid rgba(214, 182, 159, 0.22);
   font-size: 26px;
@@ -1367,13 +1308,13 @@ const StateIcon = styled.div`
 
 const StateTitle = styled.h3`
   margin: 12px 0 6px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 22px;
 `;
 
 const StateText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.72;
   line-height: 1.55;
 `;
@@ -1387,7 +1328,7 @@ const Spinner = styled.span`
   height: 38px;
   border-radius: 999px;
   border: 3px solid rgba(214, 182, 159, 0.2);
-  border-top-color: ${({ theme }) => theme.colors.lightBrown};
+  border-top-color: var(--pc-accent);
   animation: ${spin} 0.85s linear infinite;
 `;
 
@@ -1404,11 +1345,11 @@ const PageButton = styled.button`
   min-height: 42px;
   padding: 0 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  border: 1px solid var(--pc-line);
   background: ${({ disabled, theme }) =>
-    disabled ? "rgba(0,0,0,0.25)" : theme.colors.lightBrown};
+    disabled ? "var(--pc-inset)" : theme.colors.lightBrown};
   color: ${({ disabled, theme }) =>
-    disabled ? "rgba(255,249,242,.55)" : theme.colors.black};
+    disabled ? "var(--pc-muted)" : theme.colors.black};
   font-weight: 950;
   cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
 
@@ -1418,7 +1359,7 @@ const PageButton = styled.button`
 `;
 
 const PageInfo = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.78;
   font-size: 13px;
 `;
@@ -1463,7 +1404,7 @@ const TrackingLink = styled.a`
 
 const TrackingEmpty = styled.p`
   margin: 8px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.7;
   font-size: 12px;
   line-height: 1.5;
@@ -1473,9 +1414,9 @@ const AddressLine = styled.div`
   margin-top: 10px;
   padding: 10px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 249, 242, 0.075);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
+  color: var(--pc-text);
   font-size: 12px;
   line-height: 1.5;
   word-break: break-word;
@@ -1540,7 +1481,7 @@ const ReviewSlot = styled.div`
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: rgba(0, 0, 0, 0.55) !important;
+    background: var(--pc-inset) !important;
     border: 1px solid rgba(214, 182, 159, 0.22) !important;
     z-index: 20;
   }
@@ -1549,8 +1490,19 @@ const ReviewSlot = styled.div`
 const ReviewNote = styled.small`
   display: block;
   margin-top: 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.58;
   font-size: 11px;
   line-height: 1.5;
+`;
+
+const DigitalActions = styled.div`display:flex;flex-wrap:wrap;gap:8px; margin:12px 0;`;
+const OrderFilters = styled.div`
+  display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin:20px 0;
+  label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:700;color:var(--pc-muted);}
+  input,select{width:100%;min-width:0;font:inherit;font-size:14px;color:var(--pc-text);background:var(--pc-inset);border:1px solid var(--pc-line);padding:12px;border-radius:12px;}
+  .search-field{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--pc-inset);border-radius:12px;border:1px solid var(--pc-line);}
+  .search-field input{border:0;background:transparent;padding-inline:0;}
+  p{grid-column:1/-1;margin:0;color:var(--pc-muted);font-size:12px;}
+  @media(max-width:680px){grid-template-columns:1fr;}
 `;

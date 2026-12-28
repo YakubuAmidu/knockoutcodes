@@ -3,6 +3,7 @@
 import mongoose from "mongoose";
 
 import EbookUser from "../models/EbookUserModel.js";
+import Order from "../models/OrderModel.js";
 import { getEbookStatisticsForIds } from "./ebookController.js";
 
 import { isEbookAdmin, getEbookReaderAccess } from "../utils/ebookAccess.js";
@@ -560,6 +561,47 @@ export async function updateEbookBookmark(req, res) {
    Uses cursor pagination and re-verifies book access.
 ========================================================= */
 
+// A receipt is informational only. It never grants reader access and never
+// exposes the private purchase record, raw order identifier or Stripe IDs.
+function buildLibraryReceipt(order, record, userId) {
+  if (
+    !order || !record || record.purchase?.status !== "active" ||
+    !mongoose.isObjectIdOrHexString(record.purchase.order) ||
+    String(order._id) !== String(record.purchase.order) ||
+    String(order.user) !== String(userId) || String(record.user) !== String(userId) ||
+    order.paymentStatus !== "paid" ||
+    !Array.isArray(order.items) || order.items.length !== 1
+  ) return null;
+
+  const item = order.items[0];
+  if (
+    item?.productType !== "ebook" || item.productModel !== "Ebook" ||
+    String(item.product) !== String(record.ebook) || item.quantity !== 1
+  ) return null;
+
+  const currency = String(order.currency || "").toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency) || String(item.currency || "").toUpperCase() !== currency) return null;
+
+  const moneyFields = [order.subtotal, order.discount, order.total, item.unitPrice];
+  if (!moneyFields.every(value => typeof value === "number" && Number.isFinite(value) && value >= 0)) return null;
+  if (
+    Math.abs(order.subtotal - item.unitPrice) > 0.005 ||
+    Math.abs(order.subtotal - order.discount - order.total) > 0.005
+  ) return null;
+
+  return {
+    currency,
+    unitPrice: item.unitPrice,
+    subtotal: order.subtotal,
+    discount: order.discount,
+    amountPaid: order.total,
+    paymentStatus: "paid",
+    paymentMethod: ["stripe", "card", "paypal", "cashapp", "other"].includes(order.paymentMethod) ? order.paymentMethod : null,
+    orderPlacedAt: order.createdAt || null,
+    accessGrantedAt: record.purchase.grantedAt || null,
+  };
+}
+
 export async function getMyEbooks(req, res) {
   disableCache(res);
 
@@ -625,12 +667,13 @@ export async function getMyEbooks(req, res) {
     const scanLimit = limit * 2;
 
     const records = await EbookUser.find(filter)
-      .select("+reading")
+      .select("+reading +purchase")
       .sort({ _id: -1 })
       .limit(scanLimit + 1)
       .lean();
 
     const books = [];
+    const receiptRecords = new Map();
 
     let inspected = 0;
     let lastInspectedId = null;
@@ -660,8 +703,36 @@ export async function getMyEbooks(req, res) {
         ebook: access.ebook,
       });
 
+      // Only verified purchased entries from this authenticated user's records
+      // are eligible for the batched, owner-scoped receipt lookup.
+      if (
+        access.purchased &&
+        record.purchase?.status === "active" &&
+        mongoose.isObjectIdOrHexString(record.purchase.order) &&
+        String(record.user) === String(userId) &&
+        String(record.ebook) === String(access.ebook._id)
+      ) {
+        receiptRecords.set(String(access.ebook._id), record);
+      }
+
       if (books.length >= limit) {
         break;
+      }
+    }
+
+    const orderIds = [...new Set([...receiptRecords.values()].map(record => String(record.purchase.order)))];
+    const receiptsById = new Map();
+    if (orderIds.length) {
+      const paidOrders = await Order.find({
+        _id: { $in: orderIds },
+        user: userId,
+        paymentStatus: "paid",
+      })
+        .select("_id user items subtotal discount total currency paymentStatus paymentMethod createdAt")
+        .lean();
+
+      for (const order of paidOrders) {
+        receiptsById.set(String(order._id), order);
       }
     }
 
@@ -677,10 +748,19 @@ export async function getMyEbooks(req, res) {
     return res.status(200).json({
       success: true,
       view,
-      data: books.map(entry => ({
-        ...entry,
-        ebook: { ...entry.ebook, ...statistics.get(String(entry.ebook._id)) },
-      })),
+      data: books.map(entry => {
+        const ebookId = String(entry.ebook._id);
+        const record = receiptRecords.get(ebookId);
+        const receipt = record
+          ? buildLibraryReceipt(receiptsById.get(String(record.purchase.order)), record, userId)
+          : null;
+        return {
+          ...entry,
+          ebook: { ...entry.ebook, ...statistics.get(ebookId) },
+          // Safe financial summary only; no purchase authorization record.
+          purchaseReceipt: receipt,
+        };
+      }),
 
       pagination: {
         limit,

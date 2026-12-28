@@ -13,9 +13,15 @@ function formatDate(value) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : null;
 }
+function receiptMoney(value, currency) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || !/^[A-Z]{3}$/.test(currency || "")) return "—";
+  try { return new Intl.NumberFormat(undefined, {style:"currency",currency}).format(value); }
+  catch { return "—"; }
+}
 function OwnedBook({ entry, account, refreshing, reload }) {
   const book = entry.ebook;
   const progress = progressOf(entry);
+  const receipt = entry.purchaseReceipt?.paymentStatus === "paid" ? entry.purchaseReceipt : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const lock = useRef(false);
@@ -49,6 +55,7 @@ function OwnedBook({ entry, account, refreshing, reload }) {
         <div><span>Bookmarks</span><strong>{bookmarks ?? "—"}</strong></div>
         {lastRead && <div><span>Last read</span><strong>{lastRead}</strong></div>}
       </Facts>
+      {receipt && <ReceiptBanner><div><span><ReceiptText size={15}/> Recorded payment</span><strong>{receiptMoney(receipt.amountPaid, receipt.currency)}</strong></div>{formatDate(receipt.accessGrantedAt) && <small>Access granted {formatDate(receipt.accessGrantedAt)}</small>}</ReceiptBanner>}
       <Engagement>
         <button type="button" aria-pressed={Boolean(entry.isFavorite)} disabled={busy || refreshing} onClick={() => change("isFavorite")}><Heart size={16} fill={entry.isFavorite ? "currentColor" : "none"}/>{entry.isFavorite ? "Favorited" : "Favorite"}</button>
         <button type="button" aria-pressed={Boolean(entry.isLiked)} disabled={busy || refreshing} onClick={() => change("isLiked")}><ThumbsUp size={16} fill={entry.isLiked ? "currentColor" : "none"}/>{entry.isLiked ? "Liked" : "Like"}</button>
@@ -59,6 +66,14 @@ function OwnedBook({ entry, account, refreshing, reload }) {
         <p>{book.description || book.summary || book.subtitle || "Your digital edition."}</p>
         {book.language && <p><strong>Language:</strong> {book.language}</p>}
         <p><strong>Access:</strong> Purchased digital edition. Your reader access is verified when opened.</p>
+        {receipt ? <ReceiptDetails>
+          <div><span>Payment status</span><strong>Paid</strong></div>
+          {receipt.paymentMethod && <div><span>Payment method</span><strong>{receipt.paymentMethod}</strong></div>}
+          {formatDate(receipt.orderPlacedAt) && <div><span>Order placed</span><strong>{formatDate(receipt.orderPlacedAt)}</strong></div>}
+          <div><span>Subtotal</span><strong>{receiptMoney(receipt.subtotal,receipt.currency)}</strong></div>
+          <div><span>Discount</span><strong>{receiptMoney(receipt.discount,receipt.currency)}</strong></div>
+          <div><span>Original amount paid</span><strong>{receiptMoney(receipt.amountPaid,receipt.currency)}</strong></div>
+        </ReceiptDetails> : <p>Payment details are not available here. Check your order history for the original purchase.</p>}
         <Link className="eb-inline-link" to="/dashboard/my-orders"><ReceiptText size={15}/> View order and payment history <ArrowUpRight size={14}/></Link>
       </Details>
       {pageCount > 0 ? <Link className="eb-button eb-primary" to={readerPath(book)}><BookOpen size={18}/>{progress === 100 ? "Read again" : progress > 0 ? "Continue reading" : "Start reading"}</Link> : <p role="status">Reading pages are currently unavailable.</p>}
@@ -165,4 +180,17 @@ const Details = styled.details`
   padding:12px; border-radius:12px; background:var(--eb-alt); font-size:.82rem;
   summary { cursor:pointer; font-weight:750; } p { color:var(--eb-muted); line-height:1.55; margin:10px 0; overflow-wrap:anywhere; white-space:pre-line; }
   a{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+`;
+
+const ReceiptBanner = styled.div`
+  display:grid;gap:8px;padding:14px;border-radius:14px;background:var(--eb-alt);
+  div{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  span{display:inline-flex;align-items:center;gap:6px;color:var(--eb-muted);font-size:.8rem;}
+  strong{font-size:1.25rem;color:var(--eb-accent);font-variant-numeric:tabular-nums;}
+  small{color:var(--eb-muted);font-size:.75rem;}
+`;
+const ReceiptDetails = styled.div`
+  display:grid;gap:8px;margin:14px 0;padding-bottom:12px;border-bottom:1px solid ${({theme})=>theme.colors.border};
+  div{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+  span{color:var(--eb-muted);} strong{color:var(--eb-text);overflow-wrap:anywhere;text-align:right;}
 `;

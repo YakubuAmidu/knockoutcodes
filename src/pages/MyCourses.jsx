@@ -1,7 +1,8 @@
 // src/pages/MyCourses.jsx
 import { useEffect, useMemo, useState } from "react";
 import styled, { keyframes } from "styled-components";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { GraduationCap, RefreshCw, BookOpen } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -60,6 +61,7 @@ const MyCourses = () => {
   };
 
   const formatMoney = (amount, currency = "USD") => {
+    if (amount === undefined || amount === null || amount === "") return "Not available";
     const n = Number(amount);
 
     if (!Number.isFinite(n)) return "Not available";
@@ -141,7 +143,9 @@ const MyCourses = () => {
       .trim()
       .toLowerCase();
 
-    if (!value) return "One-Time Purchase";
+    if (!value) return "Not specified";
+    if (value === "free") return "Free access";
+    if (value === "lifetime") return "Lifetime access";
     if (value === "one_time" || value === "one-time")
       return "One-Time Purchase";
     if (value === "monthly") return "Monthly Membership";
@@ -181,8 +185,10 @@ const MyCourses = () => {
         return "Expired";
       case "pending":
         return "Pending";
-      default:
+      case "active":
         return "Active";
+      default:
+        return "Unknown";
     }
   };
 
@@ -265,7 +271,15 @@ const MyCourses = () => {
     });
   }, [safeEnrollments, searchTerm, statusFilter, sortBy]);
 
+  const canContinue = (enrollment) => {
+    const validStatus = ["active","completed"].includes(enrollment?.status);
+    const validPayment = !enrollment?.paymentStatus || enrollment.paymentStatus === "paid" || ["free","admin"].includes(enrollment?.accessType);
+    const expires = enrollment?.expiresAt;
+    const validExpiry = !expires || new Date(expires).getTime() > Date.now();
+    return Boolean(validStatus && validPayment && validExpiry && getCourseId(enrollment));
+  };
   const handleContinue = (enrollment) => {
+    if (!canContinue(enrollment)) return;
     const courseId = getCourseId(enrollment);
 
     if (!courseId) {
@@ -311,46 +325,42 @@ const MyCourses = () => {
       <Inner>
         <Hero>
           <HeroContent>
-            <Eyebrow>KnockoutCodes Student Room</Eyebrow>
-            <Title>Your Purchased Courses, Progress, And Access</Title>
-            <Subtitle>
-              Everything you have personally unlocked is organized here:
-              one-time course purchases, membership-backed course access,
-              progress, payment status, last activity, course level, and your
-              next training step. Clean access. Clear ownership. No confusion.
-            </Subtitle>
+            <Eyebrow><GraduationCap size={16}/> My training</Eyebrow>
+            <Title>My courses</Title>
+            <Subtitle>Access your enrolled courses, review your progress and return to training.</Subtitle>
+            <CourseActions>
+              <PrimaryButton type="button" onClick={()=>dispatch(fetchMyCourses())} disabled={loading}><RefreshCw size={16}/>{loading ? "Refreshing…" : "Refresh courses"}</PrimaryButton>
+              <Link to="/my-ebooks"><BookOpen size={16}/> My eBooks</Link>
+              <Link to="/dashboard/my-orders">My orders</Link>
+            </CourseActions>
           </HeroContent>
 
           <HeroPanel>
-            <PanelLabel>Student Access</PanelLabel>
-            <PanelTitle>Your personal course access, in one place.</PanelTitle>
-            <PanelList>
-              <li>See every course unlocked through purchase or membership</li>
-              <li>Track progress, completion, and last activity</li>
-              <li>Review payment plan and protected access details</li>
-              <li>Continue directly into the course player</li>
-            </PanelList>
+            <PanelLabel>Learning progress</PanelLabel>
+            <PanelTitle>{loading || error ? "—" : stats.avgProgress + "%"} average progress</PanelTitle>
+            <ProgressTrack role="progressbar" aria-label="Average course progress" aria-valuenow={loading || error ? undefined : stats.avgProgress} aria-valuemin={0} aria-valuemax={100}><ProgressFill $value={loading || error ? 0 : stats.avgProgress}/></ProgressTrack>
+            <p>Progress across your returned enrollments.</p>
           </HeroPanel>
         </Hero>
 
         <StatusBar>
           <StatusPill>
-            <strong>{stats.total}</strong>
-            <span>Total Courses</span>
+            <strong>{loading || error ? "—" : stats.total}</strong>
+            <span>Enrollments</span>
           </StatusPill>
 
           <StatusPill>
-            <strong>{stats.active}</strong>
+            <strong>{loading || error ? "—" : stats.active}</strong>
             <span>Active Access</span>
           </StatusPill>
 
           <StatusPill>
-            <strong>{stats.completed}</strong>
+            <strong>{loading || error ? "—" : stats.completed}</strong>
             <span>Completed</span>
           </StatusPill>
 
           <StatusPill>
-            <strong>{stats.avgProgress}%</strong>
+            <strong>{loading || error ? "—" : stats.avgProgress + "%"}</strong>
             <span>Average Progress</span>
           </StatusPill>
         </StatusBar>
@@ -358,7 +368,7 @@ const MyCourses = () => {
         <Toolbar>
           <SearchBox>
             <SearchLabel htmlFor="courseSearch">
-              Search Purchased Courses
+              Search your courses
             </SearchLabel>
             <SearchInput
               id="courseSearch"
@@ -392,7 +402,7 @@ const MyCourses = () => {
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
               >
-                <option value="recent">Recently Purchased</option>
+                <option value="recent">Recently enrolled</option>
                 <option value="progress">Most Progress</option>
                 <option value="paid">Highest Paid</option>
                 <option value="title">Title A-Z</option>
@@ -409,6 +419,8 @@ const MyCourses = () => {
               We are preparing your full learning dashboard.
             </StateText>
           </StateCard>
+        ) : error ? (
+          <StateCard role="alert"><StateTitle>Courses could not load.</StateTitle><StateText>{error}</StateText><PrimaryButton type="button" onClick={()=>dispatch(fetchMyCourses())}>Try again</PrimaryButton></StateCard>
         ) : filteredEnrollments.length === 0 ? (
           <StateCard>
             <EmptyIcon>🥊</EmptyIcon>
@@ -444,14 +456,12 @@ const MyCourses = () => {
               <div>
                 <SectionEyebrow>My Course Access</SectionEyebrow>
                 <SectionTitle>
-                  Every course you have personally unlocked, with the full
-                  access story.
+                  Your enrollments
                 </SectionTitle>
               </div>
 
               <SectionNote>
-                Click details for the full receipt-style view, or continue
-                learning inside the protected course player.
+                {filteredEnrollments.length} matching enrollments
               </SectionNote>
             </SectionHeader>
 
@@ -466,11 +476,10 @@ const MyCourses = () => {
                 const progress = getProgress(enrollment);
                 const currency = enrollment.currency || "USD";
 
-                const pricePaid = Number.isFinite(Number(enrollment.pricePaid))
+                const pricePaid = enrollment.paymentStatus === "paid" && typeof enrollment.pricePaid === "number" && Number.isFinite(enrollment.pricePaid)
                   ? formatMoney(enrollment.pricePaid, currency)
-                  : course.isFree
-                    ? "Free"
-                    : "Paid";
+                  : "Not available";
+                const allowedToContinue = canContinue(enrollment);
 
                 const paymentPlan = getPaymentPlanLabel(
                   enrollment.paymentPlan || "one-time",
@@ -481,24 +490,14 @@ const MyCourses = () => {
                   .toLowerCase();
 
                 const ownershipLabel =
-                  rawPaymentPlan === "monthly" ||
-                  rawPaymentPlan === "yearly" ||
-                  rawPaymentPlan === "annual"
-                    ? "Membership Access"
-                    : course.isFree
-                      ? "Free Access"
-                      : "Purchased";
+                  enrollment.accessType === "admin" ? "Granted access" :
+                  enrollment.accessType === "free" || rawPaymentPlan === "free" ? "Free access" :
+                  enrollment.paymentStatus !== "paid" ? "Enrollment" :
+                  ["monthly","yearly","annual"].includes(rawPaymentPlan) ? "Membership access" : "Purchased";
 
-                const numericRating = Number(course.ratingAverage) || 0;
+                const numericRating = Math.min(5, Math.max(0, Number(course.ratingAverage) || 0));
                 const numericRatingCount = Number(course.ratingCount) || 0;
-                const enrolledCount =
-                  typeof course.studentsCount === "number"
-                    ? course.studentsCount
-                    : 0;
 
-                const isBestSeller =
-                  Boolean(course.isFeatured) ||
-                  (numericRating >= 4.7 && numericRatingCount >= 20);
 
                 return (
                   <Card key={enrollment?._id || courseId}>
@@ -526,9 +525,6 @@ const MyCourses = () => {
                         <BadgeRightGroup>
                           <OwnedBadge>{ownershipLabel}</OwnedBadge>
 
-                          {isBestSeller ? (
-                            <BestSellerBadge>Best Seller</BestSellerBadge>
-                          ) : null}
 
                           <StatusBadge $status={enrollment.status}>
                             {getStatusLabel(enrollment.status)}
@@ -537,11 +533,8 @@ const MyCourses = () => {
                       </BadgeRow>
 
                       <HookStrip>
-                        {progress >= 100
-                          ? "Completed. Review anytime and keep your skills sharp."
-                          : progress > 0
-                            ? "You already started. Keep building momentum."
-                            : "Unlocked and ready. Start from lesson one."}
+                        {!allowedToContinue ? "Check your enrollment details" :
+                          progress >= 100 ? "Completed" : progress > 0 ? "In progress" : "Ready to start"}
                       </HookStrip>
                     </ThumbWrap>
 
@@ -553,7 +546,7 @@ const MyCourses = () => {
                       <PromiseText>
                         {course.shortDescription ||
                           course.description ||
-                          "Your protected training access is active after purchase verification."}
+                          "See your enrollment details."}
                       </PromiseText>
 
                       <MetaRow>
@@ -569,8 +562,8 @@ const MyCourses = () => {
                         </MetaPill>
                         <MetaPill>Plan: {paymentPlan}</MetaPill>
                         <MetaPill>Access: {ownershipLabel}</MetaPill>
-                        <MetaPill>Paid: {pricePaid}</MetaPill>
-                        <MetaPill>{enrolledCount} enrolled</MetaPill>
+                        {pricePaid !== "Not available" && <MetaPill>Paid: {pricePaid}</MetaPill>}
+
                       </MetaRow>
 
                       <RatingRow>
@@ -595,14 +588,12 @@ const MyCourses = () => {
                         </InfoItem>
 
                         <InfoItem>
-                          <InfoLabel>Stripe Session</InfoLabel>
-                          <InfoValue>
-                            {enrollment.stripeSessionId || "Not available"}
-                          </InfoValue>
+                          <InfoLabel>Payment status</InfoLabel>
+                          <InfoValue>{normalizeText(enrollment.paymentStatus || "Not available")}</InfoValue>
                         </InfoItem>
 
                         <InfoItem>
-                          <InfoLabel>Purchased</InfoLabel>
+                          <InfoLabel>Enrolled</InfoLabel>
                           <InfoValue>
                             {formatDate(
                               enrollment.startedAt || enrollment.createdAt,
@@ -624,7 +615,7 @@ const MyCourses = () => {
                           <strong>{Math.round(progress)}%</strong>
                         </ProgressHeader>
 
-                        <ProgressTrack>
+                        <ProgressTrack role="progressbar" aria-label={"Progress for " + (course.title || "course")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
                           <ProgressFill $value={progress} />
                         </ProgressTrack>
                       </ProgressSection>
@@ -632,8 +623,8 @@ const MyCourses = () => {
                       <AccessNote>
                         Access Status:{" "}
                         <strong>{getStatusLabel(enrollment.status)}</strong>.{" "}
-                        {enrollment.status === "active"
-                          ? "You can continue learning now."
+                        {allowedToContinue
+                          ? "Training access is checked again when the player opens."
                           : "Check details for more information about this enrollment."}
                       </AccessNote>
 
@@ -647,9 +638,10 @@ const MyCourses = () => {
 
                         <PrimaryButton
                           type="button"
+                          disabled={!allowedToContinue}
                           onClick={() => handleContinue(enrollment)}
                         >
-                          {getButtonLabel(progress)}
+                          {allowedToContinue ? getButtonLabel(progress) : "Access unavailable"}
                         </PrimaryButton>
                       </Footer>
                     </Body>
@@ -680,28 +672,33 @@ const spin = keyframes`
 `;
 
 const PageWrap = styled.section`
+  --pc-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --pc-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --pc-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --pc-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --pc-text: ${({theme}) => theme.colors.textPrimary};
+  --pc-muted: ${({theme}) => theme.colors.textMuted};
+  --pc-line: ${({theme}) => theme.colors.border};
+  --pc-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --pc-positive: ${({theme}) => theme.mode === "light" ? "#21673d" : "#a4e3bd"};
+  --pc-negative: ${({theme}) => theme.mode === "light" ? "#a12c27" : "#ffb3ad"};
+  --pc-warn: ${({theme}) => theme.mode === "light" ? "#8c5c21" : "#f7d594"};
+  --pc-info: ${({theme}) => theme.mode === "light" ? "#245f85" : "#c8e3f8"};
+  color-scheme: ${({theme}) => theme.mode === "light" ? "light" : "dark"};
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--pc-accent);outline-offset:3px; }
+  @media(prefers-reduced-motion:reduce){ & *{animation-duration:.01ms!important;transition-duration:.01ms!important;} }
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 14%, rgba(90, 56, 37, 0.42), transparent 34%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 46%),var(--pc-bg);
+  color: var(--pc-text);
   display: flex;
   justify-content: center;
-  padding: 96px 16px 64px;
+  padding:30px 16px 64px;
 `;
 
 const Inner = styled.div`
   width: 100%;
-  max-width: ${({ theme }) => theme.layout.max || "1180px"};
+  max-width: 1440px;
 `;
 
 const Hero = styled.header`
@@ -719,15 +716,9 @@ const Hero = styled.header`
 const HeroContent = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(24px, 4vw, 42px);
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.82), rgba(0, 0, 0, 0.62)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 36%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
 `;
 
 const Eyebrow = styled.p`
@@ -736,30 +727,23 @@ const Eyebrow = styled.p`
   font-weight: 950;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
 `;
 
 const Title = styled.h1`
   max-width: 900px;
   margin: 0;
-  font-size: clamp(2.35rem, 5.4vw, 5.3rem);
-  line-height: 0.92;
+  font-size:clamp(2.2rem,4.7vw,4rem);
+  line-height:1.08;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color:var(--pc-text);
 `;
 
 const Subtitle = styled.p`
   max-width: 760px;
   margin: 18px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.84;
   font-size: 15px;
   line-height: 1.75;
@@ -768,20 +752,14 @@ const Subtitle = styled.p`
 const HeroPanel = styled.aside`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 22px;
-  background:
-    radial-gradient(
-      circle at 30% 0%,
-      rgba(214, 182, 159, 0.14),
-      transparent 34%
-    ),
-    rgba(0, 0, 0, 0.38);
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--pc-shadow);
 `;
 
 const PanelLabel = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.16em;
@@ -790,29 +768,11 @@ const PanelLabel = styled.p`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 26px;
   line-height: 1.05;
   font-weight: 950;
   letter-spacing: -0.04em;
-`;
-
-const PanelList = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin: 18px 0 0;
-  display: grid;
-  gap: 10px;
-
-  li {
-    border-radius: ${({ theme }) => theme.radius.lg};
-    padding: 12px;
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 249, 242, 0.1);
-    color: ${({ theme }) => theme.colors.ivory};
-    font-size: 13px;
-    font-weight: 850;
-  }
 `;
 
 const StatusBar = styled.div`
@@ -833,12 +793,12 @@ const StatusBar = styled.div`
 const StatusPill = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--pc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--pc-accent);
     font-size: 26px;
     font-weight: 950;
   }
@@ -846,7 +806,7 @@ const StatusPill = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--pc-text);
     opacity: 0.75;
     font-size: 12px;
     font-weight: 850;
@@ -863,9 +823,9 @@ const Toolbar = styled.section`
   margin-bottom: 18px;
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
 
   @media (max-width: 820px) {
     grid-template-columns: 1fr;
@@ -882,22 +842,22 @@ const SearchLabel = styled.label`
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
 `;
 
 const SearchInput = styled.input`
   width: 100%;
   min-height: 46px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   padding: 0 14px;
   outline: none;
   font-size: 14px;
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.48);
+    color: var(--pc-muted);
   }
 
   &:focus {
@@ -927,7 +887,7 @@ const Label = styled.label`
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
 `;
 
 const Select = styled.select`
@@ -935,9 +895,9 @@ const Select = styled.select`
   min-height: 46px;
   padding: 0 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   outline: none;
   font-size: 14px;
 `;
@@ -957,7 +917,7 @@ const SectionHeader = styled.div`
 
 const SectionEyebrow = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -967,7 +927,7 @@ const SectionEyebrow = styled.p`
 const SectionTitle = styled.h2`
   max-width: 720px;
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: clamp(1.55rem, 3vw, 2.5rem);
   line-height: 1;
   font-weight: 950;
@@ -977,7 +937,7 @@ const SectionTitle = styled.h2`
 const SectionNote = styled.p`
   max-width: 340px;
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.68;
   font-size: 13px;
   line-height: 1.6;
@@ -1004,8 +964,8 @@ const Card = styled.article`
     ${({ theme }) => theme.colors.darkBrown}
   );
   border-radius: ${({ theme }) => theme.radius.xl};
-  box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  box-shadow: var(--pc-shadow);
+  border: 1px solid var(--pc-line);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1018,7 +978,7 @@ const Card = styled.article`
 
   &:hover {
     transform: translateY(-6px);
-    box-shadow: ${({ theme }) => theme.shadow.hard};
+    box-shadow: var(--pc-shadow);
     border-color: rgba(214, 182, 159, 0.58);
   }
 `;
@@ -1113,11 +1073,6 @@ const Badge = styled.span`
   border: 1px solid rgba(255, 255, 255, 0.22);
 `;
 
-const BestSellerBadge = styled(Badge)`
-  background: rgba(255, 215, 122, 0.92);
-  color: ${({ theme }) => theme.colors.black};
-`;
-
 const OwnedBadge = styled(Badge)`
   background: rgba(255, 249, 242, 0.94);
   color: ${({ theme }) => theme.colors.black};
@@ -1167,7 +1122,7 @@ const Body = styled.div`
 
 const CourseTitle = styled.h2`
   margin: 0 0 9px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 18px;
   line-height: 1.12;
   font-weight: 950;
@@ -1176,7 +1131,7 @@ const CourseTitle = styled.h2`
 
 const PromiseText = styled.p`
   margin: 0 0 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-muted);
   font-size: 12.5px;
   line-height: 1.55;
   font-weight: 850;
@@ -1199,20 +1154,20 @@ const RatingRow = styled.div`
 
 const Stars = styled.span`
   font-size: 14px;
-  color: #ffd97a;
+  color: var(--pc-warn);
 `;
 
 const RatingText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.78;
 `;
 
 const MetaPill = styled.span`
   padding: 6px 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--pc-inset);
   border: 1px solid rgba(214, 182, 159, 0.17);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.86;
   font-size: 11px;
   font-weight: 850;
@@ -1233,13 +1188,13 @@ const InfoGrid = styled.div`
 const InfoItem = styled.div`
   padding: 10px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 249, 242, 0.08);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const InfoLabel = styled.div`
   margin-bottom: 4px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.11em;
@@ -1247,7 +1202,7 @@ const InfoLabel = styled.div`
 `;
 
 const InfoValue = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 12px;
   font-weight: 850;
   overflow: hidden;
@@ -1266,11 +1221,11 @@ const ProgressHeader = styled.div`
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 13px;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--pc-accent);
   }
 `;
 
@@ -1278,7 +1233,7 @@ const ProgressTrack = styled.div`
   height: 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
   overflow: hidden;
-  background: rgba(255, 249, 242, 0.12);
+  background: var(--pc-inset);
 `;
 
 const ProgressFill = styled.div`
@@ -1294,13 +1249,13 @@ const ProgressFill = styled.div`
 
 const AccessNote = styled.p`
   margin: 0 0 14px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.78;
   font-size: 12.5px;
   line-height: 1.55;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--pc-accent);
     text-transform: capitalize;
   }
 `;
@@ -1329,19 +1284,21 @@ const Button = styled.button`
 `;
 
 const OutlineButton = styled(Button)`
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 249, 242, 0.2);
+  background: var(--pc-inset);
+  color: var(--pc-text);
+  border: 1px solid var(--pc-line);
 `;
 
 const PrimaryButton = styled(Button)`
+  &:disabled{opacity:.55;cursor:not-allowed;transform:none;}
   background: linear-gradient(
     130deg,
     ${({ theme }) => theme.colors.lightBrown},
     ${({ theme }) => theme.colors.ivory}
   );
   color: ${({ theme }) => theme.colors.black};
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--pc-shadow);
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const StateCard = styled.section`
@@ -1350,9 +1307,9 @@ const StateCard = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 34px 22px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
 `;
 
 const Spinner = styled.div`
@@ -1360,7 +1317,7 @@ const Spinner = styled.div`
   height: 34px;
   border-radius: 999px;
   border: 3px solid rgba(255, 249, 242, 0.14);
-  border-top-color: ${({ theme }) => theme.colors.lightBrown};
+  border-top-color: var(--pc-accent);
   animation: ${spin} 0.8s linear infinite;
   margin: 0 auto 14px;
 `;
@@ -1372,7 +1329,7 @@ const EmptyIcon = styled.div`
 
 const StateTitle = styled.h2`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 22px;
   font-weight: 950;
 `;
@@ -1380,7 +1337,7 @@ const StateTitle = styled.h2`
 const StateText = styled.p`
   max-width: 520px;
   margin: 0 auto;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.78;
   font-size: 14px;
   line-height: 1.65;
@@ -1391,4 +1348,10 @@ const EmptyActions = styled.div`
   margin: 20px auto 0;
   display: grid;
   gap: 10px;
+`;
+
+const CourseActions = styled.div`
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:20px;
+  button,a{display:inline-flex;gap:7px;align-items:center;text-decoration:none;justify-content:center;}
+  a{padding:11px 14px;border-radius:14px;background:var(--pc-inset);color:var(--pc-text);font-size:13px;font-weight:750;}
 `;

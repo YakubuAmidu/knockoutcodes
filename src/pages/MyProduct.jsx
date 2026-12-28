@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Package, Truck, Search, ReceiptText } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 
 import ReviewForm from "../components/ReviewForm";
@@ -14,6 +15,7 @@ function safeArray(value) {
 }
 
 function formatCurrency(amount, currency = "USD") {
+  if (amount === undefined || amount === null || amount === "") return "—";
   const n = Number(amount);
   if (!Number.isFinite(n)) return "—";
 
@@ -84,6 +86,7 @@ export default function MyProducts() {
   const toast = useToast();
 
   const [activeImage, setActiveImage] = useState({});
+  const [query, setQuery] = useState("");
 
   const {
     loading,
@@ -91,7 +94,7 @@ export default function MyProducts() {
     products = [],
     totalProducts = 0,
     totalQuantity = 0,
-    totalSpent = 0,
+    orders = [],
   } = useSelector((state) => state.myProducts || {});
 
   useEffect(() => {
@@ -108,7 +111,18 @@ export default function MyProducts() {
     });
   }, [error, toast]);
 
-  const topProduct = useMemo(() => products[0] || null, [products]);
+  const visibleProducts = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return products.filter(product=>!term || [product.title,product.brand,product.category,product.sku].filter(Boolean).join(" ").toLowerCase().includes(term));
+  },[products,query]);
+  function latestOrder(product) {
+    const ids = new Set(safeArray(product.orderIds).map(String));
+    return orders.filter(order=>order?.paymentStatus === "paid" && ids.has(String(order._id)))
+      .sort((a,b)=>new Date(b.createdAt || 0)-new Date(a.createdAt || 0))[0] || null;
+  }
+  function trackingLink(value) {
+    try { const url = new URL(value); return url.protocol === "https:" && !url.username && !url.password ? url.href : ""; } catch { return ""; }
+  }
 
   function refreshProducts() {
     dispatch(fetchMyProducts());
@@ -131,21 +145,9 @@ export default function MyProducts() {
           transition={{ duration: 0.38 }}
         >
           <HeroText>
-            <Badge>
-              <LiveDot />
-              KNOCKOUTCODES • PURCHASED PRODUCT VAULT
-            </Badge>
-
-            <Title>
-              Your purchased products.{" "}
-              <span>Premium, private, and verified.</span>
-            </Title>
-
-            <Subtitle>
-              This page shows only products you already purchased. Orders stay
-              inside My Orders. Product images, details, ratings, quantity,
-              purchase history, and verified reviews stay here.
-            </Subtitle>
+            <Badge><Package size={17}/> Purchased equipment</Badge>
+            <Title>My products</Title>
+            <Subtitle>Your paid physical products, purchase history, images, verified reviews and available delivery details.</Subtitle>
 
             <HeroActions>
               <PrimaryButton
@@ -169,24 +171,21 @@ export default function MyProducts() {
           </HeroText>
 
           <HeroPanel>
-            <PanelEyebrow>Product Control</PanelEyebrow>
+            <PanelEyebrow>Product collection</PanelEyebrow>
 
             <HeroStat>
-              <HeroStatValue>{totalProducts}</HeroStatValue>
+              <HeroStatValue>{loading || error ? "—" : totalProducts}</HeroStatValue>
               <HeroStatLabel>Purchased Products</HeroStatLabel>
             </HeroStat>
 
             <HeroMiniGrid>
               <HeroMiniCard>
-                <MiniValue>{totalQuantity}</MiniValue>
+                <MiniValue>{loading || error ? "—" : totalQuantity}</MiniValue>
                 <MiniLabel>Total Quantity</MiniLabel>
               </HeroMiniCard>
 
               <HeroMiniCard>
-                <MiniValue>
-                  {formatCurrency(totalSpent, topProduct?.currency || "USD")}
-                </MiniValue>
-                <MiniLabel>Total Product Spend</MiniLabel>
+                <GhostLink to="/dashboard/my-orders"><ReceiptText size={17}/> Order totals</GhostLink>
               </HeroMiniCard>
             </HeroMiniGrid>
           </HeroPanel>
@@ -198,7 +197,7 @@ export default function MyProducts() {
               <PanelTitle>My Products</PanelTitle>
               <PanelSub>
                 {totalProducts} purchased product
-                {totalProducts === 1 ? "" : "s"} • Verified paid access
+                {totalProducts === 1 ? "" : "s"} • From the latest returned order history (see My Orders for all pages)
               </PanelSub>
             </div>
 
@@ -211,6 +210,7 @@ export default function MyProducts() {
             </SmallButton>
           </PanelHeader>
 
+          <ProductSearch><Search size={18}/><input aria-label="Search purchased products" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search your products"/></ProductSearch>
           {loading ? (
             <StateBox>
               <Spinner />
@@ -242,16 +242,20 @@ export default function MyProducts() {
                 Shop Products
               </PrimaryButton>
             </StateBox>
+          ) : visibleProducts.length === 0 ? (
+            <StateBox><StateTitle>No matching products.</StateTitle><GhostButton type="button" onClick={()=>setQuery("")}>Clear search</GhostButton></StateBox>
           ) : (
             <ProductGrid>
-              {products.map((product) => {
+              {visibleProducts.map((product) => {
                 const images = safeArray(product.images);
                 const mainImage = selectedImage(product);
                 const rating = getRating(product);
                 const reviewCount = getReviewCount(product);
+                const order = latestOrder(product);
+                const trackingUrl = trackingLink(order?.shipping?.trackingUrl);
 
                 return (
-                  <ProductCard key={product.productId}>
+                  <ProductCard key={product.productId + ":" + product.currency}>
                     <ImageWrap>
                       {mainImage ? (
                         <ProductImage src={mainImage} alt={product.title} />
@@ -269,6 +273,7 @@ export default function MyProducts() {
                             key={`${product.productId}-${img}-${index}`}
                             type="button"
                             $active={selectedImage(product) === img}
+                            aria-pressed={selectedImage(product) === img}
                             onClick={() =>
                               setActiveImage((prev) => ({
                                 ...prev,
@@ -323,7 +328,7 @@ export default function MyProducts() {
                         </DetailBox>
 
                         <DetailBox>
-                          <DetailLabel>Unit Price</DetailLabel>
+                          <DetailLabel>Latest unit price</DetailLabel>
                           <DetailValue>
                             {formatCurrency(
                               product.unitPrice,
@@ -333,7 +338,7 @@ export default function MyProducts() {
                         </DetailBox>
 
                         <DetailBox>
-                          <DetailLabel>Total Spent</DetailLabel>
+                          <DetailLabel>Item subtotal before discounts</DetailLabel>
                           <DetailValue>
                             {formatCurrency(
                               product.totalSpent,
@@ -365,13 +370,24 @@ export default function MyProducts() {
                         </DetailBox>
 
                         <DetailBox>
-                          <DetailLabel>Status</DetailLabel>
+                          <DetailLabel>Latest order status</DetailLabel>
                           <DetailValue>
-                            {product.status || "processing"}
+                            {order?.status || "—"}
                           </DetailValue>
                         </DetailBox>
                       </DetailsGrid>
 
+                      <Delivery>
+                        <h4><Truck size={17}/> Latest delivery</h4>
+                        {order ? <>
+                          <p>{order.status || "Status unavailable"} · {formatDate(order.createdAt)}</p>
+                          {order.shipping?.carrier && <p>Carrier: {order.shipping.carrier}</p>}
+                          {order.shipping?.trackingNumber && <p>Tracking: {order.shipping.trackingNumber}</p>}
+                          {order.shipping?.shippedAt && <p>Shipped: {formatDate(order.shipping.shippedAt)}</p>}
+                          {order.shipping?.deliveredAt && <p>Delivered: {formatDate(order.shipping.deliveredAt)}</p>}
+                          {trackingUrl && <a href={trackingUrl} target="_blank" rel="noopener noreferrer">Track package</a>}
+                        </> : <p>Delivery details are unavailable. See My Orders.</p>}
+                      </Delivery>
                       <ReviewSlot>
                         <ReviewForm
                           type="product"
@@ -428,33 +444,33 @@ export default function MyProducts() {
   );
 }
 
-const pulse = keyframes`
-  0%, 100% { transform: scale(1); opacity: .8; }
-  50% { transform: scale(1.35); opacity: 1; }
-`;
-
 const spin = keyframes`
   to { transform: rotate(360deg); }
 `;
 
 const Page = styled.main`
+  --pc-bg: ${({theme}) => theme.mode === "light" ? "#f5ede4" : "#20130d"};
+  --pc-panel: ${({theme}) => theme.mode === "light" ? "#fff9f2" : "#342116"};
+  --pc-inset: ${({theme}) => theme.mode === "light" ? "#f0e3d5" : "#28190f"};
+  --pc-accent: ${({theme}) => theme.mode === "light" ? "#885735" : "#d6b69f"};
+  --pc-text: ${({theme}) => theme.colors.textPrimary};
+  --pc-muted: ${({theme}) => theme.colors.textMuted};
+  --pc-line: ${({theme}) => theme.colors.border};
+  --pc-shadow: ${({theme}) => theme.mode === "light" ? "0 12px 30px #5a38251a" : "0 16px 36px #0005"};
+  --pc-positive: ${({theme}) => theme.mode === "light" ? "#21673d" : "#a4e3bd"};
+  --pc-negative: ${({theme}) => theme.mode === "light" ? "#a12c27" : "#ffb3ad"};
+  --pc-warn: ${({theme}) => theme.mode === "light" ? "#8c5c21" : "#f7d594"};
+  --pc-info: ${({theme}) => theme.mode === "light" ? "#245f85" : "#c8e3f8"};
+  color-scheme: ${({theme}) => theme.mode === "light" ? "light" : "dark"};
+  & * { box-sizing:border-box; }
+  & button:focus-visible, & a:focus-visible, & input:focus-visible, & select:focus-visible, & textarea:focus-visible { outline:2px solid var(--pc-accent);outline-offset:3px; }
+  @media(prefers-reduced-motion:reduce){ & *{animation-duration:.01ms!important;transition-duration:.01ms!important;} }
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  padding: 96px 18px 76px;
-  color: ${({ theme }) => theme.colors.ivory};
-  background:
-    radial-gradient(
-      circle at 15% 6%,
-      rgba(214, 182, 159, 0.18),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 14%, rgba(90, 56, 37, 0.28), transparent 38%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      ${({ theme }) => theme.colors.black} 88%
-    );
+  padding:30px 18px 76px;
+  color: var(--pc-text);
+  background:radial-gradient(ellipse at 10% 0%,#b9875b23,transparent 46%),var(--pc-bg);
 
   @media (max-width: 520px) {
     padding: 84px 12px 56px;
@@ -507,20 +523,9 @@ const Hero = styled.section`
 const HeroText = styled.div`
   padding: clamp(20px, 3vw, 28px);
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    radial-gradient(
-      circle at 12% 0%,
-      rgba(214, 182, 159, 0.16),
-      transparent 34%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.026)
-    ),
-    rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 249, 242, 0.11);
-  box-shadow: ${({ theme }) => theme.shadow.glow};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   backdrop-filter: blur(18px);
 `;
 
@@ -530,8 +535,8 @@ const Badge = styled.div`
   gap: 10px;
   padding: 10px 13px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--pc-inset);
+  color: var(--pc-text);
   border: 1px solid rgba(214, 182, 159, 0.25);
   font-size: 12px;
   font-weight: 950;
@@ -543,32 +548,23 @@ const Badge = styled.div`
   }
 `;
 
-const LiveDot = styled.span`
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: ${({ theme }) => theme.colors.lightBrown};
-  box-shadow: 0 0 0 6px rgba(214, 182, 159, 0.13);
-  animation: ${pulse} 1.4s ease-in-out infinite;
-`;
-
 const Title = styled.h1`
   margin: 16px 0 10px;
   max-width: 860px;
-  font-size: clamp(32px, 5vw, 68px);
+  font-size:clamp(2.2rem,4.7vw,4rem);
   line-height: 0.96;
   letter-spacing: -0.055em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
 
   span {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--pc-accent);
   }
 `;
 
 const Subtitle = styled.p`
   margin: 0;
   max-width: 740px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.84;
   line-height: 1.75;
 `;
@@ -593,7 +589,7 @@ const PrimaryButton = styled.button`
   );
   color: ${({ theme }) => theme.colors.black};
   font-weight: 950;
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--pc-shadow);
 
   &:hover {
     transform: translateY(-1px);
@@ -603,16 +599,17 @@ const PrimaryButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const GhostButton = styled.button`
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  border: 1px solid var(--pc-line);
   cursor: pointer;
   min-height: 42px;
   padding: 0 15px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.24);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--pc-inset);
+  color: var(--pc-text);
   font-weight: 950;
 
   &:hover {
@@ -625,6 +622,7 @@ const GhostButton = styled.button`
     cursor: not-allowed;
     transform: none;
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const GhostLink = styled(Link)`
@@ -634,9 +632,9 @@ const GhostLink = styled(Link)`
   min-height: 42px;
   padding: 0 15px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  background: rgba(0, 0, 0, 0.24);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--pc-line);
+  background: var(--pc-inset);
+  color: var(--pc-text);
   text-decoration: none;
   font-weight: 950;
 
@@ -644,21 +642,20 @@ const GhostLink = styled(Link)`
     border-color: rgba(214, 182, 159, 0.42);
     transform: translateY(-1px);
   }
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 `;
 
 const HeroPanel = styled.aside`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(145deg, rgba(214, 182, 159, 0.1), rgba(0, 0, 0, 0.42)),
-    ${({ theme }) => theme.colors.glass};
+  background: radial-gradient(ellipse at 100% 0%,#b9875b26,transparent 65%),var(--pc-panel);
   border: 1px solid rgba(214, 182, 159, 0.15);
-  box-shadow: ${({ theme }) => theme.shadow.soft};
+  box-shadow: var(--pc-shadow);
   backdrop-filter: blur(18px);
 `;
 
 const PanelEyebrow = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -669,17 +666,17 @@ const HeroStat = styled.div`
   margin-top: 14px;
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--pc-inset);
 `;
 
 const HeroStatValue = styled.div`
   font-size: 42px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
 `;
 
 const HeroStatLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -695,19 +692,19 @@ const HeroMiniGrid = styled.div`
 const HeroMiniCard = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 249, 242, 0.08);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const MiniValue = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 18px;
   font-weight: 950;
 `;
 
 const MiniLabel = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -734,14 +731,14 @@ const PanelHeader = styled.div`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 24px;
   letter-spacing: -0.03em;
 `;
 
 const PanelSub = styled.p`
   margin: 6px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.7;
 `;
 
@@ -775,20 +772,9 @@ const ProductCard = styled.article`
   width: 100%;
   overflow: hidden;
   border-radius: 22px;
-  background:
-    radial-gradient(
-      circle at 20% 0%,
-      rgba(214, 182, 159, 0.1),
-      transparent 34%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.055),
-      rgba(255, 255, 255, 0.018)
-    ),
-    rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  background: var(--pc-panel);
+  border: 1px solid var(--pc-line);
+  box-shadow: var(--pc-shadow);
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
@@ -796,7 +782,7 @@ const ProductCard = styled.article`
 
   &:hover {
     border-color: rgba(214, 182, 159, 0.22);
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--pc-shadow);
   }
 `;
 
@@ -858,7 +844,7 @@ const ThumbButton = styled.button`
   overflow: hidden;
   border-radius: 11px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--pc-inset);
   border: 1px solid
     ${({ $active }) =>
       $active ? "rgba(214, 182, 159, 0.72)" : "rgba(255, 249, 242, 0.1)"};
@@ -888,7 +874,7 @@ const ProductTop = styled.div`
 
 const ProductTitle = styled.h3`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 15.5px;
   line-height: 1.22;
   font-weight: 950;
@@ -896,7 +882,7 @@ const ProductTitle = styled.h3`
 
 const ProductMetaLine = styled.div`
   margin-top: 5px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   opacity: 0.86;
   font-size: 11px;
   font-weight: 850;
@@ -906,7 +892,7 @@ const OwnedBadge = styled.span`
   flex: 0 0 auto;
   padding: 6px 8px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   background: rgba(214, 182, 159, 0.11);
   border: 1px solid rgba(214, 182, 159, 0.2);
   font-size: 9px;
@@ -923,13 +909,13 @@ const RatingRow = styled.div`
 `;
 
 const Star = styled.span`
-  color: #ffd97a;
+  color: var(--pc-warn);
   font-size: 14px;
 `;
 
 const RatingText = styled.span`
   margin-left: 6px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.7;
   font-size: 11px;
   font-weight: 850;
@@ -937,7 +923,7 @@ const RatingText = styled.span`
 
 const ProductDesc = styled.p`
   margin: 9px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.72;
   line-height: 1.48;
   font-size: 12px;
@@ -958,12 +944,12 @@ const DetailsGrid = styled.div`
 const DetailBox = styled.div`
   padding: 8px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.26);
-  border: 1px solid rgba(255, 249, 242, 0.075);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const DetailLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   font-size: 8.5px;
   font-weight: 950;
   letter-spacing: 0.08em;
@@ -972,7 +958,7 @@ const DetailLabel = styled.div`
 
 const DetailValue = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 11px;
   font-weight: 900;
   word-break: break-word;
@@ -984,7 +970,7 @@ const ReviewSlot = styled.div`
   margin-top: 11px;
   padding: 10px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--pc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
   overflow: hidden;
   isolation: isolate;
@@ -1000,7 +986,7 @@ const ReviewSlot = styled.div`
   &:active {
     transform: none !important;
     box-shadow: none !important;
-    background: rgba(0, 0, 0, 0.18);
+    background: var(--pc-inset);
     border-color: rgba(214, 182, 159, 0.18);
   }
 
@@ -1040,7 +1026,7 @@ const ReviewSlot = styled.div`
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background: rgba(0, 0, 0, 0.55) !important;
+    background: var(--pc-inset) !important;
     border: 1px solid rgba(214, 182, 159, 0.22) !important;
     z-index: 10;
   }
@@ -1049,7 +1035,7 @@ const ReviewSlot = styled.div`
 const ReviewNote = styled.small`
   display: block;
   margin-top: 7px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   opacity: 0.56;
   font-size: 10.5px;
   line-height: 1.45;
@@ -1078,8 +1064,8 @@ const StateBox = styled.div`
   place-items: center;
   text-align: center;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--pc-inset);
+  border: 1px solid var(--pc-line);
 `;
 
 const StateIcon = styled.div`
@@ -1088,7 +1074,7 @@ const StateIcon = styled.div`
   display: grid;
   place-items: center;
   border-radius: 999px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--pc-accent);
   background: rgba(214, 182, 159, 0.12);
   border: 1px solid rgba(214, 182, 159, 0.22);
   font-size: 26px;
@@ -1097,13 +1083,13 @@ const StateIcon = styled.div`
 
 const StateTitle = styled.h3`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-text);
   font-size: 22px;
 `;
 
 const StateText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--pc-muted);
   opacity: 0.72;
   line-height: 1.55;
 `;
@@ -1113,6 +1099,16 @@ const Spinner = styled.span`
   height: 38px;
   border-radius: 999px;
   border: 3px solid rgba(214, 182, 159, 0.2);
-  border-top-color: ${({ theme }) => theme.colors.lightBrown};
+  border-top-color: var(--pc-accent);
   animation: ${spin} 0.85s linear infinite;
+`;
+
+const ProductSearch = styled.div`
+  display:flex;align-items:center;gap:10px;max-width:480px;padding:12px 16px;margin:14px 0 22px;border-radius:14px;background:var(--pc-panel);color:var(--pc-accent);
+  input{min-width:0;flex:1;background:transparent;border:none;color:var(--pc-text);font:inherit;}
+`;
+const Delivery = styled.section`
+  display:grid;gap:6px;padding:14px;margin:14px 0;border-radius:14px;background:var(--pc-inset);overflow-wrap:anywhere;
+  h4{margin:0 0 4px;display:flex;gap:8px;align-items:center;color:var(--pc-accent);font-size:14px;}
+  p{margin:0;color:var(--pc-muted);font-size:13px;}a{color:var(--pc-accent);font-weight:800;font-size:13px;}
 `;

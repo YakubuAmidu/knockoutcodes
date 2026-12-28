@@ -126,36 +126,36 @@ async function buildPurchasedProducts(orders) {
       const productId = getProductId(item);
 
       const isProduct =
-        item?.productType === "product" ||
-        item?.productModel === "Product" ||
-        Boolean(productId);
+        item?.productType === "product" && item?.productModel === "Product";
 
       if (!productId || !isProduct) return;
 
       const productFromOrder =
         typeof item?.product === "object" && item.product ? item.product : {};
 
-      const quantity = Number(item?.quantity || 1);
-      const unitPrice = Number(
-        item?.unitPrice || item?.price || productFromOrder?.price || 0,
-      );
-      const currency = item?.currency || order?.currency || "USD";
-      const totalPaid = quantity * unitPrice;
+      const quantity = Number.isSafeInteger(item?.quantity) && item.quantity > 0 ? item.quantity : 0;
+      if (!quantity) return;
+      const unitPrice = typeof item.unitPrice === "number" && Number.isFinite(item.unitPrice) && item.unitPrice >= 0 ? item.unitPrice : null;
+      const currency = String(item.currency || order.currency || "").toUpperCase();
+      const lineSubtotal = unitPrice === null ? null : quantity * unitPrice;
+      const key = JSON.stringify([String(productId),currency]);
 
-      const existing = map.get(productId);
+      const existing = map.get(key);
 
       if (existing) {
         existing.quantity += quantity;
-        existing.totalSpent += totalPaid;
-        existing.orderCount += 1;
-        existing.orderIds.push(order?._id);
-        existing.latestPurchasedAt =
-          new Date(order?.createdAt || 0) >
-          new Date(existing.latestPurchasedAt || 0)
-            ? order?.createdAt
-            : existing.latestPurchasedAt;
+        existing.totalSpent = existing.totalSpent === null || lineSubtotal === null ? null : existing.totalSpent + lineSubtotal;
+        if (order?._id && !existing.orderIds.some(id => String(id) === String(order._id))) {
+          existing.orderIds.push(order._id);
+          existing.orderCount = existing.orderIds.length;
+        }
+        if (new Date(order?.createdAt || 0) > new Date(existing.latestPurchasedAt || 0)) {
+          existing.latestPurchasedAt = order.createdAt;
+          existing.unitPrice = unitPrice;
+          existing.status = order.status || "";
+        }
       } else {
-        map.set(productId, {
+        map.set(key, {
           productId,
           product: productFromOrder,
           orderItem: item,
@@ -166,12 +166,12 @@ async function buildPurchasedProducts(orders) {
           images: getImages(productFromOrder, item),
           quantity,
           unitPrice,
-          totalSpent: totalPaid,
+          totalSpent: lineSubtotal,
           currency,
-          orderCount: 1,
+          orderCount: order?._id ? 1 : 0,
           orderIds: [order?._id].filter(Boolean),
           latestPurchasedAt: order?.createdAt || "",
-          status: order?.status || "processing",
+          status: order?.status || "",
           rating: getRating(productFromOrder),
           reviewCount: getReviewCount(productFromOrder),
           stock:
@@ -245,7 +245,7 @@ export const fetchMyProducts = () => async (dispatch) => {
       payload: {
         products,
         orders,
-        totalProducts: products.length,
+        totalProducts: new Set(products.map(item=>String(item.productId))).size,
         totalQuantity,
         totalSpent,
       },
