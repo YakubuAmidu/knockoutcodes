@@ -516,23 +516,8 @@ const glow = keyframes`
 const Page = styled.main`
   min-height: 100vh;
   padding: clamp(22px, 4vw, 48px);
-  color: ${({ theme }) => theme.colors.ivory};
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.22),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at 85% 15%,
-      rgba(255, 249, 242, 0.08),
-      transparent 28%
-    ),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Shell = styled.div`
@@ -551,22 +536,16 @@ const Hero = styled.section`
 `;
 
 const HeroContent = styled.div`
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  border: 1px solid var(--kc-line);
   border-radius: 34px;
   padding: clamp(28px, 5vw, 56px);
-  background:
-    linear-gradient(145deg, rgba(0, 0, 0, 0.72), rgba(54, 33, 22, 0.76)),
-    radial-gradient(
-      circle at 20% 0%,
-      rgba(214, 182, 159, 0.22),
-      transparent 35%
-    );
+  background: var(--kc-panel-gradient);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
 const Eyebrow = styled.p`
   margin: 0 0 14px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.18em;
@@ -584,7 +563,7 @@ const Title = styled.h1`
 const Text = styled.p`
   max-width: 700px;
   margin: 22px 0 30px;
-  color: rgba(255, 249, 242, 0.76);
+  color: var(--kc-muted);
   font-size: 15px;
   line-height: 1.85;
 `;
@@ -627,9 +606,9 @@ const CleanButton = styled(PrimaryButton)`
 `;
 
 const GhostButton = styled(BaseButton)`
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(255, 249, 242, 0.06);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-hover);
+  color: var(--kc-text);
 `;
 
 const DangerButton = styled(BaseButton)`
@@ -637,7 +616,7 @@ const DangerButton = styled(BaseButton)`
   padding: 0 18px;
   border: 1px solid rgba(255, 80, 80, 0.34);
   background: rgba(255, 80, 80, 0.13);
-  color: #ffd1d1;
+  color: var(--kc-danger);
 `;
 
 const StatusPanel = styled.aside`
@@ -646,14 +625,8 @@ const StatusPanel = styled.aside`
   display: grid;
   place-items: center;
   text-align: center;
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  background:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(214, 182, 159, 0.24),
-      transparent 42%
-    ),
-    rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient);
   box-shadow: ${({ theme }) => theme.shadow.hard};
   animation: ${float} 4s ease-in-out infinite;
 `;
@@ -680,7 +653,7 @@ const StatusNumber = styled.div`
 
 const StatusText = styled.p`
   margin: 0;
-  color: rgba(255, 249, 242, 0.65);
+  color: var(--kc-muted);
   font-weight: 800;
 `;
 
@@ -690,24 +663,22 @@ const ErrorBox = styled.div`
   border-radius: 22px;
   background: rgba(255, 80, 80, 0.12);
   border: 1px solid rgba(255, 80, 80, 0.28);
-  color: #ffd1d1;
+  color: var(--kc-danger);
   font-weight: 850;
 `;
 
 const SuccessBox = styled(ErrorBox)`
   background: rgba(78, 255, 166, 0.1);
   border-color: rgba(78, 255, 166, 0.24);
-  color: #c8ffe1;
+  color: var(--kc-positive);
 `;
 
 const ControlCard = styled.section`
   margin-top: 22px;
   padding: clamp(22px, 4vw, 34px);
   border-radius: 30px;
-  background:
-    linear-gradient(145deg, rgba(0, 0, 0, 0.52), rgba(54, 33, 22, 0.42)),
-    rgba(0, 0, 0, 0.46);
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -728,7 +699,7 @@ const ResultHeader = styled.div`
 
 const ResultKicker = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   text-transform: uppercase;
@@ -748,7 +719,7 @@ const Field = styled.div`
   gap: 8px;
 
   label {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 12px;
     font-weight: 950;
     text-transform: uppercase;
@@ -759,9 +730,9 @@ const Field = styled.div`
   textarea {
     width: 100%;
     border-radius: 18px;
-    border: 1px solid rgba(255, 249, 242, 0.14);
-    background: rgba(0, 0, 0, 0.32);
-    color: ${({ theme }) => theme.colors.ivory};
+    border: 1px solid var(--kc-line);
+    background: var(--kc-inset);
+    color: var(--kc-text);
     padding: 15px 16px;
     outline: none;
     font: inherit;
@@ -774,7 +745,7 @@ const Field = styled.div`
   }
 
   small {
-    color: rgba(255, 249, 242, 0.55);
+    color: var(--kc-muted);
     font-weight: 800;
     text-align: right;
   }
@@ -786,8 +757,8 @@ const CheckRow = styled.div`
   gap: 12px;
   padding: 14px;
   border-radius: 18px;
-  background: rgba(255, 249, 242, 0.06);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-hover);
+  border: 1px solid var(--kc-line);
 
   input {
     width: 18px;
@@ -796,7 +767,7 @@ const CheckRow = styled.div`
   }
 
   label {
-    color: rgba(255, 249, 242, 0.78);
+    color: var(--kc-muted);
     font-weight: 850;
   }
 `;
@@ -813,21 +784,21 @@ const Stat = styled.div`
   border-radius: 18px;
   text-align: center;
   background: ${({ $danger }) =>
-    $danger ? "rgba(255, 80, 80, 0.1)" : "rgba(255, 249, 242, 0.06)"};
+    $danger ? "rgba(255, 80, 80, 0.1)" : "var(--kc-hover)"};
   border: 1px solid
     ${({ $danger }) =>
-      $danger ? "rgba(255, 80, 80, 0.28)" : "rgba(255, 249, 242, 0.1)"};
+      $danger ? "rgba(255, 80, 80, 0.28)" : "var(--kc-line)"};
 
   strong {
     display: block;
     font-size: 1.6rem;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 
   span {
     font-size: 11px;
     font-weight: 850;
-    color: rgba(255, 249, 242, 0.58);
+    color: var(--kc-muted);
   }
 `;
 
@@ -840,7 +811,7 @@ const Table = styled.div`
   min-width: 820px;
   overflow: hidden;
   border-radius: 22px;
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  border: 1px solid var(--kc-line);
 `;
 
 const TableHead = styled.div`
@@ -849,7 +820,7 @@ const TableHead = styled.div`
   gap: 12px;
   padding: 14px 18px;
   background: rgba(214, 182, 159, 0.13);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   text-transform: uppercase;
@@ -861,16 +832,16 @@ const SettingRow = styled.div`
   gap: 12px;
   align-items: center;
   padding: 16px 18px;
-  border-top: 1px solid rgba(255, 249, 242, 0.08);
-  background: rgba(0, 0, 0, 0.18);
+  border-top: 1px solid var(--kc-line);
+  background: var(--kc-inset);
 
   strong {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     word-break: break-word;
   }
 
   span {
-    color: rgba(255, 249, 242, 0.65);
+    color: var(--kc-muted);
     font-size: 13px;
     font-weight: 800;
     word-break: break-word;
@@ -896,7 +867,7 @@ const ActionPill = styled.em`
 const EmptyState = styled.div`
   padding: 22px;
   border-radius: 22px;
-  border: 1px dashed rgba(255, 249, 242, 0.18);
-  color: rgba(255, 249, 242, 0.66);
+  border: 1px dashed var(--kc-line);
+  color: var(--kc-muted);
   font-weight: 800;
 `;

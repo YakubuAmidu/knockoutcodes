@@ -462,19 +462,8 @@ const colors = {
 
 const Page = styled.main`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      rgba(90, 56, 37, 0.24),
-      transparent 38%
-    ),
-    ${colors.black};
-  color: ${colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 3rem 1.25rem;
 `;
 
@@ -498,12 +487,8 @@ const Hero = styled.section`
 const HeroContent = styled.div`
   padding: 3rem;
   border-radius: 28px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 249, 242, 0.08),
-    rgba(61, 38, 26, 0.46)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 
   @media (max-width: 600px) {
@@ -514,7 +499,7 @@ const HeroContent = styled.div`
 const HeroPanel = styled.aside`
   padding: 2rem;
   border-radius: 28px;
-  background: ${colors.glass};
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.18);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -523,7 +508,7 @@ const HeroPanel = styled.aside`
 
 const Kicker = styled.p`
   margin: 0 0 0.75rem;
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.76rem;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -533,7 +518,7 @@ const Kicker = styled.p`
 const Title = styled.h1`
   margin: 0;
   max-width: 850px;
-  color: ${colors.white};
+  color: var(--kc-text);
   font-size: clamp(2.4rem, 6vw, 5.4rem);
   line-height: 0.95;
   letter-spacing: -0.06em;
@@ -542,19 +527,19 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   max-width: 760px;
   margin: 1.25rem 0 0;
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 1.04rem;
   line-height: 1.8;
 `;
 
 const PanelLabel = styled.h3`
   margin: 0;
-  color: ${colors.white};
+  color: var(--kc-text);
   font-size: 1.2rem;
 `;
 
 const PanelText = styled.p`
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.8;
 `;
 
@@ -572,19 +557,19 @@ const StatsGrid = styled.section`
 const StatCard = styled.div`
   padding: 1.5rem;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
 `;
 
 const StatNumber = styled.h2`
   margin: 0;
-  color: ${colors.white};
+  color: var(--kc-text);
   font-size: 2rem;
 `;
 
 const StatLabel = styled.p`
   margin: 0.4rem 0 0;
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const MainGrid = styled.section`
@@ -600,7 +585,7 @@ const MainGrid = styled.section`
 const FormCard = styled.form`
   padding: 2rem;
   border-radius: 28px;
-  background: rgba(47, 27, 18, 0.72);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.18);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
 `;
@@ -608,7 +593,7 @@ const FormCard = styled.form`
 const ListCard = styled.div`
   padding: 2rem;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.18);
 `;
 
@@ -618,7 +603,7 @@ const SectionHeader = styled.div`
 
 const SectionTitle = styled.h2`
   margin: 0;
-  color: ${colors.white};
+  color: var(--kc-text);
   font-size: clamp(1.6rem, 3vw, 2.4rem);
   letter-spacing: -0.04em;
 `;
@@ -630,7 +615,7 @@ const Field = styled.label`
 `;
 
 const Label = styled.span`
-  color: ${colors.ivory};
+  color: var(--kc-text);
   font-size: 0.88rem;
   font-weight: 800;
 `;
@@ -700,7 +685,7 @@ const GhostButton = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.3);
   border-radius: 999px;
   background: transparent;
-  color: ${colors.ivory};
+  color: var(--kc-text);
   padding: 0.95rem 1.3rem;
   font-weight: 900;
   cursor: pointer;
@@ -714,7 +699,7 @@ const SegmentList = styled.div`
 const SegmentItem = styled.article`
   padding: 1.25rem;
   border-radius: 22px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.15);
 `;
 
@@ -726,12 +711,12 @@ const SegmentTop = styled.div`
 
 const SegmentName = styled.h3`
   margin: 0;
-  color: ${colors.white};
+  color: var(--kc-text);
 `;
 
 const SegmentDescription = styled.p`
   margin: 0.45rem 0 0;
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.6;
 `;
 
@@ -740,7 +725,7 @@ const Badge = styled.span`
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
   background: rgba(214, 182, 159, 0.16);
-  color: ${colors.ivory};
+  color: var(--kc-text);
   font-size: 0.78rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -756,8 +741,8 @@ const MetaRow = styled.div`
 const Meta = styled.span`
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
-  background: rgba(255, 255, 255, 0.06);
-  color: ${colors.lightBrown};
+  background: var(--kc-hover);
+  color: var(--kc-accent);
   font-size: 0.8rem;
 `;
 
@@ -781,7 +766,7 @@ const DangerButton = styled.button`
   border: 1px solid rgba(255, 120, 120, 0.25);
   border-radius: 999px;
   background: rgba(255, 80, 80, 0.1);
-  color: #ffd1d1;
+  color: var(--kc-danger);
   padding: 0.65rem 1rem;
   font-weight: 900;
   cursor: pointer;
@@ -790,8 +775,8 @@ const DangerButton = styled.button`
 const EmptyState = styled.div`
   padding: 2rem;
   border-radius: 22px;
-  background: rgba(0, 0, 0, 0.24);
-  color: ${colors.lightBrown};
+  background: var(--kc-panel);
+  color: var(--kc-accent);
   text-align: center;
 `;
 
@@ -806,7 +791,7 @@ const Tag = styled.span`
   border-radius: 999px;
   padding: 0.32rem 0.65rem;
   background: rgba(214, 182, 159, 0.12);
-  color: ${colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.75rem;
   font-weight: 850;
 `;

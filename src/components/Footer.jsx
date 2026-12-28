@@ -17,25 +17,9 @@ const LS_SUB_TS_KEY = "newsletter_subscribed_ts_v1";
 
 const Wrap = styled.footer`
   margin-top: auto;
-  background:
-    radial-gradient(
-      1200px 520px at 12% 0%,
-      rgba(214, 182, 159, 0.18),
-      transparent 56%
-    ),
-    radial-gradient(
-      900px 420px at 88% 18%,
-      rgba(255, 249, 242, 0.09),
-      transparent 60%
-    ),
-    linear-gradient(
-      160deg,
-      ${({ theme }) => theme.colors.brown} 0%,
-      ${({ theme }) => theme.colors.cocoa} 60%,
-      #000 100%
-    );
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  border-top: 1px solid var(--kc-line);
+  color: var(--kc-text);
   font-size: 15.5px;
   letter-spacing: 0.2px;
 `;
@@ -71,18 +55,14 @@ const Brand = styled.div`
     font-size: 12px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 
   .name {
     font-weight: 950;
     letter-spacing: 0.6px;
     font-size: 18px;
-    background: linear-gradient(
-      120deg,
-      ${({ theme }) => theme.colors.lightBrown},
-      ${({ theme }) => theme.colors.ivory}
-    );
+    background: var(--kc-title);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -91,12 +71,12 @@ const Brand = styled.div`
 
   .tagline {
     opacity: 0.92;
-    color: rgba(255, 249, 242, 0.9);
+    color: var(--kc-muted);
   }
 
   .desc {
     opacity: 0.88;
-    color: rgba(255, 249, 242, 0.86);
+    color: var(--kc-muted);
     line-height: 1.5;
   }
 `;
@@ -158,8 +138,8 @@ const Col = styled.div`
 const SubscribeCard = styled.form`
   display: grid;
   gap: 10px;
-  background: rgba(0, 0, 0, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 14px;
   box-shadow: ${({ theme }) => theme.shadow.soft};
@@ -179,7 +159,7 @@ const SubscribeCard = styled.form`
   small {
     opacity: 0.82;
     line-height: 1.45;
-    color: rgba(255, 249, 242, 0.86);
+    color: var(--kc-muted);
   }
 `;
 
@@ -187,21 +167,21 @@ const Input = styled.input`
   flex: 1;
   padding: 11px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.white};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   outline: none;
   transition:
     border-color 0.2s ease,
     background 0.2s ease;
 
   &::placeholder {
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--kc-muted);
   }
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.lightBrown};
-    background: rgba(0, 0, 0, 0.34);
+    border-color: var(--kc-accent);
+    background: var(--kc-inset);
     box-shadow: 0 0 0 1px rgba(214, 182, 159, 0.4);
   }
 `;
@@ -330,19 +310,19 @@ const Socials = styled.div`
     height: 34px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--kc-line);
     transition:
       transform 0.15s ease,
       background 0.2s ease,
       opacity 0.2s ease,
       box-shadow 0.25s ease;
     opacity: 0.95;
-    color: ${({ theme }) => theme.colors.white};
+    color: var(--kc-text);
   }
 
   a:hover {
     transform: translateY(-1px);
-    background: rgba(0, 0, 0, 0.14);
+    background: var(--kc-inset);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     opacity: 1;
   }
@@ -373,7 +353,7 @@ const LiveHint = styled.div`
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 
   span {
     width: 8px;

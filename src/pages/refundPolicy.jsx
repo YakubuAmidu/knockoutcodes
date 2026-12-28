@@ -4,15 +4,8 @@ import { motion } from "framer-motion";
 
 const Page = styled.main`
   min-height: 100vh;
-  background: ${({ theme }) =>
-    `radial-gradient(
-      circle at top,
-      ${theme.colors.lightBrown} 0%,
-      ${theme.colors.brown} 35%,
-      ${theme.colors.darkBrown} 70%,
-      ${theme.colors.black} 100%
-    )`};
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 120px 20px 100px;
   display: flex;
   justify-content: center;
@@ -24,12 +17,12 @@ const Container = styled.div`
 `;
 
 const Card = styled(motion.section)`
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-panel);
   border-radius: ${({ theme }) => theme.radius.lg};
   box-shadow: ${({ theme }) => theme.shadow.glow};
   padding: 48px;
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--kc-line);
 
   @media (max-width: 768px) {
     padding: 32px 24px;
@@ -41,13 +34,13 @@ const Title = styled.h1`
   font-weight: 800;
   letter-spacing: -0.03em;
   margin-bottom: 16px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Hook = styled.p`
   font-size: 1.15rem;
   font-weight: 600;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   margin-bottom: 40px;
   max-width: 780px;
 `;
@@ -60,13 +53,13 @@ const SectionTitle = styled.h2`
   font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 12px;
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
 `;
 
 const Text = styled.p`
   font-size: 1rem;
   line-height: 1.7;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   margin-bottom: 12px;
 `;
 
@@ -77,14 +70,14 @@ const List = styled.ul`
   li {
     margin-bottom: 10px;
     line-height: 1.6;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
   }
 `;
 
 const FooterNote = styled.p`
   margin-top: 50px;
   font-size: 0.95rem;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 500;
 `;
 

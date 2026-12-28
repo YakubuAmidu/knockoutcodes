@@ -932,19 +932,8 @@ const fadeUp = keyframes`
 const Page = styled.main`
   min-height: 100vh;
   padding: 96px 16px 70px;
-  color: ${({ theme }) => theme.colors.ivory};
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 86% 16%, rgba(90, 56, 37, 0.36), transparent 38%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Shell = styled.div`
@@ -968,20 +957,14 @@ const Hero = styled.section`
 const HeroCopy = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(24px, 4vw, 42px);
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.86), rgba(0, 0, 0, 0.66)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 36%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
 const Kicker = styled.p`
   margin: 0 0 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.18em;
@@ -994,11 +977,7 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1007,7 +986,7 @@ const Title = styled.h1`
 const Sub = styled.p`
   max-width: 780px;
   margin: 16px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   line-height: 1.75;
   font-size: 14px;
@@ -1016,14 +995,14 @@ const Sub = styled.p`
 const HeroStatus = styled.aside`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 22px;
-  background: rgba(0, 0, 0, 0.36);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
 const StatusLabel = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1034,12 +1013,12 @@ const StatusNumber = styled.div`
   font-size: 52px;
   line-height: 1;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const StatusText = styled.p`
   margin: 10px 0 16px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.68;
   line-height: 1.55;
   font-size: 13px;
@@ -1079,19 +1058,19 @@ const StatsGrid = styled.section`
 const StatCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.14);
 `;
 
 const StatValue = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 30px;
   font-weight: 950;
 `;
 
 const StatName = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.1em;
@@ -1101,12 +1080,8 @@ const StatName = styled.div`
 const Panel = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 18px;
-  background: linear-gradient(
-    180deg,
-    rgba(47, 27, 18, 0.96),
-    rgba(0, 0, 0, 0.72)
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -1124,7 +1099,7 @@ const PanelTop = styled.div`
 
 const PanelKicker = styled.p`
   margin: 0 0 7px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1133,7 +1108,7 @@ const PanelKicker = styled.p`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 28px;
   font-weight: 950;
   letter-spacing: -0.04em;
@@ -1141,7 +1116,7 @@ const PanelTitle = styled.h2`
 
 const PanelSub = styled.p`
   margin: 7px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.62;
   font-size: 13px;
 `;
@@ -1155,9 +1130,9 @@ const PanelActions = styled.div`
 const SoftButton = styled.button`
   min-height: 40px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.26);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0 14px;
   cursor: pointer;
   font-size: 11px;
@@ -1243,8 +1218,8 @@ const SearchBtn = styled.button`
 const TableWrap = styled.div`
   overflow: auto;
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 249, 242, 0.09);
-  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
 `;
 
 const Table = styled.table`
@@ -1256,7 +1231,7 @@ const Table = styled.table`
   td {
     padding: 13px 12px;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 249, 242, 0.08);
+    border-bottom: 1px solid var(--kc-line);
     font-size: 13px;
     vertical-align: top;
   }
@@ -1265,8 +1240,8 @@ const Table = styled.table`
     position: sticky;
     top: 0;
     z-index: 1;
-    background: rgba(0, 0, 0, 0.88);
-    color: ${({ theme }) => theme.colors.lightBrown};
+    background: var(--kc-inset);
+    color: var(--kc-accent);
     font-size: 11px;
     font-weight: 950;
     text-transform: uppercase;
@@ -1317,19 +1292,19 @@ const Stack = styled.div`
 `;
 
 const Strong = styled.strong`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 950;
 `;
 
 const Muted = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.62;
   font-size: 12px;
 `;
 
 const Empty = styled.div`
   padding: 20px 12px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.76;
 `;
 
@@ -1338,9 +1313,9 @@ const StatusBadge = styled.span`
   align-items: center;
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 8px 11px;
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 11px;
   font-weight: 950;
   text-transform: uppercase;
@@ -1351,25 +1326,25 @@ const StatusBadge = styled.span`
       ? `
         background: rgba(255, 193, 7, 0.16);
         border-color: rgba(255, 193, 7, 0.5);
-        color: #ffe08a;
+        color: var(--kc-accent);
       `
       : $status === "confirmed"
         ? `
         background: rgba(64, 156, 255, 0.16);
         border-color: rgba(64, 156, 255, 0.52);
-        color: #9dccff;
+        color: var(--kc-info);
       `
         : $status === "completed"
           ? `
         background: rgba(46, 204, 113, 0.16);
         border-color: rgba(46, 204, 113, 0.52);
-        color: #9ff0bf;
+        color: var(--kc-positive);
       `
           : $status === "cancelled"
             ? `
         background: rgba(255, 82, 82, 0.16);
         border-color: rgba(255, 82, 82, 0.52);
-        color: #ffb4b4;
+        color: var(--kc-danger);
       `
             : ""}
 `;
@@ -1396,9 +1371,9 @@ const ActionRow = styled.div`
 const ActionBtn = styled.button`
   min-height: 38px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0 12px;
   cursor: pointer;
   font-size: 11px;
@@ -1408,7 +1383,7 @@ const ActionBtn = styled.button`
 
 const DangerBtn = styled(ActionBtn)`
   border-color: rgba(255, 120, 120, 0.34);
-  color: #ffb4b4;
+  color: var(--kc-danger);
 
   &:disabled {
     opacity: 0.58;
@@ -1427,9 +1402,9 @@ const Pager = styled.div`
 const PageBtn = styled.button`
   min-height: 40px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0 14px;
   cursor: pointer;
   font-weight: 900;
@@ -1441,11 +1416,11 @@ const PageBtn = styled.button`
 `;
 
 const PageInfo = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.82;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
@@ -1465,12 +1440,8 @@ const Modal = styled.div`
   max-height: 92vh;
   overflow: auto;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    180deg,
-    ${({ theme }) => theme.colors.darkBrown},
-    ${({ theme }) => theme.colors.black}
-  );
-  border: 1px solid rgba(255, 249, 242, 0.13);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   padding: 20px;
 `;
@@ -1483,7 +1454,7 @@ const ModalTop = styled.div`
 
 const ModalKicker = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1499,7 +1470,7 @@ const ModalTitle = styled.h3`
 
 const ModalSub = styled.p`
   margin: 8px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.72;
   line-height: 1.55;
 `;
@@ -1509,9 +1480,9 @@ const X = styled.button`
   height: 42px;
   flex-shrink: 0;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.16);
-  background: rgba(0, 0, 0, 0.32);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   cursor: pointer;
 `;
 
@@ -1525,13 +1496,13 @@ const MetaRow = styled.div`
 const MetaPill = styled.div`
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 8px 10px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.15);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
@@ -1552,7 +1523,7 @@ const Field = styled.div`
 `;
 
 const Label = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -1560,13 +1531,13 @@ const Label = styled.div`
 `;
 
 const Hint = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.6;
   font-size: 12px;
 `;
 
 const Warn = styled.div`
-  color: #ffb4b4;
+  color: var(--kc-danger);
   font-size: 12px;
 `;
 
@@ -1594,9 +1565,9 @@ const ModalActions = styled.div`
 const Ghost = styled.button`
   min-height: 44px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   cursor: pointer;
   padding: 0 16px;
   font-size: 12px;

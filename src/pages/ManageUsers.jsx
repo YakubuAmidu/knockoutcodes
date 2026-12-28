@@ -938,18 +938,8 @@ const shimmer = keyframes`
 const Page = styled.div`
   min-height: 100dvh;
   padding: 2.5rem 1.5rem 3rem;
-  background:
-    radial-gradient(
-      1200px 600px at 80% -10%,
-      ${theme.colors.ivory}0a,
-      transparent 60%
-    ),
-    linear-gradient(
-      180deg,
-      ${theme.colors.darkBrown} 0%,
-      ${theme.colors.cocoa} 100%
-    );
-  color: ${theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
   display: flex;
   justify-content: center;
 `;
@@ -969,7 +959,7 @@ const Kicker = styled.div`
   font-size: 0.78rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
 `;
 
@@ -978,7 +968,7 @@ const Title = styled.h1`
   letter-spacing: 0.03em;
   font-weight: 800;
   margin: 0 0 0.4rem 0;
-  text-shadow: ${theme.shadow.glow};
+  text-shadow: none;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -992,7 +982,7 @@ const Subtitle = styled.p`
   margin: 0;
   max-width: 760px;
   font-size: 0.98rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   opacity: 0.92;
   line-height: 1.7;
 `;
@@ -1018,14 +1008,10 @@ const StatsRow = styled.div`
 `;
 
 const StatCard = styled.div`
-  background: linear-gradient(
-    145deg,
-    ${theme.colors.brown},
-    ${theme.colors.cocoa}
-  );
+  background: var(--kc-panel-gradient);
   border-radius: ${theme.radius.lg};
   padding: 0.95rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--kc-line);
   box-shadow: ${theme.shadow.soft};
 `;
 
@@ -1033,7 +1019,7 @@ const StatLabel = styled.div`
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   margin-bottom: 0.25rem;
 `;
 
@@ -1041,12 +1027,12 @@ const StatValue = styled.div`
   font-size: 1.45rem;
   font-weight: 800;
   margin-bottom: 0.15rem;
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const StatHint = styled.div`
   font-size: 0.8rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   opacity: 0.9;
 `;
 
@@ -1060,9 +1046,9 @@ const SearchWrap = styled.div`
 const SearchInput = styled.input`
   width: 100%;
   border-radius: ${theme.radius.lg};
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: ${theme.colors.black};
-  color: ${theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.85rem 1rem;
   font-size: 0.95rem;
   outline: none;
@@ -1073,12 +1059,12 @@ const SearchInput = styled.input`
     background 160ms ease;
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.4);
+    color: var(--kc-muted);
   }
 
   &:focus {
     border-color: ${theme.colors.lightBrown};
-    background: #120a07;
+    background: var(--kc-inset);
     box-shadow:
       0 0 0 1px rgba(214, 182, 159, 0.4),
       ${theme.shadow.soft};
@@ -1097,13 +1083,13 @@ const FilterButton = styled.button`
   border-radius: ${theme.radius.pill};
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214, 182, 159, 0.75)" : "rgba(255,255,255,0.12)"};
+      $active ? "rgba(214, 182, 159, 0.75)" : "var(--kc-line)"};
   background: ${({ $active }) =>
     $active
       ? `linear-gradient(135deg, ${theme.colors.lightBrown}, ${theme.colors.ivory})`
-      : "rgba(0,0,0,0.58)"};
+      : "var(--kc-inset)"};
   color: ${({ $active }) =>
-    $active ? theme.colors.black : theme.colors.ivory};
+    $active ? theme.colors.black : "var(--kc-text)"};
   padding: 0.55rem 0.9rem;
   font-size: 0.78rem;
   font-weight: 800;
@@ -1128,8 +1114,8 @@ const ArchiveToggle = styled(FilterButton)`
   border-color: ${({ $active }) =>
     $active ? "rgba(255,176,176,0.65)" : "rgba(214,182,159,0.35)"};
   background: ${({ $active }) =>
-    $active ? "rgba(255,84,84,0.16)" : "rgba(0,0,0,0.62)"};
-  color: ${({ $active }) => ($active ? "#ffb0b0" : theme.colors.ivory)};
+    $active ? "rgba(255,84,84,0.16)" : "var(--kc-inset)"};
+  color: ${({ $active }) => ($active ? "var(--kc-danger)" : "var(--kc-text)")};
 
   @media (max-width: 700px) {
     margin-left: 0;
@@ -1147,9 +1133,9 @@ const Content = styled.div`
 `;
 
 const LeftPane = styled.section`
-  background: ${theme.colors.black};
+  background: var(--kc-panel);
   border-radius: ${theme.radius.xl};
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--kc-line);
   box-shadow: ${theme.shadow.hard};
   display: flex;
   flex-direction: column;
@@ -1158,12 +1144,8 @@ const LeftPane = styled.section`
 
 const ListHeader = styled.div`
   padding: 0.9rem 1.2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  background: linear-gradient(
-    145deg,
-    rgba(214, 182, 159, 0.06),
-    rgba(0, 0, 0, 0.9)
-  );
+  border-bottom: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient);
 `;
 
 const ListTitle = styled.h2`
@@ -1171,7 +1153,7 @@ const ListTitle = styled.h2`
   font-size: 0.98rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const ListBody = styled.div`
@@ -1211,10 +1193,10 @@ const UserRow = styled.button`
   border-radius: ${theme.radius.md};
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214,182,159,0.4)" : "rgba(255,255,255,0.06)"};
+      $active ? "rgba(214,182,159,0.4)" : "var(--kc-line)"};
   cursor: pointer;
   text-align: left;
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   transition:
     background 160ms ease,
     border-color 160ms ease,
@@ -1258,7 +1240,7 @@ const UserName = styled.div`
 
 const UserEmail = styled.div`
   font-size: 0.8rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -1276,7 +1258,7 @@ const Badge = styled.span`
   padding: 0.15rem 0.5rem;
   border-radius: ${theme.radius.pill};
   text-transform: capitalize;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid var(--kc-line);
 
   ${({ $variant }) =>
     $variant === "admin"
@@ -1286,47 +1268,47 @@ const Badge = styled.span`
             rgba(214, 182, 159, 0.25),
             rgba(255, 249, 242, 0.08)
           );
-          color: ${theme.colors.ivory};
+          color: var(--kc-text);
         `
       : $variant === "active"
         ? css`
             background: rgba(116, 196, 124, 0.12);
-            color: #b8f5c0;
+            color: var(--kc-positive);
             border-color: rgba(184, 245, 192, 0.4);
           `
         : $variant === "inactive"
           ? css`
               background: rgba(255, 85, 85, 0.05);
-              color: #ffb0b0;
+              color: var(--kc-danger);
               border-color: rgba(255, 176, 176, 0.5);
             `
           : $variant === "on_hold"
             ? css`
                 background: rgba(250, 204, 21, 0.12);
-                color: #fde68a;
+                color: var(--kc-accent);
                 border-color: rgba(253, 230, 138, 0.45);
               `
             : $variant === "suspended"
               ? css`
                   background: rgba(251, 146, 60, 0.12);
-                  color: #fed7aa;
+                  color: var(--kc-accent);
                   border-color: rgba(254, 215, 170, 0.48);
                 `
               : $variant === "banned"
                 ? css`
                     background: rgba(239, 68, 68, 0.14);
-                    color: #fecaca;
+                    color: var(--kc-danger);
                     border-color: rgba(254, 202, 202, 0.5);
                   `
                 : $variant === "deactivated"
                   ? css`
                       background: rgba(148, 163, 184, 0.12);
-                      color: #cbd5e1;
+                      color: var(--kc-muted);
                       border-color: rgba(203, 213, 225, 0.42);
                     `
                   : css`
-                      background: rgba(255, 255, 255, 0.04);
-                      color: ${theme.colors.lightBrown};
+                      background: var(--kc-hover);
+                      color: var(--kc-accent);
                     `}
 `;
 
@@ -1337,14 +1319,14 @@ const UserEdge = styled.div`
 
 const SmallText = styled.div`
   font-size: 0.75rem;
-  color: rgba(255, 249, 242, 0.7);
+  color: var(--kc-muted);
   white-space: nowrap;
 `;
 
 const Empty = styled.div`
   padding: 1.4rem 1rem 1.2rem;
   font-size: 0.9rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const SkeletonList = styled.div`
@@ -1368,13 +1350,9 @@ const SkeletonRow = styled.div`
 `;
 
 const RightPane = styled.section`
-  background: radial-gradient(
-    circle at 0% 0%,
-    rgba(214, 182, 159, 0.12),
-    #050302
-  );
+  background: var(--kc-panel-gradient);
   border-radius: ${theme.radius.xl};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   box-shadow: ${theme.shadow.hard};
   padding: 1.2rem 1.25rem 1.4rem;
   min-height: 260px;
@@ -1395,7 +1373,7 @@ const EmptyTitle = styled.h3`
 const EmptyText = styled.p`
   margin: 0;
   font-size: 0.9rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.6;
 `;
 
@@ -1424,7 +1402,7 @@ const DetailTitle = styled.h3`
 const DetailSub = styled.p`
   margin: 0;
   font-size: 0.88rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.6;
 `;
 
@@ -1435,11 +1413,7 @@ const ProfileStrip = styled.div`
   padding: 1rem;
   margin-bottom: 1rem;
   border-radius: ${theme.radius.lg};
-  background: linear-gradient(
-    135deg,
-    rgba(214, 182, 159, 0.12),
-    rgba(0, 0, 0, 0.72)
-  );
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.22);
 `;
 
@@ -1467,7 +1441,7 @@ const ProfileMeta = styled.div`
   strong {
     display: block;
     font-size: 1.05rem;
-    color: ${theme.colors.ivory};
+    color: var(--kc-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1476,7 +1450,7 @@ const ProfileMeta = styled.div`
   span {
     display: block;
     margin-top: 0.2rem;
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 0.88rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1523,15 +1497,15 @@ const FormLabel = styled.label`
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const baseInputCss = css`
   width: 100%;
   border-radius: ${theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.85);
-  color: ${theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.7rem 0.8rem;
   font-size: 0.92rem;
   outline: none;
@@ -1541,12 +1515,12 @@ const baseInputCss = css`
     background 150ms ease;
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.42);
+    color: var(--kc-muted);
   }
 
   &:focus {
     border-color: ${theme.colors.lightBrown};
-    background: #120a07;
+    background: var(--kc-inset);
     box-shadow:
       0 0 0 1px rgba(214, 182, 159, 0.4),
       ${theme.shadow.soft};
@@ -1561,8 +1535,8 @@ const Select = styled.select`
   ${baseInputCss}
   appearance: none;
   background-image:
-    linear-gradient(45deg, transparent 50%, #d6b69f 50%),
-    linear-gradient(135deg, #d6b69f 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--kc-accent) 50%),
+    linear-gradient(135deg, var(--kc-accent) 50%, transparent 50%);
   background-position:
     calc(100% - 18px) 50%,
     calc(100% - 12px) 50%;
@@ -1596,7 +1570,7 @@ const SecurityGrid = styled.div`
 const SecurityBox = styled.div`
   padding: 0.8rem;
   border-radius: ${theme.radius.md};
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
@@ -1604,13 +1578,13 @@ const SecurityBox = styled.div`
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
     margin-bottom: 0.35rem;
   }
 
   span {
     display: block;
-    color: ${theme.colors.ivory};
+    color: var(--kc-text);
     font-size: 0.84rem;
     overflow-wrap: anywhere;
   }
@@ -1621,7 +1595,7 @@ const SelfProtectionNotice = styled.div`
   border-radius: ${theme.radius.lg};
   background: rgba(250, 204, 21, 0.1);
   border: 1px solid rgba(253, 230, 138, 0.35);
-  color: #fde68a;
+  color: var(--kc-accent);
   font-size: 0.86rem;
   line-height: 1.5;
 `;
@@ -1630,13 +1604,7 @@ const ActionPanel = styled.div`
   margin-top: 0.3rem;
   padding: 1rem;
   border-radius: ${theme.radius.lg};
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.12),
-      transparent 48%
-    ),
-    rgba(0, 0, 0, 0.58);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.18);
 `;
 
@@ -1645,7 +1613,7 @@ const ActionTitle = styled.h4`
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const ActionGrid = styled.div`
@@ -1675,7 +1643,7 @@ const FooterLeft = styled.div`
 const DangerText = styled.p`
   margin: 0;
   font-size: 0.8rem;
-  color: #ffb0b0;
+  color: var(--kc-danger);
 `;
 
 const ButtonsRow = styled.div`
@@ -1721,7 +1689,7 @@ const SaveButton = styled(BaseButton)`
   );
   color: ${theme.colors.black};
   box-shadow: ${theme.shadow.soft};
-  border-color: rgba(255, 249, 242, 0.7);
+  border-color: var(--kc-line);
 
   &:hover:not(:disabled) {
     box-shadow: ${theme.shadow.hard};
@@ -1730,7 +1698,7 @@ const SaveButton = styled(BaseButton)`
 
 const DeleteButton = styled(BaseButton)`
   background: rgba(255, 84, 84, 0.14);
-  color: #ffb0b0;
+  color: var(--kc-danger);
   border-color: rgba(255, 176, 176, 0.5);
 
   &:hover:not(:disabled) {
@@ -1740,7 +1708,7 @@ const DeleteButton = styled(BaseButton)`
 
 const ActionButton = styled(BaseButton)`
   background: rgba(214, 182, 159, 0.1);
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   border-color: rgba(214, 182, 159, 0.32);
 
   &:hover:not(:disabled) {
@@ -1751,7 +1719,7 @@ const ActionButton = styled(BaseButton)`
 
 const DangerActionButton = styled(BaseButton)`
   background: rgba(255, 84, 84, 0.12);
-  color: #ffb0b0;
+  color: var(--kc-danger);
   border-color: rgba(255, 176, 176, 0.46);
 
   &:hover:not(:disabled) {

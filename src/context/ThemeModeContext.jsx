@@ -9,6 +9,7 @@ import {
 
 import { ThemeProvider } from "styled-components";
 import { darkTheme, lightTheme } from "../Styles/theme.js";
+import { AppearanceTokens } from "../Styles/GlobalStyles.js";
 
 const ThemeModeContext = createContext(null);
 
@@ -67,7 +68,10 @@ export function ThemeModeProvider({ children }) {
 
   return (
     <ThemeModeContext.Provider value={value}>
-      <ThemeProvider theme={activeTheme}>{children}</ThemeProvider>
+      <ThemeProvider theme={activeTheme}>
+        <AppearanceTokens />
+        {children}
+      </ThemeProvider>
     </ThemeModeContext.Provider>
   );
 }

@@ -17,9 +17,8 @@ import { motion, AnimatePresence } from "framer-motion";
 ========================= */
 const Page = styled.main`
   min-height: 100vh;
-  background: ${({ theme }) =>
-    `radial-gradient(1200px 520px at 18% 0%, ${theme.colors.brown} 0%, ${theme.colors.cocoa} 34%, ${theme.colors.darkBrown} 70%, ${theme.colors.black} 100%)`};
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Section = styled.section`
@@ -45,10 +44,10 @@ const SectionKicker = styled(motion.div)`
   width: fit-content;
   padding: 8px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   backdrop-filter: blur(10px);
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
   font-weight: 900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -60,17 +59,17 @@ const SectionTitle = styled(motion.h2)`
   font-size: clamp(26px, 3.2vw, 44px);
   font-weight: 950;
   letter-spacing: -0.02em;
-  color: ${({ theme }) => theme.colors.ivory};
-  text-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  color: var(--kc-text);
+  text-shadow: none;
 `;
 
 const SectionDesc = styled(motion.p)`
   margin: 0;
   max-width: 84ch;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   font-size: clamp(15px, 1.4vw, 18px);
-  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  text-shadow: none;
 `;
 
 /* =========================
@@ -107,13 +106,13 @@ const LevelTag = styled.span`
   gap: 8px;
   padding: 9px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const LevelNote = styled.span`
@@ -122,16 +121,16 @@ const LevelNote = styled.span`
   opacity: 0.92;
   padding: 8px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
 `;
 
 const ModuleItem = styled(motion.div)`
   position: relative;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   backdrop-filter: blur(12px);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   overflow: hidden;
@@ -196,7 +195,7 @@ const ModuleTitle = styled.h3`
   font-size: 16px;
   font-weight: 950;
   letter-spacing: -0.01em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   @media (min-width: 900px) {
     font-size: 18px;
@@ -220,12 +219,12 @@ const MetaPill = styled.span`
   gap: 8px;
   padding: 8px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-size: 12px;
   font-weight: 900;
   opacity: 0.95;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const ModuleSummary = styled.p`
@@ -234,7 +233,7 @@ const ModuleSummary = styled.p`
   max-width: 95ch;
   line-height: 1.6;
   font-size: 14px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const ModuleChevron = styled(motion.span)`
@@ -244,10 +243,10 @@ const ModuleChevron = styled(motion.span)`
   width: 34px;
   height: 34px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   flex: 0 0 auto;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const ModuleBody = styled(motion.div)`
@@ -270,8 +269,8 @@ const BodyGrid = styled.div`
 
 const BodyCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   padding: 14px;
 `;
 
@@ -281,7 +280,7 @@ const BodyTitle = styled.h4`
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const List = styled.ul`
@@ -291,7 +290,7 @@ const List = styled.ul`
   gap: 8px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.95;
   }
 `;
@@ -301,7 +300,7 @@ const BodyNote = styled.p`
   opacity: 0.9;
   font-size: 13px;
   line-height: 1.55;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const FooterCTA = styled.div`
@@ -319,9 +318,9 @@ const CTA = styled(motion.a)`
   justify-content: center;
   padding: 14px 22px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--kc-line);
   background: ${({ theme }) => theme.colors.brown};
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   text-decoration: none;
   font-weight: 900;
   letter-spacing: 0.2px;
@@ -352,7 +351,7 @@ const CTA = styled(motion.a)`
 
 const GhostCTA = styled(CTA)`
   background: transparent;
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: var(--kc-line);
 `;
 
 /* =========================
@@ -376,8 +375,8 @@ const Card = styled(motion.div)`
   grid-column: span 6;
   position: relative;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   backdrop-filter: blur(12px);
   padding: 18px;
   box-shadow: ${({ theme }) => theme.shadow.soft};
@@ -388,17 +387,7 @@ const Card = styled(motion.div)`
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(
-        900px 160px at 18% 18%,
-        rgba(214, 182, 159, 0.16),
-        transparent 55%
-      ),
-      radial-gradient(
-        700px 140px at 90% 30%,
-        rgba(255, 249, 242, 0.1),
-        transparent 58%
-      );
+    background: var(--kc-panel-gradient);
     opacity: 0;
     transition: opacity 0.25s ease;
     z-index: -1;
@@ -431,7 +420,7 @@ const CardTitle = styled.h3`
   font-size: 16px;
   font-weight: 950;
   letter-spacing: -0.01em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   @media (min-width: 900px) {
     font-size: 18px;
@@ -444,9 +433,9 @@ const Badge = styled.span`
   gap: 8px;
   padding: 8px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 900;
 `;
@@ -456,7 +445,7 @@ const Note = styled.p`
   font-size: 13px;
   opacity: 0.9;
   line-height: 1.55;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const TimeGrid = styled.div`
@@ -476,8 +465,8 @@ const TimeGrid = styled.div`
 const TimeCard = styled(motion.div)`
   grid-column: span 4;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   padding: 16px;
   box-shadow: ${({ theme }) => theme.shadow.soft};
 
@@ -495,7 +484,7 @@ const TimeTitle = styled.h4`
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const TimeDesc = styled.p`
@@ -503,7 +492,7 @@ const TimeDesc = styled.p`
   font-size: 13px;
   opacity: 0.92;
   line-height: 1.55;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Strip = styled(motion.div)`
@@ -511,7 +500,7 @@ const Strip = styled(motion.div)`
   border-radius: ${({ theme }) => theme.radius.xl};
   background: ${({ theme }) =>
     `linear-gradient(135deg, rgba(0,0,0,0.24), ${theme.colors.glass})`};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   padding: 16px;
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
@@ -529,11 +518,11 @@ const StripPill = styled.span`
   gap: 8px;
   padding: 9px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-size: 12px;
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 /* =========================

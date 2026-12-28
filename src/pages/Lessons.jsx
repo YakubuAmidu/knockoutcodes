@@ -10,11 +10,8 @@ import { useToast } from "../components/Toast";
 const Page = styled.main`
   min-height: 100vh;
   padding: 92px 16px 70px;
-  background: ${({ theme }) =>
-    `radial-gradient(1200px 520px at 18% 0%, ${theme.colors.lightBrown}22 0%, transparent 60%),
-     radial-gradient(900px 520px at 82% 10%, ${theme.colors.cocoa}55 0%, transparent 55%),
-     linear-gradient(180deg, ${theme.colors.black} 0%, ${theme.colors.darkBrown} 120%)`};
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Inner = styled.div`
@@ -39,8 +36,8 @@ const KickerRow = styled.div`
 const Badge = styled.span`
   padding: 7px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -55,7 +52,7 @@ const Title = styled.h1`
 const Sub = styled.p`
   margin: 0;
   max-width: 70ch;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--kc-muted);
   font-size: 13px;
 `;
 
@@ -71,8 +68,8 @@ const Grid = styled.div`
 
 const Card = styled.section`
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   overflow: hidden;
 `;
@@ -93,7 +90,7 @@ const CardTitle = styled.h2`
 
 const Meta = styled.span`
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--kc-muted);
 `;
 
 const List = styled.ul`
@@ -108,9 +105,9 @@ const LessonRow = styled.li`
   border-radius: ${({ theme }) => theme.radius.md};
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.10)"};
+      $active ? "var(--kc-line)" : "var(--kc-line)"};
   background: ${({ $active }) =>
-    $active ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.18)"};
+    $active ? "var(--kc-hover)" : "var(--kc-inset)"};
   padding: 12px;
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
   opacity: ${({ $disabled }) => ($disabled ? 0.58 : 1)};
@@ -122,9 +119,9 @@ const LessonRow = styled.li`
   &:hover {
     transform: ${({ $disabled }) => ($disabled ? "none" : "translateY(-1px)")};
     border-color: ${({ $disabled }) =>
-      $disabled ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.22)"};
+      $disabled ? "var(--kc-line)" : "var(--kc-line)"};
     background: ${({ $disabled }) =>
-      $disabled ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.07)"};
+      $disabled ? "var(--kc-inset)" : "var(--kc-hover)"};
   }
 `;
 
@@ -141,14 +138,14 @@ const LessonName = styled.div`
 
 const LessonTime = styled.div`
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--kc-muted);
   white-space: nowrap;
 `;
 
 const LessonDesc = styled.div`
   margin-top: 6px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--kc-muted);
   line-height: 1.35;
 `;
 
@@ -162,8 +159,8 @@ const TagRow = styled.div`
 const Tag = styled.span`
   padding: 5px 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -203,14 +200,14 @@ const CTA = styled.button`
 const Note = styled.p`
   margin: 0;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--kc-muted);
   line-height: 1.45;
 `;
 
 const Tiny = styled.p`
   margin: 0;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--kc-muted);
 `;
 
 export default function Lessons() {

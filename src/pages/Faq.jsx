@@ -12,9 +12,9 @@ import styled from "styled-components";
  */
 
 const Page = styled.section`
-  background: ${({ theme }) => theme.colors.darkBrown};
+  background: var(--kc-page);
   min-height: 100vh;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Wrap = styled.div`
@@ -33,12 +33,7 @@ const Hero = styled.header`
     letter-spacing: 0.5px;
     margin: 0 0 12px 0;
     /* 1–3s HOOK shimmer to catch attention, then settle */
-    background: linear-gradient(
-      120deg,
-      ${({ theme }) => theme.colors.lightBrown},
-      ${({ theme }) => theme.colors.white},
-      ${({ theme }) => theme.colors.lightBrown}
-    );
+    background: var(--kc-title);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -46,7 +41,7 @@ const Hero = styled.header`
   }
 
   p {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.9;
     font-size: clamp(14px, 1.8vw, 18px);
     margin: 0 auto;
@@ -95,7 +90,7 @@ const QuickLinks = styled.nav`
     text-decoration: none;
     color: ${({ theme }) => theme.colors.black};
     background: ${({ theme }) => theme.colors.lightBrown};
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--kc-line);
     padding: 10px 14px;
     border-radius: ${({ theme }) => theme.radius.pill};
     box-shadow: ${({ theme }) => theme.shadow.soft};
@@ -117,8 +112,8 @@ const Section = styled.section`
 `;
 
 const SectionCard = styled.div`
-  background: ${({ theme }) => theme.colors.brown};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   border-radius: ${({ theme }) => theme.radius.lg};
   box-shadow: ${({ theme }) => theme.shadow.glow};
   overflow: hidden;
@@ -126,12 +121,8 @@ const SectionCard = styled.div`
 
 const SectionHeader = styled.div`
   padding: 18px 20px;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.brown}
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--kc-panel-gradient);
+  border-bottom: 1px solid var(--kc-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,12 +130,12 @@ const SectionHeader = styled.div`
   h2 {
     margin: 0;
     font-size: clamp(18px, 2.2vw, 22px);
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     letter-spacing: 0.3px;
   }
 
   small {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     opacity: 0.9;
   }
 `;
@@ -155,7 +146,7 @@ const QAList = styled.div`
 `;
 
 const QAItem = styled.div`
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--kc-line);
 
   &:first-child {
     border-top: none;
@@ -167,7 +158,7 @@ const QuestionBtn = styled.button`
   text-align: left;
   padding: 18px 20px;
   background: transparent;
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
   font-size: 16px;
   line-height: 1.35;
   border: none;
@@ -178,7 +169,7 @@ const QuestionBtn = styled.button`
   align-items: center;
 
   &:hover {
-    background: ${({ theme }) => theme.colors.glass};
+    background: var(--kc-inset);
   }
 `;
 
@@ -192,17 +183,17 @@ const Answer = styled.div`
   max-height: ${({ $open }) => ($open ? "800px" : "0px")};
   overflow: hidden;
   transition: max-height 300ms ease;
-  background: rgba(0, 0, 0, 0.15);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--kc-inset);
+  border-top: 1px solid var(--kc-line);
 
   > div {
     padding: ${({ $open }) => ($open ? "16px 20px 22px" : "0 20px")};
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.95;
   }
 
   a {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     text-decoration: underline;
   }
 
@@ -215,11 +206,11 @@ const Answer = styled.div`
 const FooterNote = styled.footer`
   margin-top: 40px;
   text-align: center;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.85;
 
   a {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     text-decoration: underline;
   }
 `;

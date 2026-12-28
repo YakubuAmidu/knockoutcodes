@@ -959,18 +959,8 @@ const fadeUp = keyframes`
 const Page = styled.main`
   min-height: 100vh;
   padding: 96px 16px 70px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 10%,
-      rgba(214, 182, 159, 0.18),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 80% 90%,
-      rgba(61, 38, 26, 0.55),
-      ${({ theme }) => theme.colors.black} 70%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
   display: flex;
   justify-content: center;
 `;
@@ -995,9 +985,9 @@ const TopPills = styled.div`
 `;
 
 const BackBtn = styled.button`
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 10px 14px;
   font-weight: 950;
@@ -1009,14 +999,10 @@ const HeroCard = styled.section`
   grid-template-columns: minmax(0, 1.2fr) 340px;
   gap: 22px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.84),
-    rgba(0, 0, 0, 0.7)
-  );
+  background: var(--kc-panel-gradient);
   border: 1px solid
     ${({ $highlight }) =>
-      $highlight ? "rgba(214, 182, 159, 0.72)" : "rgba(255, 249, 242, 0.12)"};
+      $highlight ? "rgba(214, 182, 159, 0.72)" : "var(--kc-line)"};
   box-shadow: ${({ theme }) => theme.shadow.glow};
   padding: clamp(24px, 4vw, 44px);
   animation: ${fadeUp} 0.35s ease both;
@@ -1035,13 +1021,7 @@ const HeroRight = styled.aside`
   place-items: center;
   gap: 16px;
   padding: 22px;
-  background:
-    radial-gradient(
-      circle at 20% 10%,
-      rgba(214, 182, 159, 0.22),
-      transparent 48%
-    ),
-    rgba(0, 0, 0, 0.32);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.16);
 `;
 
@@ -1065,12 +1045,12 @@ const AccessCard = styled.div`
   text-align: center;
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 18px;
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 
   span {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 11px;
@@ -1080,14 +1060,14 @@ const AccessCard = styled.div`
   strong {
     display: block;
     margin-top: 8px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     font-size: 22px;
   }
 `;
 
 const Eyebrow = styled.p`
   margin: 0 0 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.18em;
@@ -1100,11 +1080,7 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1113,7 +1089,7 @@ const Title = styled.h1`
 const Sub = styled.p`
   max-width: 820px;
   margin: 18px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   line-height: 1.75;
 `;
@@ -1123,7 +1099,7 @@ const BillingBox = styled.div`
   margin-top: 22px;
   padding: 6px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.36);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.22);
   display: inline-flex;
   gap: 6px;
@@ -1139,7 +1115,7 @@ const BillingButton = styled.button`
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: ${({ $active, theme }) =>
-    $active ? theme.colors.black : theme.colors.ivory};
+    $active ? theme.colors.black : "var(--kc-text)"};
   background: ${({ $active, theme }) =>
     $active
       ? `linear-gradient(130deg, ${theme.colors.lightBrown}, ${theme.colors.ivory})`
@@ -1156,9 +1132,9 @@ const PillRow = styled.div`
 const Pill = styled.span`
   padding: 8px 11px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.38);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 850;
   font-size: 12px;
 `;
@@ -1170,7 +1146,7 @@ const RecommendedPill = styled(Pill)`
 
 const ErrorPill = styled(Pill)`
   border-color: rgba(255, 80, 80, 0.55);
-  color: #ffdede;
+  color: var(--kc-accent);
 `;
 
 const Actions = styled.div`
@@ -1210,9 +1186,9 @@ const OutlineBtn = styled.button`
   letter-spacing: 0.07em;
   text-transform: uppercase;
   font-size: 12.5px;
-  border: 1px solid rgba(255, 249, 242, 0.5);
+  border: 1px solid var(--kc-line);
   background: transparent;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   cursor: pointer;
 `;
 
@@ -1236,19 +1212,15 @@ const SideColumn = styled.aside``;
 
 const InfoCard = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.72),
-    rgba(0, 0, 0, 0.54)
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   padding: 22px;
 `;
 
 const SectionLabel = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 11px;
@@ -1257,7 +1229,7 @@ const SectionLabel = styled.p`
 
 const SectionTitle = styled.h2`
   margin: 0 0 16px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: clamp(1.4rem, 2.5vw, 2.3rem);
   font-weight: 950;
 `;
@@ -1273,18 +1245,18 @@ const FeatureItem = styled.div`
   align-items: flex-start;
   padding: 13px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.14);
 
   span {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.86;
     line-height: 1.55;
   }
 `;
 
 const Check = styled.strong`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const StepGrid = styled.div`
@@ -1300,18 +1272,18 @@ const StepGrid = styled.div`
 const Step = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 14px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.14);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 20px;
     margin-bottom: 8px;
   }
 
   span {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.82;
     font-size: 13px;
     line-height: 1.55;
@@ -1322,11 +1294,7 @@ const CheckoutCard = styled.section`
   position: sticky;
   top: 92px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.86),
-    rgba(0, 0, 0, 0.7)
-  );
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.18);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   padding: 22px;
@@ -1334,7 +1302,7 @@ const CheckoutCard = styled.section`
 
 const SummaryTitle = styled.h3`
   margin: 0 0 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 22px;
   font-weight: 950;
 `;
@@ -1342,12 +1310,12 @@ const SummaryTitle = styled.h3`
 const SummaryPrice = styled.div`
   font-size: 30px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const SummaryNote = styled.p`
   margin: 6px 0 14px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.66;
   font-size: 13px;
 `;
@@ -1360,14 +1328,14 @@ const SummaryList = styled.ul`
   gap: 9px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.82;
     font-size: 13px;
     line-height: 1.45;
 
     &::before {
       content: "✓";
-      color: ${({ theme }) => theme.colors.lightBrown};
+      color: var(--kc-accent);
       font-weight: 950;
       margin-right: 8px;
     }
@@ -1400,7 +1368,7 @@ const SpinnerDark = styled.span`
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 3px solid rgba(255, 249, 242, 0.14);
+  border: 3px solid var(--kc-line);
   border-top-color: ${({ theme }) => theme.colors.lightBrown};
   display: inline-block;
   animation: spin 0.8s linear infinite;
@@ -1418,18 +1386,18 @@ const StateCard = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 34px 22px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const StateTitle = styled.h2`
   margin: 12px 0 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const StateText = styled.p`
   margin: 0 0 16px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.72;
 `;
 
@@ -1437,7 +1405,7 @@ const ReviewSummary = styled.div`
   margin-bottom: 16px;
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
   display: flex;
   justify-content: space-between;
@@ -1445,13 +1413,13 @@ const ReviewSummary = styled.div`
   flex-wrap: wrap;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 22px;
     font-weight: 950;
   }
 
   span {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.82;
     font-weight: 800;
   }
@@ -1478,7 +1446,7 @@ const ReviewField = styled.div`
   gap: 7px;
 
   label {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 11px;
     font-weight: 950;
     letter-spacing: 0.12em;
@@ -1491,8 +1459,8 @@ const ReviewField = styled.div`
     width: 100%;
     border-radius: ${({ theme }) => theme.radius.md};
     border: 1px solid rgba(214, 182, 159, 0.24);
-    background: rgba(0, 0, 0, 0.32);
-    color: ${({ theme }) => theme.colors.ivory};
+    background: var(--kc-inset);
+    color: var(--kc-text);
     padding: 12px;
     outline: none;
   }
@@ -1518,7 +1486,7 @@ const ReviewField = styled.div`
 
 const ReviewNote = styled.p`
   margin: -4px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.62;
   font-size: 12px;
 `;
@@ -1526,9 +1494,9 @@ const ReviewNote = styled.p`
 const ReviewLock = styled.div`
   padding: 13px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.14);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   font-size: 13px;
   line-height: 1.55;
@@ -1542,19 +1510,19 @@ const ReviewList = styled.div`
 const ReviewCard = styled.article`
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.14);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     margin-bottom: 7px;
   }
 
   p {
     margin: 0;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.84;
     line-height: 1.6;
   }
@@ -1562,7 +1530,7 @@ const ReviewCard = styled.article`
   span {
     display: block;
     margin-top: 9px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.54;
     font-size: 12px;
   }

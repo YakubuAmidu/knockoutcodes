@@ -203,30 +203,16 @@ const Page = styled.main`
   display: grid;
   place-items: center;
   padding: 96px 16px 64px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 10%,
-      rgba(214, 182, 159, 0.18),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 80% 90%,
-      rgba(61, 38, 26, 0.55),
-      ${({ theme }) => theme.colors.black} 70%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Card = styled.section`
   width: 100%;
   max-width: 640px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.78),
-    rgba(47, 27, 18, 0.92)
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   overflow: hidden;
   animation: ${floatIn} 0.45s ease both;
@@ -261,9 +247,9 @@ const Badge = styled.span`
   gap: 10px;
   padding: 8px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -282,11 +268,7 @@ const Title = styled.h1`
   text-align: center;
   font-size: clamp(2rem, 2.6vw, 2.4rem);
   font-weight: 900;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.lightBrown},
-    ${({ theme }) => theme.colors.ivory}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -295,7 +277,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   margin: 0;
   text-align: center;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   line-height: 1.6;
   font-size: 14px;
@@ -316,7 +298,7 @@ const StatusBox = styled.div`
   position: relative;
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
   overflow: hidden;
 `;
@@ -345,7 +327,7 @@ const Spinner = styled.div`
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 2px solid rgba(255, 249, 242, 0.22);
+  border: 2px solid var(--kc-line);
   border-top-color: ${({ theme }) => theme.colors.lightBrown};
   animation: ${spin} 0.9s linear infinite;
 `;
@@ -356,13 +338,13 @@ const StatusText = styled.div`
 
 const StatusHeadline = styled.div`
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   margin-bottom: 4px;
   font-size: 14px;
 `;
 
 const StatusMsg = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   font-size: 13px;
   line-height: 1.5;
@@ -372,5 +354,5 @@ const Tip = styled.p`
   margin: 12px 0 0;
   text-align: center;
   font-size: 12.5px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;

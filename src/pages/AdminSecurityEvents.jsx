@@ -830,19 +830,8 @@ function ConfirmModal({
 
 const PageWrap = styled.main`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      rgba(255, 249, 242, 0.08),
-      transparent 36%
-    ),
-    linear-gradient(135deg, #000000 0%, #2f1b12 52%, #000000 100%);
-  color: #ffffff;
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 48px 0;
 `;
 
@@ -854,13 +843,7 @@ const Shell = styled.div`
 
 const Hero = styled.section`
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.09),
-      rgba(214, 182, 159, 0.07)
-    ),
-    rgba(255, 255, 255, 0.045);
+  background: var(--kc-panel-gradient);
   border-radius: 32px;
   padding: 38px;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
@@ -875,13 +858,13 @@ const Hero = styled.section`
     font-size: clamp(3rem, 11vw, 9rem);
     font-weight: 950;
     letter-spacing: -0.08em;
-    color: rgba(255, 255, 255, 0.035);
+    color: var(--kc-muted);
     pointer-events: none;
   }
 `;
 
 const Eyebrow = styled.p`
-  color: #d6b69f;
+  color: var(--kc-accent);
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-size: 0.78rem;
@@ -895,12 +878,12 @@ const Title = styled.h1`
   line-height: 0.92;
   letter-spacing: -0.065em;
   margin: 0;
-  color: #fff9f2;
+  color: var(--kc-text);
 `;
 
 const Subtitle = styled.p`
   max-width: 820px;
-  color: rgba(255, 249, 242, 0.78);
+  color: var(--kc-muted);
   font-size: 1rem;
   line-height: 1.75;
   margin: 20px 0 0;
@@ -934,8 +917,8 @@ const DangerButton = styled.button`
   border-radius: 999px;
   padding: 13px 22px;
   cursor: pointer;
-  background: rgba(0, 0, 0, 0.22);
-  color: #fff9f2;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-weight: 950;
 
   &:hover {
@@ -967,29 +950,29 @@ const StatCard = styled.article`
   border-radius: 24px;
   padding: 22px;
   background: ${({ $danger }) =>
-    $danger ? "rgba(255, 74, 74, 0.1)" : "rgba(255, 255, 255, 0.06)"};
+    $danger ? "rgba(255, 74, 74, 0.1)" : "var(--kc-hover)"};
   border: 1px solid
     ${({ $danger }) =>
-      $danger ? "rgba(255, 74, 74, 0.24)" : "rgba(255, 255, 255, 0.09)"};
+      $danger ? "rgba(255, 74, 74, 0.24)" : "var(--kc-line)"};
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
 `;
 
 const StatLabel = styled.p`
   margin: 0;
-  color: rgba(255, 249, 242, 0.68);
+  color: var(--kc-muted);
   font-size: 0.85rem;
 `;
 
 const StatValue = styled.h2`
   margin: 8px 0 0;
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-size: 2.15rem;
 `;
 
 const Panel = styled.section`
   border-radius: 30px;
   padding: 24px;
-  background: rgba(61, 38, 26, 0.78);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.13);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -1006,12 +989,12 @@ const PanelTop = styled.div`
 const PanelTitle = styled.h2`
   margin: 0;
   font-size: 1.55rem;
-  color: #fff9f2;
+  color: var(--kc-text);
 `;
 
 const PanelText = styled.p`
   margin: 8px 0 0;
-  color: rgba(255, 249, 242, 0.68);
+  color: var(--kc-muted);
 `;
 
 const Filters = styled.div`
@@ -1035,7 +1018,7 @@ const FieldGroup = styled.label`
 `;
 
 const Label = styled.span`
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -1045,8 +1028,8 @@ const Label = styled.span`
 const Input = styled.input`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #000000;
-  color: #ffffff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: 16px;
   padding: 14px 15px;
   outline: none;
@@ -1059,8 +1042,8 @@ const Input = styled.input`
 const Select = styled.select`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #000000;
-  color: #ffffff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: 16px;
   padding: 14px 15px;
   outline: none;
@@ -1075,8 +1058,8 @@ const Textarea = styled.textarea`
   min-height: 120px;
   resize: vertical;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #000000;
-  color: #ffffff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: 16px;
   padding: 14px 15px;
   outline: none;
@@ -1096,25 +1079,25 @@ const Table = styled.table`
   width: 100%;
   border-collapse: collapse;
   min-width: 1320px;
-  background: rgba(0, 0, 0, 0.36);
+  background: var(--kc-inset);
 
   th,
   td {
     padding: 16px;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--kc-line);
     vertical-align: top;
   }
 
   th {
-    color: #d6b69f;
+    color: var(--kc-accent);
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
   }
 
   td {
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--kc-muted);
   }
 `;
 
@@ -1161,9 +1144,9 @@ const StatusBadge = styled.span`
   font-size: 0.72rem;
   font-weight: 950;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff9f2;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-hover);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
 
   &[data-status="suspicious"] {
     background: rgba(255, 74, 74, 0.14);
@@ -1179,7 +1162,7 @@ const StatusBadge = styled.span`
 
 const Small = styled.span`
   display: block;
-  color: rgba(255, 249, 242, 0.52);
+  color: var(--kc-muted);
   font-size: 0.76rem;
   margin-top: 5px;
   max-width: 260px;
@@ -1197,8 +1180,8 @@ const MiniButton = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.22);
   border-radius: 999px;
   padding: 8px 11px;
-  background: rgba(255, 255, 255, 0.045);
-  color: #fff9f2;
+  background: var(--kc-hover);
+  color: var(--kc-text);
   cursor: pointer;
   font-size: 0.74rem;
   font-weight: 900;
@@ -1215,7 +1198,7 @@ const MiniButton = styled.button`
 
 const MiniDanger = styled(MiniButton)`
   border-color: rgba(255, 74, 74, 0.28);
-  color: #ffdede;
+  color: var(--kc-accent);
 
   &:hover {
     background: rgba(255, 74, 74, 0.12);
@@ -1226,8 +1209,8 @@ const EmptyBox = styled.div`
   border-radius: 24px;
   padding: 34px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.28);
-  color: rgba(255, 249, 242, 0.74);
+  background: var(--kc-inset);
+  color: var(--kc-muted);
 `;
 
 const Pagination = styled.div`
@@ -1247,7 +1230,7 @@ const PageButton = styled.button`
   border-radius: 999px;
   padding: 11px 16px;
   background: transparent;
-  color: #fff9f2;
+  color: var(--kc-text);
   cursor: pointer;
   font-weight: 850;
 
@@ -1258,7 +1241,7 @@ const PageButton = styled.button`
 `;
 
 const PageInfo = styled.span`
-  color: rgba(255, 249, 242, 0.7);
+  color: var(--kc-muted);
   font-size: 0.9rem;
 `;
 
@@ -1277,20 +1260,14 @@ const ModalCard = styled.div`
   width: min(94vw, 560px);
   border-radius: 30px;
   padding: 30px;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.1),
-      rgba(214, 182, 159, 0.07)
-    ),
-    #2f1b12;
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.24);
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48);
 `;
 
 const ModalEyebrow = styled.p`
   margin: 0 0 10px;
-  color: #d6b69f;
+  color: var(--kc-accent);
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 0.76rem;
@@ -1299,14 +1276,14 @@ const ModalEyebrow = styled.p`
 
 const ModalTitle = styled.h2`
   margin: 0;
-  color: #ffffff;
+  color: var(--kc-text);
   font-size: 1.8rem;
   letter-spacing: -0.03em;
 `;
 
 const ModalText = styled.p`
   margin: 14px 0 0;
-  color: rgba(255, 249, 242, 0.76);
+  color: var(--kc-muted);
   line-height: 1.7;
 `;
 
@@ -1332,7 +1309,7 @@ const ModalCancel = styled.button`
   border-radius: 999px;
   padding: 12px 18px;
   background: transparent;
-  color: #fff9f2;
+  color: var(--kc-text);
   font-weight: 950;
   cursor: pointer;
 

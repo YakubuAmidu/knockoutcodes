@@ -767,19 +767,8 @@ const spin = keyframes`
 
 const PageWrap = styled.section`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 14%, rgba(90, 56, 37, 0.42), transparent 34%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   display: flex;
   justify-content: center;
   padding: 96px 16px 64px;
@@ -805,9 +794,9 @@ const TopPills = styled.div`
 `;
 
 const BackBtn = styled.button`
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 10px 14px;
   font-weight: 950;
@@ -817,9 +806,9 @@ const BackBtn = styled.button`
 const Pill = styled.span`
   padding: 8px 11px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.38);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 850;
   font-size: 12px;
   text-transform: capitalize;
@@ -840,14 +829,8 @@ const Hero = styled.header`
 const HeroContent = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(24px, 4vw, 42px);
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.82), rgba(0, 0, 0, 0.62)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 36%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -857,7 +840,7 @@ const Eyebrow = styled.p`
   font-weight: 950;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const Title = styled.h1`
@@ -867,11 +850,7 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -880,7 +859,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   max-width: 760px;
   margin: 18px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 15px;
   line-height: 1.75;
@@ -896,12 +875,12 @@ const RatingBox = styled.div`
 
 const Stars = styled.span`
   font-size: 18px;
-  color: #ffd97a;
+  color: var(--kc-warning);
   letter-spacing: 1px;
 `;
 
 const RatingText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 13px;
   font-weight: 850;
@@ -1023,12 +1002,12 @@ const StatusBar = styled.div`
 const StatusPill = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 18px;
     font-weight: 950;
     overflow: hidden;
@@ -1039,7 +1018,7 @@ const StatusPill = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.75;
     font-size: 12px;
     font-weight: 850;
@@ -1067,19 +1046,15 @@ const SideColumn = styled.aside``;
 
 const InfoCard = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.72),
-    rgba(0, 0, 0, 0.54)
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   padding: 22px;
 `;
 
 const SectionEyebrow = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1088,7 +1063,7 @@ const SectionEyebrow = styled.p`
 
 const SectionTitle = styled.h2`
   margin: 0 0 16px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: clamp(1.55rem, 3vw, 2.5rem);
   line-height: 1;
   font-weight: 950;
@@ -1099,12 +1074,12 @@ const ProgressHeader = styled.div`
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 14px;
   margin-bottom: 10px;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
@@ -1112,18 +1087,14 @@ const ProgressTrack = styled.div`
   height: 11px;
   border-radius: ${({ theme }) => theme.radius.pill};
   overflow: hidden;
-  background: rgba(255, 249, 242, 0.12);
+  background: var(--kc-track);
 `;
 
 const ProgressFill = styled.div`
   width: ${({ $value }) => `${$value}%`};
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    ${({ theme }) => theme.colors.lightBrown},
-    ${({ theme }) => theme.colors.ivory}
-  );
+  background: var(--kc-progress);
 `;
 
 const ProgressMetaGrid = styled.div`
@@ -1140,12 +1111,12 @@ const ProgressMetaGrid = styled.div`
 const ProgressMeta = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 12px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.12);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 16px;
     font-weight: 950;
   }
@@ -1153,7 +1124,7 @@ const ProgressMeta = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.76;
     font-size: 11px;
     font-weight: 900;
@@ -1164,7 +1135,7 @@ const ProgressMeta = styled.div`
 
 const AccessNote = styled.p`
   margin: 14px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   font-size: 13px;
   line-height: 1.65;
@@ -1183,7 +1154,7 @@ const LessonCard = styled.article`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 14px;
   background: ${({ $current }) =>
-    $current ? "rgba(214, 182, 159, 0.15)" : "rgba(0, 0, 0, 0.28)"};
+    $current ? "rgba(214, 182, 159, 0.15)" : "var(--kc-inset)"};
   border: 1px solid
     ${({ $current }) =>
       $current ? "rgba(214, 182, 159, 0.42)" : "rgba(214, 182, 159, 0.14)"};
@@ -1199,9 +1170,9 @@ const LessonNumber = styled.div`
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.34);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.18);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
 `;
@@ -1222,7 +1193,7 @@ const LessonTopRow = styled.div`
 
 const LessonTitle = styled.h3`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 15px;
   line-height: 1.2;
   font-weight: 950;
@@ -1241,7 +1212,7 @@ const LessonBadge = styled.span`
   font-weight: 950;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border: 1px solid rgba(255, 249, 242, 0.16);
+  border: 1px solid var(--kc-line);
 `;
 
 const CompletedBadge = styled(LessonBadge)`
@@ -1255,8 +1226,8 @@ const CurrentBadge = styled(LessonBadge)`
 `;
 
 const LockedBadge = styled(LessonBadge)`
-  background: rgba(0, 0, 0, 0.44);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const ReadyBadge = styled(LessonBadge)`
@@ -1271,7 +1242,7 @@ const PreviewBadge = styled(LessonBadge)`
 
 const LessonDescription = styled.p`
   margin: 7px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.74;
   font-size: 12.5px;
   line-height: 1.55;
@@ -1282,7 +1253,7 @@ const MiniProgressHeader = styled.div`
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.8;
   font-size: 11px;
   font-weight: 900;
@@ -1290,7 +1261,7 @@ const MiniProgressHeader = styled.div`
   letter-spacing: 0.06em;
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
@@ -1299,7 +1270,7 @@ const MiniProgressTrack = styled.div`
   height: 7px;
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(255, 249, 242, 0.11);
+  background: var(--kc-track);
 `;
 
 const MiniProgressFill = styled.div`
@@ -1307,19 +1278,15 @@ const MiniProgressFill = styled.div`
     `${Math.min(Math.max(Number($value) || 0, 0), 100)}%`};
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    ${({ theme }) => theme.colors.lightBrown},
-    ${({ theme }) => theme.colors.ivory}
-  );
+  background: var(--kc-progress);
 `;
 
 const LessonButton = styled.button`
   min-height: 40px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0 14px;
   cursor: pointer;
   font-size: 11px;
@@ -1329,7 +1296,7 @@ const LessonButton = styled.button`
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background: rgba(255, 249, 242, 0.08);
+    background: var(--kc-hover);
     border-color: rgba(214, 182, 159, 0.36);
   }
 
@@ -1347,9 +1314,9 @@ const LessonButton = styled.button`
 const LessonNotice = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.82;
   font-size: 13px;
   line-height: 1.65;
@@ -1368,13 +1335,13 @@ const DetailGrid = styled.div`
 const DetailItem = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 249, 242, 0.08);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
 `;
 
 const DetailLabel = styled.div`
   margin-bottom: 5px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.11em;
@@ -1382,7 +1349,7 @@ const DetailLabel = styled.div`
 `;
 
 const DetailValue = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 13px;
   font-weight: 850;
   overflow: hidden;
@@ -1397,7 +1364,7 @@ const FeatureList = styled.ul`
   gap: 10px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.84;
     font-size: 13px;
     line-height: 1.55;
@@ -1405,7 +1372,7 @@ const FeatureList = styled.ul`
 
   li::before {
     content: "✓";
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     margin-right: 8px;
   }
@@ -1415,11 +1382,7 @@ const SummaryCard = styled.section`
   position: sticky;
   top: 94px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    160deg,
-    rgba(61, 38, 26, 0.86),
-    rgba(0, 0, 0, 0.7)
-  );
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.18);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   padding: 22px;
@@ -1427,7 +1390,7 @@ const SummaryCard = styled.section`
 
 const SummaryTitle = styled.h3`
   margin: 0 0 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 22px;
   font-weight: 950;
 `;
@@ -1435,7 +1398,7 @@ const SummaryTitle = styled.h3`
 const SummaryPrice = styled.div`
   font-size: 30px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   margin-bottom: 14px;
 `;
 
@@ -1447,7 +1410,7 @@ const SummaryList = styled.ul`
   gap: 9px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.82;
     font-size: 13px;
     line-height: 1.45;
@@ -1457,7 +1420,7 @@ const SummaryList = styled.ul`
 
   li::before {
     content: "✓";
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     margin-right: 8px;
   }
@@ -1485,9 +1448,9 @@ const Button = styled.button`
 `;
 
 const OutlineButton = styled(Button)`
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 249, 242, 0.2);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
 `;
 
 const PrimaryButton = styled(Button)`
@@ -1506,8 +1469,8 @@ const StateCard = styled.section`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 34px 22px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -1515,15 +1478,15 @@ const Spinner = styled.div`
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  border: 3px solid rgba(255, 249, 242, 0.14);
-  border-top-color: ${({ theme }) => theme.colors.lightBrown};
+  border: 3px solid var(--kc-line);
+  border-top-color: var(--kc-accent);
   animation: ${spin} 0.8s linear infinite;
   margin: 0 auto 14px;
 `;
 
 const StateTitle = styled.h2`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 22px;
   font-weight: 950;
 `;
@@ -1531,7 +1494,7 @@ const StateTitle = styled.h2`
 const StateText = styled.p`
   max-width: 520px;
   margin: 0 auto;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   font-size: 14px;
   line-height: 1.65;

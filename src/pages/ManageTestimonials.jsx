@@ -507,14 +507,8 @@ export default function ManageTestimonial() {
 const Page = styled.section`
   min-height: 100vh;
   padding: 2rem;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 34%
-    ),
-    #000;
-  color: #fff;
+  background: var(--kc-page);
+  color: var(--kc-text);
 
   @media (max-width: 768px) {
     padding: 1rem;
@@ -524,13 +518,13 @@ const Page = styled.section`
 const Hero = styled.div`
   padding: 2rem;
   border-radius: 28px;
-  background: linear-gradient(135deg, #2f1b12, #000);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.25);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
   margin-bottom: 2rem;
 
   span {
-    color: #d6b69f;
+    color: var(--kc-accent);
     font-weight: 900;
     letter-spacing: 0.15em;
     font-size: 0.78rem;
@@ -545,7 +539,7 @@ const Hero = styled.div`
 
   p {
     max-width: 760px;
-    color: #d8d8d8;
+    color: var(--kc-muted);
     font-size: 1rem;
     line-height: 1.7;
   }
@@ -570,18 +564,18 @@ const StatCard = styled.div`
   border: 1px solid rgba(214, 182, 159, 0.18);
   border-radius: 22px;
   padding: 1rem;
-  background: rgba(17, 17, 17, 0.88);
+  background: var(--kc-panel);
 
   span {
     display: block;
-    color: #b9b9b9;
+    color: var(--kc-muted);
     font-size: 0.82rem;
     font-weight: 800;
     margin-bottom: 0.45rem;
   }
 
   strong {
-    color: #d6b69f;
+    color: var(--kc-accent);
     font-size: 1.8rem;
   }
 `;
@@ -599,7 +593,7 @@ const TopBar = styled.div`
   }
 
   p {
-    color: #aaa;
+    color: var(--kc-muted);
     margin-top: 0.3rem;
   }
 
@@ -625,8 +619,8 @@ const SearchBox = styled.label`
   align-items: center;
   gap: 0.75rem;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: rgba(5, 5, 5, 0.9);
-  color: #d6b69f;
+  background: var(--kc-inset);
+  color: var(--kc-accent);
   border-radius: 999px;
   padding: 0 1rem;
 
@@ -634,7 +628,7 @@ const SearchBox = styled.label`
     width: 100%;
     border: 0;
     background: transparent;
-    color: #fff;
+    color: var(--kc-text);
     padding: 0.95rem 0;
     outline: none;
     font: inherit;
@@ -671,7 +665,7 @@ const Grid = styled.div`
 `;
 
 const Card = styled.article`
-  background: rgba(17, 17, 17, 0.96);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.18);
   border-radius: 24px;
   padding: 1.2rem;
@@ -718,18 +712,18 @@ const Badge = styled.span`
 const Title = styled.h4`
   margin: 1rem 0 0.6rem;
   font-size: 1.15rem;
-  color: #fff9f2;
+  color: var(--kc-text);
 `;
 
 const Stars = styled.div`
   display: flex;
   gap: 0.25rem;
-  color: #d6b69f;
+  color: var(--kc-accent);
   margin-bottom: 0.8rem;
 `;
 
 const Message = styled.p`
-  color: #d6d6d6;
+  color: var(--kc-muted);
   line-height: 1.7;
   min-height: 100px;
   word-break: break-word;
@@ -769,8 +763,8 @@ const ApproveBtn = styled.button`
 `;
 
 const DeleteBtn = styled.button`
-  background: #3d0f0f;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const SaveBtn = styled.button`
@@ -779,15 +773,15 @@ const SaveBtn = styled.button`
 `;
 
 const CancelBtn = styled.button`
-  background: #333;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const Input = styled.input`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #050505;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.85rem 1rem;
   border-radius: 14px;
   margin-bottom: 0.8rem;
@@ -798,8 +792,8 @@ const Textarea = styled.textarea`
   width: 100%;
   min-height: 130px;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #050505;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.85rem 1rem;
   border-radius: 14px;
   margin-bottom: 0.35rem;
@@ -810,8 +804,8 @@ const Textarea = styled.textarea`
 const Select = styled.select`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #050505;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.85rem 1rem;
   border-radius: 14px;
   outline: none;
@@ -820,8 +814,8 @@ const Select = styled.select`
 const SelectControl = styled.select`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.22);
-  background: #050505;
-  color: #fff;
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 0.95rem 1rem;
   border-radius: 999px;
   outline: none;
@@ -830,7 +824,7 @@ const SelectControl = styled.select`
 const Counter = styled.small`
   display: block;
   margin-bottom: 0.8rem;
-  color: ${({ $danger }) => ($danger ? "#ffb4a8" : "#aaa")};
+  color: ${({ $danger }) => ($danger ? "var(--kc-danger)" : "var(--kc-muted)")};
   font-weight: 800;
 `;
 
@@ -839,7 +833,7 @@ const Status = styled.div`
   border-radius: 18px;
   background: rgba(214, 182, 159, 0.1);
   border: 1px solid rgba(214, 182, 159, 0.2);
-  color: #d6b69f;
+  color: var(--kc-accent);
   margin-bottom: 1rem;
   font-weight: 800;
 `;

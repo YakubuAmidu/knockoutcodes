@@ -413,19 +413,8 @@ const PageWrap = styled.main`
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 10% 6%,
-      rgba(214, 182, 159, 0.22),
-      transparent 34%
-    ),
-    radial-gradient(circle at 90% 12%, rgba(90, 56, 37, 0.38), transparent 36%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 100px 20px 80px;
   display: flex;
   justify-content: center;
@@ -464,14 +453,8 @@ const HeadingRow = styled.div`
 const TitleBlock = styled.header`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(24px, 4vw, 42px);
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.82), rgba(0, 0, 0, 0.62)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 42%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -481,7 +464,7 @@ const Kicker = styled.p`
   font-weight: 950;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const PageTitle = styled.h1`
@@ -490,11 +473,7 @@ const PageTitle = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -503,7 +482,7 @@ const PageTitle = styled.h1`
 const Subtitle = styled.p`
   max-width: 720px;
   margin: 18px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 15px;
   line-height: 1.75;
@@ -512,13 +491,7 @@ const Subtitle = styled.p`
 const ControlsCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 20px;
-  background:
-    radial-gradient(
-      circle at 20% 0%,
-      rgba(214, 182, 159, 0.14),
-      transparent 42%
-    ),
-    rgba(0, 0, 0, 0.42);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.16);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   display: grid;
@@ -535,15 +508,15 @@ const ControlRow = styled.div`
 const Input = styled.input`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 12px 15px;
   outline: none;
   font-size: 14px;
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.55);
+    color: var(--kc-muted);
   }
 
   &:focus {
@@ -555,8 +528,8 @@ const Input = styled.input`
 const Select = styled.select`
   width: 100%;
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 12px 15px;
   outline: none;
@@ -580,7 +553,7 @@ const FilterBar = styled.div`
 const Chip = styled.button`
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214, 182, 159, 0.78)" : "rgba(255, 249, 242, 0.1)"};
+      $active ? "rgba(214, 182, 159, 0.78)" : "var(--kc-line)"};
   padding: 8px 13px;
   border-radius: ${({ theme }) => theme.radius.pill};
   font-size: 11px;
@@ -591,9 +564,9 @@ const Chip = styled.button`
   background: ${({ $active, theme }) =>
     $active
       ? `linear-gradient(130deg, ${theme.colors.lightBrown}, ${theme.colors.ivory})`
-      : "rgba(0, 0, 0, 0.32)"};
+      : "var(--kc-inset)"};
   color: ${({ $active, theme }) =>
-    $active ? theme.colors.black : theme.colors.ivory};
+    $active ? theme.colors.black : "var(--kc-text)"};
 `;
 
 const StatsStrip = styled.div`
@@ -614,12 +587,12 @@ const StatsStrip = styled.div`
 const StatBox = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 26px;
     font-weight: 950;
   }
@@ -627,7 +600,7 @@ const StatBox = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.74;
     font-size: 11px;
     font-weight: 900;
@@ -655,12 +628,8 @@ const Card = styled(motion.article)`
   display: flex;
   flex-direction: column;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    150deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.darkBrown}
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   min-height: 540px;
 `;
@@ -737,9 +706,9 @@ const HookStrip = styled.span`
   z-index: 2;
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.66);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.2);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 950;
 `;
@@ -755,7 +724,7 @@ const MetaRow = styled.div`
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.76;
   font-size: 11px;
   font-weight: 900;
@@ -765,7 +734,7 @@ const MetaRow = styled.div`
 
 const CardTitle = styled.h2`
   margin: 12px 0 10px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 21px;
   line-height: 1.1;
   font-weight: 950;
@@ -774,7 +743,7 @@ const CardTitle = styled.h2`
 
 const Excerpt = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.8;
   font-size: 13.5px;
   line-height: 1.68;
@@ -793,9 +762,9 @@ const TagPill = styled.span`
   font-weight: 850;
   padding: 6px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(255, 249, 242, 0.1);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
 `;
 
 const EngagementMiniGrid = styled.div`
@@ -808,12 +777,12 @@ const EngagementMiniGrid = styled.div`
 const MiniStat = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 10px 8px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.13);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 17px;
     font-weight: 950;
   }
@@ -821,7 +790,7 @@ const MiniStat = styled.div`
   span {
     display: block;
     margin-top: 3px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.72;
     font-size: 10px;
     font-weight: 900;
@@ -833,7 +802,7 @@ const MiniStat = styled.div`
 const CardFooter = styled.div`
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 249, 242, 0.1);
+  border-top: 1px solid var(--kc-line);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -841,7 +810,7 @@ const CardFooter = styled.div`
 `;
 
 const FooterText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.72;
   font-size: 11px;
   font-weight: 900;
@@ -901,7 +870,7 @@ const ErrorBox = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   background: rgba(140, 23, 23, 0.24);
   border: 1px solid rgba(255, 120, 120, 0.6);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 14px;
   display: flex;
   justify-content: space-between;
@@ -919,8 +888,8 @@ const RetryBtn = styled.button`
   font-weight: 950;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const PaginationBar = styled.div`
@@ -941,9 +910,9 @@ const PageButton = styled.button`
   background: ${({ $active, theme }) =>
     $active
       ? `linear-gradient(130deg, ${theme.colors.lightBrown}, ${theme.colors.ivory})`
-      : "rgba(0, 0, 0, 0.46)"};
+      : "var(--kc-inset)"};
   color: ${({ $active, theme }) =>
-    $active ? theme.colors.black : theme.colors.ivory};
+    $active ? theme.colors.black : "var(--kc-text)"};
   opacity: ${({ disabled }) => (disabled ? 0.45 : 1)};
   pointer-events: ${({ disabled }) => (disabled ? "none" : "auto")};
 `;
@@ -951,6 +920,6 @@ const PageButton = styled.button`
 const EmptyState = styled.div`
   margin-top: 36px;
   text-align: center;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
 `;

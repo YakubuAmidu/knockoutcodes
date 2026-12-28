@@ -564,19 +564,8 @@ const PageWrap = styled.main`
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 15% 8%,
-      rgba(214, 182, 159, 0.22),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 18%, rgba(90, 56, 37, 0.36), transparent 36%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 100px 20px 80px;
   display: flex;
   justify-content: center;
@@ -617,9 +606,9 @@ const TopPills = styled.div`
 `;
 
 const BackButton = styled.button`
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 11px 15px;
   border-radius: ${({ theme }) => theme.radius.pill};
   font-size: 12px;
@@ -637,7 +626,7 @@ const BackButton = styled.button`
     background 0.18s ease;
 
   &:hover {
-    background: rgba(0, 0, 0, 0.74);
+    background: var(--kc-inset);
     border-color: rgba(214, 182, 159, 0.55);
     transform: translateY(-1px);
   }
@@ -652,7 +641,7 @@ const MiniBadge = styled.span`
   letter-spacing: 0.16em;
   background: rgba(214, 182, 159, 0.13);
   border: 1px solid rgba(214, 182, 159, 0.34);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const HeroCard = styled.section`
@@ -660,14 +649,8 @@ const HeroCard = styled.section`
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.86), rgba(0, 0, 0, 0.66)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 42%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   margin-bottom: 22px;
 
@@ -727,7 +710,7 @@ const CategoryTag = styled.span`
 
 const HookLine = styled.p`
   margin: 18px 0 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 13px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -740,11 +723,7 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -753,7 +732,7 @@ const Title = styled.h1`
 const Excerpt = styled.p`
   margin: 18px 0 0;
   max-width: 680px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 15px;
   line-height: 1.75;
@@ -773,12 +752,12 @@ const MetaGrid = styled.div`
 const MetaCard = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 13px 12px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-panel);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 15px;
     font-weight: 950;
   }
@@ -786,7 +765,7 @@ const MetaCard = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.7;
     font-size: 10px;
     font-weight: 900;
@@ -807,13 +786,11 @@ const ContentGrid = styled.div`
 `;
 
 const BodyCard = styled(motion.section)`
-  background:
-    linear-gradient(160deg, rgba(61, 38, 26, 0.78), rgba(0, 0, 0, 0.6)),
-    ${({ theme }) => theme.colors.cocoa};
+  background: var(--kc-panel-gradient);
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(22px, 3vw, 34px);
   box-shadow: ${({ theme }) => theme.shadow.soft};
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  border: 1px solid var(--kc-line);
 `;
 
 const AuthorRow = styled.div`
@@ -848,7 +825,7 @@ const AuthorAvatar = styled.div`
 
 const AuthorLabel = styled.span`
   display: block;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 10px;
   font-weight: 950;
   letter-spacing: 0.15em;
@@ -858,7 +835,7 @@ const AuthorLabel = styled.span`
 const AuthorName = styled.span`
   display: block;
   margin-top: 3px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 950;
 `;
 
@@ -867,7 +844,7 @@ const ArticleBadge = styled.span`
   border-radius: ${({ theme }) => theme.radius.pill};
   background: rgba(214, 182, 159, 0.14);
   border: 1px solid rgba(214, 182, 159, 0.32);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.1em;
@@ -886,13 +863,13 @@ const TagPill = styled.span`
   font-weight: 850;
   padding: 6px 11px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.38);
-  border: 1px solid rgba(255, 249, 242, 0.12);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
 `;
 
 const Content = styled.article`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   letter-spacing: 0.01em;
 
   h1 {
@@ -901,7 +878,7 @@ const Content = styled.article`
     line-height: 0.96;
     font-weight: 950;
     letter-spacing: -0.06em;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 
   h2 {
@@ -910,7 +887,7 @@ const Content = styled.article`
     line-height: 1.05;
     font-weight: 950;
     letter-spacing: -0.04em;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
   }
 
   h3 {
@@ -918,7 +895,7 @@ const Content = styled.article`
     font-size: clamp(1.25rem, 2vw, 1.7rem);
     line-height: 1.12;
     font-weight: 950;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 
   p {
@@ -929,12 +906,12 @@ const Content = styled.article`
   }
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
   }
 
   em {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.95;
   }
 
@@ -953,7 +930,7 @@ const Content = styled.article`
     padding-left: 30px;
     font-size: clamp(1rem, 1.3vw, 1.06rem);
     line-height: 1.75;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.9;
   }
 
@@ -962,7 +939,7 @@ const Content = styled.article`
     position: absolute;
     left: 0;
     top: 0;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
   }
 
@@ -975,7 +952,7 @@ const Content = styled.article`
     position: absolute;
     left: 0;
     top: 0;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
   }
 
@@ -984,8 +961,8 @@ const Content = styled.article`
     padding: 20px 22px;
     border-left: 4px solid ${({ theme }) => theme.colors.lightBrown};
     border-radius: ${({ theme }) => theme.radius.lg};
-    background: rgba(0, 0, 0, 0.34);
-    color: ${({ theme }) => theme.colors.ivory};
+    background: var(--kc-inset);
+    color: var(--kc-text);
     font-size: clamp(1.05rem, 1.5vw, 1.18rem);
     line-height: 1.75;
     font-weight: 850;
@@ -1016,7 +993,7 @@ const StatsRow = styled.div`
   gap: 14px;
   flex-wrap: wrap;
   font-size: 12px;
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--kc-muted);
 `;
 
 const EngagementRow = styled.div`
@@ -1028,8 +1005,8 @@ const EngagementRow = styled.div`
 
 const EngagementButton = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.32);
-  background: rgba(0, 0, 0, 0.34);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 11px 15px;
   font-size: 12px;
@@ -1045,7 +1022,7 @@ const EngagementButton = styled.button`
   &:hover {
     transform: translateY(-1px);
     border-color: rgba(214, 182, 159, 0.72);
-    background: rgba(0, 0, 0, 0.58);
+    background: var(--kc-inset);
   }
 
   &:disabled {
@@ -1060,13 +1037,7 @@ const SideCard = styled.aside`
   top: 96px;
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 22px;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 42%
-    ),
-    rgba(0, 0, 0, 0.42);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.16);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 
@@ -1077,7 +1048,7 @@ const SideCard = styled.aside`
 
 const SideLabel = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.16em;
@@ -1086,7 +1057,7 @@ const SideLabel = styled.p`
 
 const SideTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 25px;
   line-height: 1.05;
   font-weight: 950;
@@ -1101,7 +1072,7 @@ const SideList = styled.ul`
   gap: 10px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.84;
     font-size: 13px;
     line-height: 1.5;
@@ -1109,7 +1080,7 @@ const SideList = styled.ul`
 
   li::before {
     content: "✓";
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     margin-right: 8px;
   }
@@ -1139,7 +1110,7 @@ const ErrorBox = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   background: rgba(140, 23, 23, 0.24);
   border: 1px solid rgba(255, 120, 120, 0.6);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 14px;
   display: flex;
   justify-content: space-between;
@@ -1164,8 +1135,8 @@ const ActionBtn = styled.button`
   font-weight: 950;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  background: rgba(0, 0, 0, 0.42);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,

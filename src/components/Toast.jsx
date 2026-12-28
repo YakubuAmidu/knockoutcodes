@@ -358,10 +358,11 @@ const ToastCard = styled(motion.div)`
   min-width: 320px;
   max-width: 460px;
   border-radius: ${(p) => p.theme.radius.lg};
-  background: ${(p) => p.theme.colors.glass};
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   backdrop-filter: blur(16px) saturate(1.25);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  box-shadow: ${(p) => p.theme.shadow.glow};
+  box-shadow: var(--kc-shadow);
   position: relative;
   overflow: hidden;
 
@@ -382,7 +383,7 @@ const ToastCard = styled(motion.div)`
 
 const Accent = styled.div`
   width: 8px;
-  background: ${(p) => stripeFor(p.$variant, p.theme)};
+  background: ${(p) => ({ success: "var(--kc-positive)", error: "var(--kc-danger)", warning: "var(--kc-warning)", info: "var(--kc-info)" })[p.$variant] || "var(--kc-accent)"};
 `;
 
 const Content = styled.div`
@@ -392,14 +393,14 @@ const Content = styled.div`
 `;
 
 const Title = styled.div`
-  color: ${(p) => p.theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 700;
   letter-spacing: 0.2px;
   line-height: 1.2;
 `;
 
 const Desc = styled.div`
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-muted);
   font-size: 0.95rem;
   line-height: 1.35;
 `;
@@ -416,7 +417,7 @@ const CloseButton = styled.button`
   border-radius: ${(p) => p.theme.radius.pill};
   display: grid;
   place-items: center;
-  color: ${(p) => p.theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.9;
 
   &:hover {
@@ -449,21 +450,5 @@ function gradientFor(variant, theme) {
       return `linear-gradient(135deg, ${lightBrown}, ${brown})`;
     default:
       return `linear-gradient(135deg, ${ivory}, ${lightBrown})`;
-  }
-}
-
-function stripeFor(variant, theme) {
-  const { darkBrown, brown, lightBrown, cocoa } = theme.colors;
-  switch (variant) {
-    case "success":
-      return `linear-gradient(180deg, ${lightBrown}, ${theme.colors.ivory})`;
-    case "error":
-      return `linear-gradient(180deg, ${brown}, ${darkBrown})`;
-    case "info":
-      return `linear-gradient(180deg, ${theme.colors.ivory}, ${cocoa})`;
-    case "warning":
-      return `linear-gradient(180deg, ${lightBrown}, ${brown})`;
-    default:
-      return `linear-gradient(180deg, ${cocoa}, ${brown})`;
   }
 }

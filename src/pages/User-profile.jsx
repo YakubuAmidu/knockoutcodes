@@ -1859,24 +1859,8 @@ export default function UserProfile() {
 
 const Page = styled.div`
   min-height: 100svh;
-  background:
-    radial-gradient(
-      900px 460px at 8% -8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 62%
-    ),
-    radial-gradient(
-      780px 420px at 105% 8%,
-      rgba(255, 249, 242, 0.1),
-      transparent 60%
-    ),
-    linear-gradient(
-      145deg,
-      #000 0%,
-      ${({ $t }) => $t.colors.darkBrown} 42%,
-      ${({ $t }) => $t.colors.cocoa} 100%
-    );
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Hero = styled.header`
@@ -1923,8 +1907,8 @@ const Badge = styled.span`
   letter-spacing: 0.18em;
   text-transform: uppercase;
   font-weight: 900;
-  color: ${({ $t }) => $t.colors.lightBrown};
-  background: rgba(255, 255, 255, 0.055);
+  color: var(--kc-accent);
+  background: var(--kc-hover);
   border: 1px solid rgba(214, 182, 159, 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 `;
@@ -1937,12 +1921,12 @@ const Title = styled.h1`
   letter-spacing: -0.075em;
   font-weight: 950;
   text-transform: uppercase;
-  color: ${({ $t }) => $t.colors.ivory};
-  text-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  color: var(--kc-text);
+  text-shadow: none;
 `;
 
 const Subtitle = styled.p`
-  color: rgba(255, 249, 242, 0.78);
+  color: var(--kc-muted);
   max-width: 760px;
   font-size: clamp(0.98rem, 1.6vw, 1.14rem);
   line-height: 1.75;
@@ -1971,13 +1955,7 @@ const MainGrid = styled.div`
 const CardBase = styled.section`
   position: relative;
   border-radius: ${({ $t }) => $t.radius.xl};
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.035)
-    ),
-    linear-gradient(145deg, rgba(90, 56, 37, 0.92), rgba(0, 0, 0, 0.72));
+  background: var(--kc-panel-gradient);
   box-shadow: ${({ $t }) => $t.shadow.glow};
   border: 1px solid rgba(214, 182, 159, 0.16);
   overflow: hidden;
@@ -2081,7 +2059,7 @@ const AvatarUploadLabel = styled.label`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 800;
 `;
 
@@ -2103,7 +2081,7 @@ const CardHeadings = styled.div`
 const Name = styled.h2`
   font-size: clamp(1.35rem, 2.6vw, 2rem);
   font-weight: 950;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2111,7 +2089,7 @@ const Name = styled.h2`
 `;
 
 const Small = styled.span`
-  color: rgba(255, 249, 242, 0.74);
+  color: var(--kc-muted);
   font-size: 14px;
   line-height: 1.45;
 `;
@@ -2199,7 +2177,7 @@ const InfoGrid = styled.div`
 `;
 
 const InfoItem = styled.div`
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.12);
   padding: 15px;
   border-radius: 18px;
@@ -2211,20 +2189,20 @@ const InfoLabel = styled.div`
   text-transform: uppercase;
   opacity: 0.72;
   margin-bottom: 7px;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
 `;
 
 const InfoValue = styled.div`
   font-size: 15px;
   font-weight: 850;
-  color: ${({ $t }) => $t.colors.white};
+  color: var(--kc-text);
 `;
 
 const InfoMono = styled.code`
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.95;
   word-break: break-all;
 `;
@@ -2235,7 +2213,7 @@ const Pill = styled.span`
   border-radius: 999px;
   background: rgba(214, 182, 159, 0.14);
   border: 1px solid rgba(214, 182, 159, 0.34);
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
   font-size: 12px;
 `;
@@ -2245,7 +2223,7 @@ const SectionTitle = styled.h3`
   text-transform: uppercase;
   letter-spacing: 0.18em;
   opacity: 0.95;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   margin-bottom: 12px;
   font-weight: 950;
 `;
@@ -2265,12 +2243,12 @@ const SupportPill = styled.span`
   border-radius: 999px;
   font-weight: 900;
   font-size: 12px;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   background: ${({ $hot }) =>
-    $hot ? "rgba(46, 204, 113, 0.16)" : "rgba(255,255,255,0.06)"};
+    $hot ? "rgba(46, 204, 113, 0.16)" : "var(--kc-hover)"};
   border: 1px solid
     ${({ $hot }) =>
-      $hot ? "rgba(46, 204, 113, 0.38)" : "rgba(255,255,255,0.10)"};
+      $hot ? "rgba(46, 204, 113, 0.38)" : "var(--kc-line)"};
 `;
 
 const SupportBody = styled.div`
@@ -2282,7 +2260,7 @@ const SupportBody = styled.div`
 const SupportLine = styled.div`
   padding: 13px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
   display: grid;
   gap: 6px;
@@ -2293,12 +2271,12 @@ const SupportLabel = styled.div`
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
 `;
 
 const SupportValue = styled.div`
-  color: ${({ $t }) => $t.colors.white};
+  color: var(--kc-text);
   font-weight: 750;
   font-size: 13px;
   line-height: 1.4;
@@ -2336,7 +2314,7 @@ const SupportHint = styled.p`
   margin: 2px 0 0;
   font-size: 13px;
   opacity: 0.82;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   line-height: 1.55;
 `;
 
@@ -2351,7 +2329,7 @@ const Row = styled.div`
   gap: 12px;
   padding: 13px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
 
   @media (max-width: 560px) {
@@ -2361,7 +2339,7 @@ const Row = styled.div`
 
 const RowLabel = styled.div`
   opacity: 0.78;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -2369,7 +2347,7 @@ const RowLabel = styled.div`
 `;
 
 const RowValue = styled.div`
-  color: ${({ $t }) => $t.colors.white};
+  color: var(--kc-text);
   word-break: break-word;
   font-weight: 650;
 `;
@@ -2379,8 +2357,8 @@ const FieldInput = styled.input`
   padding: 11px 12px;
   border-radius: 13px;
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 14px;
   outline: none;
   transition:
@@ -2404,8 +2382,8 @@ const Actions = styled.div`
 
 const GhostButton = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background: rgba(255, 255, 255, 0.035);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-hover);
+  color: var(--kc-text);
   padding: 11px 15px;
   border-radius: ${({ $t }) => $t.radius.pill};
   cursor: pointer;
@@ -2431,21 +2409,21 @@ const BioBlock = styled.div`
   margin-bottom: 16px;
   padding: 16px;
   border-radius: 20px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
 `;
 
 const HeadlineText = styled.h4`
   font-size: 18px;
   font-weight: 950;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   margin-bottom: 7px;
   letter-spacing: -0.02em;
 `;
 
 const BioText = styled.p`
   font-size: 14px;
-  color: rgba(255, 249, 242, 0.82);
+  color: var(--kc-muted);
   line-height: 1.65;
 `;
 
@@ -2454,8 +2432,8 @@ const BioTextArea = styled.textarea`
   padding: 12px;
   border-radius: 14px;
   border: 1px solid rgba(214, 182, 159, 0.2);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 14px;
   outline: none;
   resize: vertical;
@@ -2488,8 +2466,8 @@ const SocialLink = styled.a`
   padding: 11px 13px;
   border-radius: 999px;
   border: 1px solid rgba(214, 182, 159, 0.14);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 13px;
   text-decoration: none;
   overflow: hidden;
@@ -2525,7 +2503,7 @@ const SocialValue = styled.span`
 const SocialPlaceholder = styled.p`
   margin-bottom: 18px;
   font-size: 13px;
-  color: rgba(255, 249, 242, 0.75);
+  color: var(--kc-muted);
   line-height: 1.55;
 `;
 
@@ -2546,7 +2524,7 @@ const SocialEditLabel = styled.div`
   text-transform: uppercase;
   opacity: 0.82;
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const PrefGrid = styled.div`
@@ -2560,7 +2538,7 @@ const PrefGrid = styled.div`
 `;
 
 const PrefItem = styled.div`
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
   border-radius: 18px;
   padding: 15px;
@@ -2571,13 +2549,13 @@ const PrefLabel = styled.div`
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   margin-bottom: 7px;
   font-weight: 900;
 `;
 
 const PrefValue = styled.div`
-  color: ${({ $t }) => $t.colors.white};
+  color: var(--kc-text);
   font-weight: 750;
 `;
 
@@ -2623,7 +2601,7 @@ const SaveButton = styled.button`
 
 const SaveError = styled.div`
   font-size: 13px;
-  color: #ffb4b4;
+  color: var(--kc-danger);
   font-weight: 750;
 `;
 
@@ -2633,21 +2611,21 @@ const ErrorNote = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 0, 0, 0.22);
   background: rgba(255, 0, 0, 0.07);
-  color: #ffb4b4;
+  color: var(--kc-danger);
   font-weight: 750;
 `;
 
 const Loading = styled.div`
   margin-top: 12px;
   opacity: 0.82;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const PasswordPanel = styled.div`
   margin-top: 14px;
   padding: 15px;
   border-radius: 20px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
 `;
 
@@ -2657,7 +2635,7 @@ const PasswordTitle = styled.h4`
   text-transform: uppercase;
   letter-spacing: 0.15em;
   opacity: 0.95;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 950;
 `;
 
@@ -2671,7 +2649,7 @@ const PasswordLabel = styled.div`
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
   margin-bottom: 6px;
 `;
@@ -2688,7 +2666,7 @@ const PasswordActions = styled.div`
 const PasswordError = styled.div`
   margin-right: auto;
   font-size: 13px;
-  color: #ffb4b4;
+  color: var(--kc-danger);
   font-weight: 800;
 `;
 
@@ -2708,17 +2686,7 @@ const ModalCard = styled.div`
   border-radius: 28px;
   overflow: hidden;
   border: 1px solid rgba(214, 182, 159, 0.18);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.07),
-      rgba(255, 255, 255, 0.035)
-    ),
-    linear-gradient(
-      145deg,
-      ${({ $t }) => $t.colors.brown} 0%,
-      ${({ $t }) => $t.colors.cocoa} 100%
-    );
+  background: var(--kc-panel-gradient);
   box-shadow: ${({ $t }) => $t.shadow.hard};
 `;
 
@@ -2734,14 +2702,14 @@ const ModalTitle = styled.h3`
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.15em;
-  color: ${({ $t }) => $t.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 950;
 `;
 
 const ModalClose = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.18);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: 999px;
   width: 38px;
   height: 38px;
@@ -2755,7 +2723,7 @@ const ModalClose = styled.button`
 const ModalSub = styled.p`
   margin: 0;
   padding: 0 20px 14px;
-  color: rgba(255, 249, 242, 0.76);
+  color: var(--kc-muted);
   font-size: 13px;
 `;
 
@@ -2770,7 +2738,7 @@ const ModalActions = styled.div`
 const DangerButton = styled.button`
   border: 1px solid rgba(231, 76, 60, 0.36);
   background: rgba(231, 76, 60, 0.18);
-  color: #ffd1d1;
+  color: var(--kc-danger);
   padding: 11px 15px;
   border-radius: ${({ $t }) => $t.radius.pill};
   cursor: pointer;
@@ -2798,7 +2766,7 @@ const DeviceRow = styled.div`
   gap: 12px;
   padding: 13px;
   border-radius: 18px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
 
   @media (max-width: 620px) {
@@ -2828,7 +2796,7 @@ const DeviceTop = styled.div`
 `;
 
 const DeviceName = styled.div`
-  color: ${({ $t }) => $t.colors.white};
+  color: var(--kc-text);
   font-weight: 900;
   display: inline-flex;
   align-items: center;
@@ -2843,13 +2811,13 @@ const CurrentPill = styled.span`
   border-radius: 999px;
   font-size: 11px;
   font-weight: 950;
-  color: rgba(46, 204, 113, 1);
+  color: var(--kc-positive);
   background: rgba(46, 204, 113, 0.15);
   border: 1px solid rgba(46, 204, 113, 0.35);
 `;
 
 const DeviceMeta = styled.div`
-  color: rgba(255, 249, 242, 0.74);
+  color: var(--kc-muted);
   font-size: 12px;
   line-height: 1.4;
   word-break: break-word;
@@ -2857,8 +2825,8 @@ const DeviceMeta = styled.div`
 
 const MiniButton = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.18);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ $t }) => $t.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 10px 13px;
   border-radius: ${({ $t }) => $t.radius.pill};
   cursor: pointer;
@@ -2877,15 +2845,15 @@ const MiniButton = styled.button`
 const DeviceEmpty = styled.div`
   padding: 14px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.1);
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.85;
 `;
 
 const ModalNote = styled.div`
   padding: 0 20px 12px;
-  color: ${({ $t }) => $t.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.85;
 `;
 
@@ -2895,7 +2863,7 @@ const ModalError = styled.div`
   border-radius: 16px;
   border: 1px solid rgba(255, 0, 0, 0.22);
   background: rgba(255, 0, 0, 0.07);
-  color: #ffb4b4;
+  color: var(--kc-danger);
   font-weight: 750;
   font-size: 13px;
 `;
@@ -2904,7 +2872,7 @@ const ModalHint = styled.p`
   margin: 0;
   padding: 0 20px 20px;
   font-size: 12.5px;
-  color: rgba(255, 249, 242, 0.74);
+  color: var(--kc-muted);
   line-height: 1.5;
 `;
 

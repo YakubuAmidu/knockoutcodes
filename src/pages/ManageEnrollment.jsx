@@ -546,14 +546,8 @@ export default function ManageEnrollment() {
 
 const Page = styled.main`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 34rem
-    ),
-    linear-gradient(135deg, ${theme.colors.black}, ${theme.colors.darkBrown});
-  color: ${theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 48px 0;
 `;
 
@@ -570,12 +564,8 @@ const Hero = styled.section`
   align-items: center;
   padding: 34px;
   border-radius: ${theme.radius.xl};
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.09),
-    rgba(255, 255, 255, 0.03)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${theme.shadow.glow};
 
   @media (max-width: 760px) {
@@ -585,7 +575,7 @@ const Hero = styled.section`
 `;
 
 const Eyebrow = styled.p`
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-size: 0.78rem;
@@ -599,7 +589,7 @@ const Title = styled.h1`
 `;
 
 const HeroText = styled.p`
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--kc-muted);
   max-width: 680px;
   margin-top: 14px;
 `;
@@ -616,8 +606,8 @@ const StatsGrid = styled.section`
 `;
 
 const StatCard = styled.div`
-  background: ${theme.colors.ivory};
-  color: ${theme.colors.darkBrown};
+  background: var(--kc-panel);
+  color: var(--kc-text);
   border-radius: ${theme.radius.lg};
   padding: 22px;
   box-shadow: ${theme.shadow.soft};
@@ -628,14 +618,14 @@ const StatCard = styled.div`
   }
 
   span {
-    color: ${theme.colors.brown};
+    color: var(--kc-muted);
     font-weight: 700;
   }
 `;
 
 const Panel = styled.section`
-  background: rgba(255, 255, 255, 0.075);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   border-radius: ${theme.radius.xl};
   padding: 26px;
   margin-top: 24px;
@@ -653,7 +643,7 @@ const PanelHeader = styled.div`
 
   p {
     margin: 8px 0 0;
-    color: rgba(255, 255, 255, 0.68);
+    color: var(--kc-muted);
   }
 `;
 
@@ -673,7 +663,7 @@ const Field = styled.div`
   label {
     display: block;
     margin-bottom: 8px;
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 800;
     font-size: 0.85rem;
   }
@@ -682,11 +672,11 @@ const Field = styled.div`
   select,
   textarea {
     width: 100%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--kc-line);
     border-radius: ${theme.radius.md};
     padding: 14px 15px;
-    background: rgba(0, 0, 0, 0.34);
-    color: ${theme.colors.white};
+    background: var(--kc-inset);
+    color: var(--kc-text);
     outline: none;
   }
 
@@ -704,11 +694,11 @@ const Toolbar = styled.div`
 
   input,
   select {
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--kc-line);
     border-radius: ${theme.radius.md};
     padding: 14px 15px;
-    background: rgba(0, 0, 0, 0.34);
-    color: ${theme.colors.white};
+    background: var(--kc-inset);
+    color: var(--kc-text);
     outline: none;
   }
 
@@ -745,9 +735,9 @@ const RefreshButton = styled(PrimaryButton)`
 `;
 
 const GhostButton = styled(ButtonBase)`
-  background: rgba(255, 255, 255, 0.08);
-  color: ${theme.colors.white};
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--kc-hover);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
 `;
 
 const SmallButton = styled(GhostButton)`
@@ -756,7 +746,7 @@ const SmallButton = styled(GhostButton)`
 
 const DangerButton = styled(SmallButton)`
   background: rgba(255, 70, 70, 0.14);
-  color: #ffd5d5;
+  color: var(--kc-danger);
 `;
 
 const Actions = styled.div`
@@ -790,18 +780,18 @@ const TableWrap = styled.div`
   td {
     text-align: left;
     padding: 16px 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    border-bottom: 1px solid var(--kc-line);
   }
 
   th {
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
   td {
-    color: rgba(255, 255, 255, 0.84);
+    color: var(--kc-muted);
   }
 `;
 
@@ -827,5 +817,5 @@ const RowActions = styled.div`
 `;
 
 const Muted = styled.p`
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--kc-muted);
 `;

@@ -430,14 +430,8 @@ export default function ManageRevenue() {
 const Page = styled.main`
   min-height: 100vh;
   padding: 34px 20px 54px;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.2),
-      transparent 38%
-    ),
-    radial-gradient(circle at bottom right, rgba(90, 56, 37, 0.32), #050302 58%);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Shell = styled.div`
@@ -451,12 +445,8 @@ const Shell = styled.div`
 const Hero = styled.header`
   padding: 26px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(0, 0, 0, 0.72)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   display: flex;
   justify-content: space-between;
@@ -466,7 +456,7 @@ const Hero = styled.header`
 
 const Kicker = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -482,7 +472,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   max-width: 760px;
   margin: 12px 0 0;
-  color: rgba(255, 249, 242, 0.74);
+  color: var(--kc-muted);
   line-height: 1.7;
 `;
 
@@ -506,13 +496,13 @@ const StatsGrid = styled.section`
 const StatCard = styled.article`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.44);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
 const StatLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -526,7 +516,7 @@ const StatValue = styled.div`
 
 const StatNote = styled.div`
   margin-top: 4px;
-  color: rgba(255, 249, 242, 0.62);
+  color: var(--kc-muted);
   font-size: 12px;
 `;
 
@@ -543,13 +533,8 @@ const Layout = styled.section`
 const Panel = styled.section`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: linear-gradient(
-    145deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.darkBrown},
-    #050303
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
@@ -569,7 +554,7 @@ const PanelTitle = styled.h2`
 
 const PanelHint = styled.p`
   margin: 6px 0 0;
-  color: rgba(255, 249, 242, 0.62);
+  color: var(--kc-muted);
   font-size: 12px;
 `;
 
@@ -584,23 +569,23 @@ const Input = styled.input`
   flex: 1 1 260px;
   padding: 11px 13px;
   border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const Select = styled.select`
   padding: 11px 13px;
   border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.5);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const Table = styled.div`
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--kc-line);
 `;
 
 const TableHead = styled.div`
@@ -632,7 +617,7 @@ const TableRow = styled.button`
   gap: 10px;
   padding: 13px 12px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--kc-line);
   background: ${({ $selected }) =>
     $selected ? "rgba(214,182,159,0.16)" : "transparent"};
 
@@ -651,7 +636,7 @@ const Mono = styled.span`
 `;
 
 const Status = styled.span`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-transform: uppercase;
   font-size: 11px;
   font-weight: 900;
@@ -663,7 +648,7 @@ const TypeBadge = styled.span`
   border-radius: ${({ theme }) => theme.radius.pill};
   background: rgba(214, 182, 159, 0.14);
   border: 1px solid rgba(214, 182, 159, 0.28);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-transform: uppercase;
   font-size: 10px;
   font-weight: 900;
@@ -671,18 +656,18 @@ const TypeBadge = styled.span`
 `;
 
 const Muted = styled.span`
-  color: rgba(255, 249, 242, 0.62);
+  color: var(--kc-muted);
 `;
 
 const Empty = styled.div`
   padding: 22px;
   text-align: center;
-  color: rgba(255, 249, 242, 0.64);
+  color: var(--kc-muted);
 `;
 
 const ErrorText = styled.div`
   margin-top: 12px;
-  color: #ffb4b4;
+  color: var(--kc-danger);
 `;
 
 const DetailGrid = styled.div`
@@ -698,8 +683,8 @@ const DetailGrid = styled.div`
 const DetailCard = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const DetailFull = styled(DetailCard)`
@@ -708,7 +693,7 @@ const DetailFull = styled(DetailCard)`
 
 const Label = styled.div`
   margin-bottom: 5px;
-  color: rgba(255, 249, 242, 0.54);
+  color: var(--kc-muted);
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -725,9 +710,9 @@ const Textarea = styled.textarea`
   box-sizing: border-box;
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  color: ${({ theme }) => theme.colors.white};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;
 
 const ButtonRow = styled.div`
@@ -749,10 +734,10 @@ const PrimaryButton = styled.button`
 
 const DangerButton = styled(PrimaryButton)`
   background: linear-gradient(135deg, #ff5252, #8f1111);
-  color: white;
+  color: var(--kc-text);
 `;
 
 const GhostButton = styled(PrimaryButton)`
-  background: rgba(0, 0, 0, 0.55);
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-inset);
+  color: var(--kc-text);
 `;

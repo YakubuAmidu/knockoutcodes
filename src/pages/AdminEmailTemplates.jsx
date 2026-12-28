@@ -887,19 +887,8 @@ export default AdminEmailTemplate;
 const PageShell = styled.main`
   min-height: 100vh;
   padding: 2rem;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at bottom right,
-      rgba(90, 56, 37, 0.45),
-      transparent 30%
-    ),
-    #1b0d07;
-  color: #ffffff;
+  background: var(--kc-page);
+  color: var(--kc-text);
 
   @media (max-width: 650px) {
     padding: 1rem;
@@ -907,14 +896,8 @@ const PageShell = styled.main`
 `;
 
 const Hero = styled.section`
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.08),
-      rgba(255, 255, 255, 0.03)
-    ),
-    #3d261a;
+  border: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient);
   border-radius: 30px;
   padding: 2rem;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
@@ -926,7 +909,7 @@ const HeroBadge = styled.div`
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
   background: rgba(214, 182, 159, 0.16);
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -946,7 +929,7 @@ const HeroGrid = styled.div`
 
 const Eyebrow = styled.p`
   margin: 0 0 0.5rem;
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-weight: 800;
   text-transform: uppercase;
 `;
@@ -961,7 +944,7 @@ const Title = styled.h1`
 
 const Subtitle = styled.p`
   max-width: 720px;
-  color: #fff9f2;
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 1.05rem;
   line-height: 1.7;
@@ -980,17 +963,17 @@ const HeroStats = styled.div`
 const StatBox = styled.div`
   padding: 1rem;
   border-radius: 22px;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 
   strong {
     display: block;
     font-size: 2rem;
-    color: #d6b69f;
+    color: var(--kc-accent);
   }
 
   span {
-    color: #fff9f2;
+    color: var(--kc-text);
     opacity: 0.76;
     font-size: 0.86rem;
   }
@@ -1009,8 +992,8 @@ const ContentGrid = styled.section`
 const EditorCard = styled.article`
   border-radius: 30px;
   padding: 1.35rem;
-  background: rgba(61, 38, 26, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const ListCard = styled(EditorCard)``;
@@ -1035,7 +1018,7 @@ const SectionTitle = styled.h2`
 
 const SectionText = styled.p`
   margin: 0.35rem 0 0;
-  color: #fff9f2;
+  color: var(--kc-text);
   opacity: 0.75;
   line-height: 1.55;
 `;
@@ -1051,7 +1034,7 @@ const FieldGroup = styled.label`
 `;
 
 const Label = styled.span`
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-size: 0.82rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -1108,7 +1091,7 @@ const TextArea = styled.textarea`
 `;
 
 const Counter = styled.small`
-  color: rgba(255, 249, 242, 0.55);
+  color: var(--kc-muted);
   text-align: right;
 `;
 
@@ -1167,9 +1150,9 @@ const GhostButton = styled.button`
   white-space: nowrap;
   padding: 0.75rem 1rem;
   border-radius: 999px;
-  color: #fff9f2;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.18);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
   font-weight: 850;
   cursor: pointer;
 
@@ -1190,14 +1173,8 @@ const TemplateList = styled.div`
 const TemplateItem = styled.article`
   padding: 1rem;
   border-radius: 22px;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.06),
-      rgba(255, 255, 255, 0.025)
-    ),
-    rgba(0, 0, 0, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
 `;
 
 const TemplateTop = styled.div`
@@ -1213,13 +1190,13 @@ const TemplateName = styled.h3`
 
 const TemplateSubject = styled.p`
   margin: 0.3rem 0 0;
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-size: 0.9rem;
   font-weight: 800;
 `;
 
 const TemplateHeadline = styled.p`
-  color: #fff9f2;
+  color: var(--kc-text);
   opacity: 0.82;
   line-height: 1.55;
 `;
@@ -1249,7 +1226,7 @@ const TemplateMeta = styled.div`
     padding: 0.42rem 0.65rem;
     border-radius: 999px;
     background: rgba(214, 182, 159, 0.12);
-    color: #d6b69f;
+    color: var(--kc-accent);
     font-size: 0.78rem;
     font-weight: 850;
     text-transform: capitalize;
@@ -1288,20 +1265,20 @@ const SmallButton = styled.button`
 
 const DangerButton = styled(SmallButton)`
   background: rgba(255, 75, 75, 0.16);
-  color: #ffb8b8;
+  color: var(--kc-danger);
   border: 1px solid rgba(255, 75, 75, 0.3);
 `;
 
 const LoadingCard = styled.div`
   padding: 1.2rem;
   border-radius: 22px;
-  background: rgba(0, 0, 0, 0.22);
-  color: #d6b69f;
+  background: var(--kc-inset);
+  color: var(--kc-accent);
   font-weight: 900;
 `;
 
 const EmptyState = styled(LoadingCard)`
-  color: #fff9f2;
+  color: var(--kc-text);
 `;
 
 const Pagination = styled.div`
@@ -1311,8 +1288,8 @@ const Pagination = styled.div`
   justify-content: space-between;
   gap: 1rem;
   align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff9f2;
+  border-top: 1px solid var(--kc-line);
+  color: var(--kc-text);
 
   @media (max-width: 700px) {
     flex-direction: column;
@@ -1344,8 +1321,8 @@ const ModalCard = styled.div`
   max-height: 90vh;
   overflow: auto;
   border-radius: 30px;
-  background: #3d261a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
   padding: 1.25rem;
 `;
@@ -1355,7 +1332,7 @@ const ConfirmCard = styled(ModalCard)`
 `;
 
 const ModalHeader = styled(SectionHeader)`
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--kc-line);
   padding-bottom: 1rem;
 `;
 

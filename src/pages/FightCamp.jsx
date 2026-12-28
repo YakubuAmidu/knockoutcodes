@@ -333,16 +333,12 @@ export default function FightCamp() {
 
 const Page = styled.main`
   min-height: 100vh;
-  background: ${({ theme }) =>
-    `linear-gradient(180deg,
-      ${theme.colors.black} 0%,
-      ${theme.colors.darkBrown} 30%,
-      ${theme.colors.cocoa} 70%,
-      ${theme.colors.black} 100%)`};
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const HeroSection = styled.section`
+  color: #fff9f2;
   position: relative;
   overflow: hidden;
   min-height: 92vh;
@@ -448,7 +444,7 @@ const Section = styled.section`
 `;
 
 const DarkSection = styled(Section)`
-  background: rgba(0, 0, 0, 0.24);
+  background: var(--kc-panel);
 `;
 
 const Container = styled.div`
@@ -461,7 +457,7 @@ const SectionKicker = styled.div`
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const SectionTitle = styled.h2`
@@ -489,8 +485,8 @@ const LevelGrid = styled.div`
 const LevelCard = styled(motion.div)`
   padding: 28px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   backdrop-filter: blur(14px);
 `;
 
@@ -499,7 +495,7 @@ const LevelTop = styled.div`
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const LevelTitle = styled.h3`
@@ -517,12 +513,8 @@ const LevelText = styled.p`
 const FreeCard = styled(motion.div)`
   padding: 38px;
   border-radius: 32px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0.03)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
 `;
 
 const FreeTitle = styled.h3`
@@ -559,8 +551,8 @@ const PremiumGrid = styled.div`
 const PremiumCard = styled(motion.div)`
   padding: 28px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const PremiumTitle = styled.h3`
@@ -574,7 +566,7 @@ const PremiumText = styled.p`
 `;
 
 const SmallCTA = styled(Link)`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-decoration: none;
   font-weight: 900;
 `;
@@ -597,8 +589,8 @@ const StatsSection = styled.section`
 const StatCard = styled(motion.div)`
   padding: 28px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   text-align: center;
 `;
 
@@ -606,7 +598,7 @@ const StatNumber = styled.div`
   font-size: clamp(38px, 5vw, 62px);
   font-weight: 950;
   margin-bottom: 10px;
-  background: linear-gradient(90deg, #fff9f2, #d6b69f, #ffd700);
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -626,7 +618,7 @@ const ProblemKicker = styled.div`
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const ProblemTitle = styled.h2`
@@ -660,8 +652,8 @@ const TestimonialGrid = styled.div`
 const TestimonialCard = styled(motion.div)`
   padding: 28px;
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-hover);
+  border: 1px solid var(--kc-line);
 `;
 
 const Quote = styled.p`
@@ -673,7 +665,7 @@ const Quote = styled.p`
 const FighterName = styled.div`
   font-size: 14px;
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const FinalCTASection = styled.section`
@@ -683,12 +675,8 @@ const FinalCTASection = styled.section`
 const FinalCard = styled.div`
   padding: clamp(38px, 5vw, 70px);
   border-radius: 36px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0.03)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   text-align: center;
 `;
 

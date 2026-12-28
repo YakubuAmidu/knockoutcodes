@@ -185,22 +185,22 @@ function AdminEmailAnalytics() {
                     <LineChart data={chartData}>
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.08)"
+                        stroke="var(--kc-line)"
                       />
                       <XAxis
                         dataKey="name"
-                        stroke="#D6B69F"
+                        stroke="var(--kc-muted)"
                         tick={{ fontSize: 12 }}
                       />
-                      <YAxis stroke="#D6B69F" allowDecimals={false} />
+                      <YAxis stroke="var(--kc-muted)" allowDecimals={false} />
                       <Tooltip
                         contentStyle={{
-                          background: "#1a0f0a",
-                          border: "1px solid rgba(255,255,255,0.1)",
+                          background: "var(--kc-panel)",
+                          border: "1px solid var(--kc-line)",
                           borderRadius: "10px",
-                          color: "#FFF9F2",
+                          color: "var(--kc-text)",
                         }}
-                        labelStyle={{ color: "#FFF9F2" }}
+                        labelStyle={{ color: "var(--kc-text)" }}
                       />
                       <Legend />
                       <Line
@@ -308,19 +308,8 @@ export default AdminEmailAnalytics;
 
 const Page = styled.main`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at top right,
-      rgba(90, 56, 37, 0.2),
-      transparent 30%
-    ),
-    ${({ theme }) => theme.colors.black};
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   padding: 3rem 1.5rem;
 `;
 
@@ -332,8 +321,8 @@ const Shell = styled.div`
 const Hero = styled.section`
   padding: clamp(2rem, 5vw, 3.5rem);
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -377,7 +366,7 @@ const ActionButton = styled.button`
 `;
 
 const Kicker = styled.p`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   letter-spacing: 0.18em;
   font-weight: 900;
   font-size: 0.78rem;
@@ -388,13 +377,13 @@ const Title = styled.h1`
   font-size: clamp(2.2rem, 5vw, 4.8rem);
   line-height: 0.95;
   margin: 0;
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
   max-width: 900px;
 `;
 
 const Text = styled.p`
   max-width: 780px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 1.05rem;
   line-height: 1.8;
   margin: 1.25rem 0 0;
@@ -404,9 +393,9 @@ const StateCard = styled.div`
   margin-top: 1.5rem;
   padding: 1.35rem;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-accent);
 `;
 
 const CardsGrid = styled.div`
@@ -419,14 +408,14 @@ const CardsGrid = styled.div`
 const StatCard = styled.div`
   padding: 1.5rem;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   backdrop-filter: blur(12px);
 `;
 
 const StatTitle = styled.p`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.78rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -436,7 +425,7 @@ const StatTitle = styled.p`
 
 const StatValue = styled.h2`
   font-size: 2rem;
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
   margin: 0.6rem 0 0;
 `;
 
@@ -444,8 +433,8 @@ const ChartWrapper = styled.section`
   margin-top: 2rem;
   padding: 1.5rem;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
@@ -453,8 +442,8 @@ const TableWrapper = styled.section`
   margin-top: 2rem;
   padding: 1.5rem;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
@@ -467,13 +456,13 @@ const SectionHeader = styled.div`
 
   h3 {
     margin: 0;
-    color: ${({ theme }) => theme.colors.white};
+    color: var(--kc-text);
     font-size: 1.15rem;
   }
 
   p {
     margin: 0.35rem 0 0;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 0.9rem;
   }
 `;
@@ -493,15 +482,15 @@ const Table = styled.table`
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     padding: 0.9rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--kc-line);
   }
 
   td {
     padding: 1rem 0.9rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    color: ${({ theme }) => theme.colors.ivory};
+    border-bottom: 1px solid var(--kc-line);
+    color: var(--kc-text);
     font-size: 0.9rem;
     vertical-align: middle;
   }
@@ -511,18 +500,18 @@ const Table = styled.table`
   }
 
   tbody tr:hover {
-    background: rgba(255, 255, 255, 0.035);
+    background: var(--kc-hover);
   }
 `;
 
 const CampaignName = styled.div`
   font-weight: 900;
-  color: ${({ theme }) => theme.colors.white};
+  color: var(--kc-text);
 `;
 
 const CampaignSubject = styled.div`
   margin-top: 0.25rem;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.78rem;
   max-width: 340px;
   white-space: nowrap;
@@ -556,7 +545,7 @@ const StatusBadge = styled.span`
     }
   }};
 
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const TableButton = styled.button`
@@ -564,7 +553,7 @@ const TableButton = styled.button`
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 0.55rem 0.9rem;
   background: rgba(214, 182, 159, 0.12);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 900;
   cursor: pointer;
   transition:
@@ -585,6 +574,6 @@ const TableButton = styled.button`
 const EmptyBox = styled.div`
   padding: 1.2rem;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(255, 255, 255, 0.04);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--kc-hover);
+  color: var(--kc-accent);
 `;

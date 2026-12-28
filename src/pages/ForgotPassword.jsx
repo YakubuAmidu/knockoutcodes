@@ -158,23 +158,7 @@ const Wrap = styled.section`
   overflow: hidden;
   padding: 52px 24px;
 
-  background:
-    radial-gradient(
-      900px 500px at 8% 0%,
-      rgba(214, 182, 159, 0.22),
-      transparent 58%
-    ),
-    radial-gradient(
-      720px 420px at 95% 8%,
-      rgba(255, 249, 242, 0.12),
-      transparent 62%
-    ),
-    linear-gradient(
-      145deg,
-      ${({ theme }) => theme.colors.black} 0%,
-      ${({ theme }) => theme.colors.darkBrown} 42%,
-      ${({ theme }) => theme.colors.cocoa} 100%
-    );
+  background: var(--kc-page);
 
   @media (max-width: 680px) {
     padding: 34px 16px;
@@ -216,14 +200,7 @@ const HeroPanel = styled.aside`
   flex-direction: column;
   justify-content: flex-end;
 
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.82)),
-    radial-gradient(
-      circle at 20% 10%,
-      rgba(214, 182, 159, 0.28),
-      transparent 42%
-    ),
-    linear-gradient(135deg, rgba(90, 56, 37, 0.78), rgba(0, 0, 0, 0.92));
+  background: var(--kc-panel-gradient);
 
   border: 1px solid rgba(214, 182, 159, 0.2);
   box-shadow: ${({ theme }) => theme.shadow.hard};
@@ -236,7 +213,7 @@ const HeroPanel = styled.aside`
     font-size: 8rem;
     font-weight: 950;
     letter-spacing: -0.08em;
-    color: rgba(255, 255, 255, 0.035);
+    color: var(--kc-muted);
   }
 
   @media (max-width: 560px) {
@@ -250,8 +227,8 @@ const Kicker = styled.div`
   padding: 8px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
   border: 1px solid rgba(214, 182, 159, 0.34);
-  background: rgba(0, 0, 0, 0.26);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--kc-inset);
+  color: var(--kc-accent);
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -260,7 +237,7 @@ const Kicker = styled.div`
 
 const HeroTitle = styled.h1`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: clamp(2rem, 5vw, 4.15rem);
   line-height: 0.95;
   letter-spacing: -0.06em;
@@ -269,7 +246,7 @@ const HeroTitle = styled.h1`
 const HeroText = styled.p`
   max-width: 620px;
   margin: 18px 0 0;
-  color: rgba(255, 249, 242, 0.74);
+  color: var(--kc-muted);
   font-size: 1rem;
   line-height: 1.75;
 `;
@@ -285,8 +262,8 @@ const SecurityList = styled.ul`
     padding: 13px 14px;
     border-radius: ${({ theme }) => theme.radius.lg};
     border: 1px solid rgba(214, 182, 159, 0.14);
-    background: rgba(0, 0, 0, 0.28);
-    color: rgba(255, 249, 242, 0.78);
+    background: var(--kc-inset);
+    color: var(--kc-muted);
     font-weight: 800;
   }
 `;
@@ -296,11 +273,7 @@ const Card = styled.div`
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.xl};
   border: 1px solid rgba(214, 182, 159, 0.18);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0.035)
-  );
+  background: var(--kc-panel-gradient);
   backdrop-filter: blur(18px);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
@@ -311,14 +284,8 @@ const Form = styled.form`
   min-height: 100%;
   padding: 30px;
   border-radius: calc(${({ theme }) => theme.radius.xl} - 8px);
-  background:
-    radial-gradient(
-      circle at 0% 0%,
-      rgba(214, 182, 159, 0.16),
-      transparent 34%
-    ),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.52), rgba(0, 0, 0, 0.28));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
 
   @media (max-width: 520px) {
     padding: 22px;
@@ -336,7 +303,7 @@ const MiniBadge = styled.span`
   border-radius: ${({ theme }) => theme.radius.pill};
   border: 1px solid rgba(214, 182, 159, 0.3);
   background: rgba(214, 182, 159, 0.1);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.68rem;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -349,11 +316,7 @@ const Title = styled.h1`
   letter-spacing: -0.06em;
   font-weight: 950;
   line-height: 0.95;
-  background: linear-gradient(
-    90deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   color: transparent;
 `;
@@ -362,7 +325,7 @@ const Text = styled.p`
   margin: 0 0 4px;
   font-size: 0.92rem;
   line-height: 1.65;
-  color: rgba(255, 249, 242, 0.72);
+  color: var(--kc-muted);
 `;
 
 const Field = styled.div`
@@ -374,16 +337,16 @@ const Field = styled.div`
     font-weight: 850;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(255, 249, 242, 0.82);
+    color: var(--kc-muted);
   }
 
   input {
     width: 100%;
     height: 52px;
     border-radius: ${({ theme }) => theme.radius.md};
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    background: rgba(0, 0, 0, 0.34);
-    color: ${({ theme }) => theme.colors.ivory};
+    border: 1px solid var(--kc-line);
+    background: var(--kc-inset);
+    color: var(--kc-text);
     padding: 0 14px;
     outline: none;
 
@@ -401,7 +364,7 @@ const Field = styled.div`
 const Button = styled.button`
   height: 54px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--kc-line);
   background: radial-gradient(
     120% 160% at 10% 0%,
     ${({ theme }) => theme.colors.ivory},
@@ -423,7 +386,7 @@ const Button = styled.button`
 const ErrorBox = styled.div`
   background: rgba(255, 74, 74, 0.12);
   border: 1px solid rgba(255, 74, 74, 0.35);
-  color: #ffdede;
+  color: var(--kc-accent);
   padding: 11px 12px;
   border-radius: ${({ theme }) => theme.radius.md};
   font-size: 14px;
@@ -434,7 +397,7 @@ const SuccessBox = styled.div`
   gap: 5px;
   background: rgba(67, 255, 161, 0.1);
   border: 1px solid rgba(67, 255, 161, 0.28);
-  color: #d9ffe9;
+  color: var(--kc-positive);
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.md};
 
@@ -444,7 +407,7 @@ const SuccessBox = styled.div`
 
   span,
   small {
-    color: rgba(255, 255, 255, 0.76);
+    color: var(--kc-muted);
     line-height: 1.5;
   }
 `;
@@ -453,11 +416,11 @@ const Meta = styled.div`
   display: flex;
   gap: 10px;
   justify-content: center;
-  color: rgba(255, 249, 242, 0.76);
+  color: var(--kc-muted);
 `;
 
 const StyledLink = styled(Link)`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-decoration: none;
   font-weight: 850;
 
@@ -471,5 +434,5 @@ const Hint = styled.p`
   text-align: center;
   font-size: 0.76rem;
   line-height: 1.6;
-  color: rgba(255, 249, 242, 0.58);
+  color: var(--kc-muted);
 `;

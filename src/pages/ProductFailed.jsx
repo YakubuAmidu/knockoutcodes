@@ -83,19 +83,8 @@ const Page = styled.main`
   min-height: 100vh;
   overflow: hidden;
   padding: 104px 18px 86px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 10%,
-      rgba(214, 182, 159, 0.2),
-      transparent 38%
-    ),
-    radial-gradient(circle at 80% 18%, rgba(90, 56, 37, 0.34), transparent 42%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      ${({ theme }) => theme.colors.black} 82%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const GlowOne = styled.div`
@@ -135,9 +124,9 @@ const Badge = styled.div`
   gap: 10px;
   padding: 10px 13px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.36);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.26);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -157,13 +146,13 @@ const Title = styled.h1`
   font-size: clamp(38px, 6vw, 82px);
   line-height: 0.92;
   letter-spacing: -0.065em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Subtitle = styled.p`
   margin: 0 auto;
   max-width: 650px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.86;
   line-height: 1.75;
 `;
@@ -172,14 +161,8 @@ const Card = styled.div`
   margin-top: 26px;
   padding: 24px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.075),
-      rgba(255, 255, 255, 0.035)
-    ),
-    rgba(0, 0, 0, 0.24);
-  border: 1px solid rgba(255, 249, 242, 0.13);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   backdrop-filter: blur(18px);
 `;
@@ -191,23 +174,23 @@ const Icon = styled.div`
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.28);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 34px;
   font-weight: 950;
 `;
 
 const CardTitle = styled.h2`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: clamp(22px, 3vw, 34px);
 `;
 
 const CardText = styled.p`
   margin: 0 auto;
   max-width: 58ch;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.82;
   line-height: 1.65;
 `;
@@ -250,9 +233,9 @@ const GhostLink = styled(Link)`
   align-items: center;
   justify-content: center;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   text-decoration: none;
   font-weight: 950;
-  border: 1px solid rgba(255, 249, 242, 0.14);
+  border: 1px solid var(--kc-line);
 `;

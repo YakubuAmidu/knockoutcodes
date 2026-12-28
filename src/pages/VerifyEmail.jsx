@@ -86,14 +86,8 @@ const Page = styled.main`
   display: grid;
   place-items: center;
   padding: 30px;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 34%
-    ),
-    linear-gradient(135deg, #000000 0%, #2f1b12 50%, #000000 100%);
-  color: #ffffff;
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Card = styled.section`
@@ -101,13 +95,7 @@ const Card = styled.section`
   text-align: center;
   border-radius: 28px;
   padding: 42px 30px;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.09),
-      rgba(214, 182, 159, 0.06)
-    ),
-    rgba(61, 38, 26, 0.82);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.22);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.08),
@@ -116,7 +104,7 @@ const Card = styled.section`
 
 const Eyebrow = styled.p`
   margin: 0 0 18px;
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-size: 0.78rem;
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -131,8 +119,8 @@ const Icon = styled.div`
   place-items: center;
   border-radius: 50%;
   background: ${({ $status }) =>
-    $status === "success" ? "#d6b69f" : "rgba(255,255,255,0.08)"};
-  color: ${({ $status }) => ($status === "success" ? "#2f1b12" : "#fff9f2")};
+    $status === "success" ? "#d6b69f" : "var(--kc-hover)"};
+  color: ${({ $status }) => ($status === "success" ? "#2f1b12" : "var(--kc-text)")};
   border: 1px solid rgba(214, 182, 159, 0.28);
   font-size: 2.4rem;
   font-weight: 900;
@@ -147,7 +135,7 @@ const Title = styled.h1`
 const Text = styled.p`
   max-width: 440px;
   margin: 18px auto 0;
-  color: rgba(255, 249, 242, 0.78);
+  color: var(--kc-muted);
   line-height: 1.7;
 `;
 
@@ -165,6 +153,6 @@ const ButtonLink = styled(Link)`
 
 const LoadingText = styled.p`
   margin-top: 26px;
-  color: #d6b69f;
+  color: var(--kc-accent);
   font-weight: 800;
 `;

@@ -261,25 +261,9 @@ const Page = styled.section`
   position: relative;
   min-height: 100dvh;
   overflow: hidden;
-  color: ${theme.colors.white};
+  color: var(--kc-text);
   padding: 7rem 2rem;
-  background:
-    radial-gradient(
-      circle at 18% 10%,
-      rgba(214, 182, 159, 0.24),
-      transparent 34%
-    ),
-    radial-gradient(
-      circle at 86% 18%,
-      rgba(255, 249, 242, 0.12),
-      transparent 28%
-    ),
-    linear-gradient(
-      135deg,
-      ${theme.colors.black} 0%,
-      ${theme.colors.darkBrown} 55%,
-      ${theme.colors.black} 100%
-    );
+  background: var(--kc-page);
 `;
 
 const LuxuryGlowOne = styled.div`
@@ -321,9 +305,9 @@ const Badge = styled.div`
   margin-bottom: 1.1rem;
   padding: 0.72rem 1rem;
   border-radius: ${theme.radius.pill};
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: ${theme.colors.lightBrown};
+  background: var(--kc-hover);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-accent);
   font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.16em;
@@ -335,20 +319,20 @@ const Hook = styled.h1`
   font-size: clamp(2.4rem, 6vw, 5.6rem);
   line-height: 0.92;
   letter-spacing: -0.065em;
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 950;
-  text-shadow: 0 26px 70px rgba(0, 0, 0, 0.52);
+  text-shadow: none;
 
   span {
     display: block;
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
 const Sub = styled.p`
   max-width: 760px;
   margin: 1.35rem 0 2.3rem;
-  color: rgba(255, 249, 242, 0.78);
+  color: var(--kc-muted);
   font-size: clamp(1rem, 1.4vw, 1.15rem);
   line-height: 1.75;
 `;
@@ -359,7 +343,7 @@ const FormShell = styled.div`
 
 const Status = styled.p`
   margin: 0 0 1rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 800;
 `;
 
@@ -413,15 +397,9 @@ const Card = styled.article`
   flex: 0 0 clamp(290px, 31vw, 405px);
   overflow: hidden;
   border-radius: ${theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 249, 242, 0.12),
-      rgba(255, 255, 255, 0.035)
-    ),
-    ${theme.colors.cocoa};
-  color: ${theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: var(--kc-panel-gradient);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   box-shadow: ${theme.shadow.glow};
   transform: translateZ(0);
   transition: 500ms ease;
@@ -525,7 +503,7 @@ const ClientInfo = styled.div`
 
 const Name = styled.h3`
   margin: 0 0 0.25rem;
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 1.08rem;
   font-weight: 950;
   letter-spacing: -0.025em;
@@ -533,7 +511,7 @@ const Name = styled.h3`
 
 const Verified = styled.p`
   margin: 0;
-  color: rgba(255, 249, 242, 0.58);
+  color: var(--kc-muted);
   font-size: 0.78rem;
   font-weight: 750;
 `;
@@ -545,12 +523,12 @@ const Rating = styled.div`
   align-items: center;
   padding: 0.46rem 0.62rem;
   border-radius: ${theme.radius.pill};
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-hover);
+  border: 1px solid var(--kc-line);
 `;
 
 const Star = styled.i`
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.9rem;
   line-height: 1;
 `;
@@ -560,7 +538,7 @@ const Quote = styled.p`
   margin: 0;
   font-size: 0.98rem;
   line-height: 1.65;
-  color: rgba(255, 249, 242, 0.88);
+  color: var(--kc-muted);
 `;
 
 const FooterRow = styled.div`
@@ -570,11 +548,11 @@ const FooterRow = styled.div`
   gap: 1rem;
   margin-top: 1.15rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--kc-line);
 `;
 
 const SmallBadge = styled.span`
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.73rem;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -582,7 +560,7 @@ const SmallBadge = styled.span`
 `;
 
 const Score = styled.span`
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 0.82rem;
   font-weight: 900;
 `;
@@ -591,18 +569,12 @@ const LoginPrompt = styled.div`
   margin: 0 0 2.5rem;
   padding: 1.6rem;
   border-radius: ${theme.radius.xl};
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 249, 242, 0.11),
-      rgba(255, 255, 255, 0.025)
-    ),
-    rgba(0, 0, 0, 0.48);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.24);
   box-shadow: ${theme.shadow.glow};
 
   span {
-    color: ${theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 0.75rem;
     font-weight: 900;
     letter-spacing: 0.16em;
@@ -610,7 +582,7 @@ const LoginPrompt = styled.div`
 
   h2 {
     margin: 0.55rem 0;
-    color: ${theme.colors.ivory};
+    color: var(--kc-text);
     font-size: clamp(1.5rem, 3vw, 2.4rem);
     line-height: 1;
   }
@@ -618,7 +590,7 @@ const LoginPrompt = styled.div`
   p {
     max-width: 720px;
     margin: 0 0 1.2rem;
-    color: rgba(255, 249, 242, 0.72);
+    color: var(--kc-muted);
     line-height: 1.7;
   }
 
@@ -629,7 +601,7 @@ const LoginPrompt = styled.div`
     border-radius: ${theme.radius.pill};
     padding: 0.95rem 1.25rem;
     background: ${theme.colors.lightBrown};
-    color: ${theme.colors.black};
+    color: var(--kc-text);
     font-weight: 950;
     transition: 250ms ease;
   }

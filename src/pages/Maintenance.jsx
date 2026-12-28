@@ -80,20 +80,9 @@ const Page = styled.main`
   display: grid;
   place-items: center;
   padding: 24px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 85% 20%, rgba(90, 56, 37, 0.4), transparent 40%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
+  background: var(--kc-page);
 `;
 
 const Card = styled.section`
@@ -105,11 +94,9 @@ const Card = styled.section`
 
   text-align: center;
 
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.86), rgba(0, 0, 0, 0.7)),
-    radial-gradient(circle at top, rgba(214, 182, 159, 0.16), transparent 38%);
+  background: var(--kc-panel-gradient);
 
-  border: 1px solid rgba(255, 249, 242, 0.13);
+  border: 1px solid var(--kc-line);
 
   box-shadow: ${({ theme }) => theme.shadow.glow};
 
@@ -149,11 +136,7 @@ const Title = styled.h1`
 
   letter-spacing: -0.07em;
 
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
 
   -webkit-background-clip: text;
   background-clip: text;
@@ -165,7 +148,7 @@ const Text = styled.p`
 
   margin: 20px auto 0;
 
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   opacity: 0.82;
 
@@ -193,14 +176,14 @@ const InfoBox = styled.div`
 
   padding: 14px;
 
-  background: rgba(0, 0, 0, 0.34);
+  background: var(--kc-inset);
 
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   span {
     display: block;
 
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
 
     font-size: 11px;
 
@@ -216,7 +199,7 @@ const InfoBox = styled.div`
 
     margin-top: 6px;
 
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
 
     font-size: 13px;
 
@@ -235,7 +218,7 @@ const Notice = styled.div`
 
   border: 1px solid rgba(214, 182, 159, 0.18);
 
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   opacity: 0.78;
 

@@ -599,23 +599,8 @@ export default function ProductDetail() {
 const Page = styled.main`
   min-height: 100vh;
   padding: 96px 18px 90px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 8%,
-      rgba(214, 182, 159, 0.22) 0%,
-      rgba(0, 0, 0, 0) 42%
-    ),
-    radial-gradient(
-      circle at 82% 16%,
-      rgba(90, 56, 37, 0.34) 0%,
-      rgba(0, 0, 0, 0) 46%
-    ),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      #000 86%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Inner = styled.section`
@@ -641,13 +626,13 @@ const Crumbs = styled.div`
 `;
 
 const BackLink = styled(Link)`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   text-decoration: none;
   font-weight: 950;
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
 `;
 
 const CartLink = styled(Link)`
@@ -674,7 +659,7 @@ const Small = styled.div`
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.16em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Shell = styled(motion.section)`
@@ -735,9 +720,9 @@ const ImageBadges = styled.div`
 const Pill = styled.div`
   padding: 8px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.64);
-  color: ${({ theme }) => theme.colors.lightBrown};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  color: var(--kc-accent);
+  border: 1px solid var(--kc-line);
   font-size: 12px;
   font-weight: 950;
 `;
@@ -758,10 +743,10 @@ const ThumbBtn = styled.button`
   aspect-ratio: 1 / 1;
   border-radius: ${({ theme }) => theme.radius.md};
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--kc-inset);
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214, 182, 159, 0.72)" : "rgba(255, 255, 255, 0.12)"};
+      $active ? "rgba(214, 182, 159, 0.72)" : "var(--kc-line)"};
   cursor: pointer;
 
   &:disabled {
@@ -777,7 +762,7 @@ const ThumbImg = styled.img`
 `;
 
 const ThumbFallback = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.75;
   font-weight: 950;
 `;
@@ -785,8 +770,8 @@ const ThumbFallback = styled.div`
 const Info = styled.section`
   padding: 18px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
   backdrop-filter: blur(18px);
 `;
@@ -795,9 +780,9 @@ const HookBadge = styled.div`
   display: inline-flex;
   padding: 9px 11px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.36);
-  color: ${({ theme }) => theme.colors.lightBrown};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  color: var(--kc-accent);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   font-size: 12px;
   letter-spacing: 0.13em;
@@ -810,14 +795,14 @@ const Title = styled.h1`
   letter-spacing: -0.045em;
 
   span {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
 const ProductName = styled.h2`
   margin: 0;
   font-size: 20px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const PriceRow = styled.div`
@@ -836,26 +821,26 @@ const RatingRow = styled.div`
 `;
 
 const Stars = styled.span`
-  color: #ffd97a;
+  color: var(--kc-accent);
   font-size: 17px;
   letter-spacing: 1px;
 `;
 
 const RatingText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 13px;
   font-weight: 850;
 `;
 
 const Price = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 28px;
   font-weight: 950;
 `;
 
 const Compare = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.58;
   text-decoration: line-through;
   font-weight: 850;
@@ -863,7 +848,7 @@ const Compare = styled.div`
 
 const Description = styled.p`
   margin: 12px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   line-height: 1.65;
 `;
@@ -882,12 +867,12 @@ const DetailGrid = styled.div`
 const DetailCard = styled.div`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.27);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const DetailLabel = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.1em;
@@ -896,7 +881,7 @@ const DetailLabel = styled.div`
 
 const DetailValue = styled.div`
   margin-top: 5px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-weight: 850;
 `;
 
@@ -913,7 +898,7 @@ const OptionBlock = styled.div`
 `;
 
 const Label = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.08em;
@@ -931,16 +916,16 @@ const ChipBtn = styled.button`
   border-radius: ${({ theme }) => theme.radius.pill};
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214, 182, 159, 0.7)" : "rgba(255, 255, 255, 0.14)"};
+      $active ? "rgba(214, 182, 159, 0.7)" : "var(--kc-line)"};
   background: ${({ $active }) =>
-    $active ? "rgba(214, 182, 159, 0.18)" : "rgba(0, 0, 0, 0.35)"};
-  color: ${({ theme }) => theme.colors.ivory};
+    $active ? "rgba(214, 182, 159, 0.18)" : "var(--kc-inset)"};
+  color: var(--kc-text);
   font-weight: 950;
   cursor: pointer;
 `;
 
 const Muted = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.75;
   font-size: 13px;
 `;
@@ -954,9 +939,9 @@ const QtyRow = styled.div`
 const QtyBtn = styled.button`
   height: 44px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-size: 18px;
   font-weight: 950;
   cursor: pointer;
@@ -971,9 +956,9 @@ const QtyInput = styled.input`
   height: 44px;
   text-align: center;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   outline: none;
 `;
@@ -988,9 +973,9 @@ const TagRow = styled.div`
 const Tag = styled.span`
   padding: 7px 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-size: 11px;
   font-weight: 850;
 `;
@@ -1009,7 +994,7 @@ const Actions = styled.div`
 const PrimaryBtn = styled.button`
   padding: 13px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   background: linear-gradient(
     90deg,
     rgba(214, 182, 159, 0.95),
@@ -1036,9 +1021,9 @@ const GhostButton = styled(Link)`
   grid-column: 1 / -1;
   padding: 13px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-weight: 950;
   text-decoration: none;
   text-align: center;
@@ -1063,9 +1048,9 @@ const TrustNote = styled.div`
   margin-top: 14px;
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.27);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   opacity: 0.9;
   line-height: 1.5;
 `;
@@ -1073,9 +1058,9 @@ const TrustNote = styled.div`
 const ErrorBox = styled(motion.div)`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(90, 56, 37, 0.22);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   p {
     margin: 8px 0 0;
@@ -1093,9 +1078,9 @@ const ErrorActions = styled.div`
 const RetryBtn = styled.button`
   padding: 10px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   cursor: pointer;
 `;
@@ -1103,9 +1088,9 @@ const RetryBtn = styled.button`
 const GhostLink = styled(Link)`
   padding: 10px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.25);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   text-decoration: none;
 `;
@@ -1141,7 +1126,7 @@ const ReviewSection = styled.section`
   margin-top: 18px;
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.18);
 `;
 
@@ -1150,7 +1135,7 @@ const ReviewHeader = styled.div`
 `;
 
 const ReviewEyebrow = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1159,14 +1144,14 @@ const ReviewEyebrow = styled.div`
 
 const ReviewTitle = styled.h3`
   margin: 8px 0 6px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 22px;
   line-height: 1.1;
 `;
 
 const ReviewText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   line-height: 1.55;
   font-size: 13px;

@@ -6,6 +6,10 @@ import { useToast } from "../components/Toast";
 
 const Wrap = styled.div`
   padding: 24px 18px 40px;
+
+  background: var(--kc-page);
+  color: var(--kc-text);
+  min-height: 70vh;
 `;
 
 const HeaderRow = styled.div`
@@ -24,7 +28,7 @@ const Title = styled.h1`
 
 const SubTitle = styled.p`
   font-size: 13px;
-  color: ${({ theme }) => theme.colors.lightgray || "#a7a7a7"};
+  color: var(--kc-muted);
   max-width: 520px;
 `;
 
@@ -69,10 +73,10 @@ const Grid = styled.div`
 `;
 
 const Card = styled.div`
-  background: ${({ theme }) => theme.colors.black || "#050505"};
+  background: var(--kc-panel);
   border-radius: 18px;
   padding: 18px 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--kc-line);
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
 `;
 
@@ -84,7 +88,7 @@ const CardTitle = styled.h2`
 
 const CardSub = styled.p`
   font-size: 12px;
-  color: ${({ theme }) => theme.colors.lightgray || "#b0b0b0"};
+  color: var(--kc-muted);
   margin-bottom: 14px;
 `;
 
@@ -92,13 +96,13 @@ const Table = styled.div`
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--kc-line);
 `;
 
 const THead = styled.div`
   display: grid;
   grid-template-columns: 1.2fr 0.8fr 0.9fr 0.8fr 0.9fr;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--kc-hover);
   padding: 8px 10px;
   font-size: 11px;
   font-weight: 600;
@@ -116,14 +120,14 @@ const TRow = styled.div`
   padding: 8px 10px;
   font-size: 12px;
   align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--kc-line);
   background: ${({ active }) =>
-    active ? "rgba(255, 255, 255, 0.06)" : "transparent"};
+    active ? "var(--kc-hover)" : "transparent"};
   cursor: pointer;
   transition: background 0.16s ease-out;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--kc-hover);
   }
 
   @media (max-width: 840px) {
@@ -149,14 +153,14 @@ const Tag = styled.span`
   font-size: 10px;
   padding: 3px 7px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--kc-line);
   text-transform: uppercase;
   letter-spacing: 0.09em;
 `;
 
 const Muted = styled.span`
   font-size: 11px;
-  color: ${({ theme }) => theme.colors.lightgray || "#b0b0b0"};
+  color: var(--kc-muted);
 `;
 
 const Badge = styled.span`
@@ -165,7 +169,7 @@ const Badge = styled.span`
   border-radius: 999px;
   background: ${({ theme }) =>
     theme.gradients?.brand || "linear-gradient(120deg, #C71585, #ff5bb1)"};
-  color: #ffffff;
+  color: var(--kc-text);
   font-weight: 600;
 `;
 
@@ -195,15 +199,15 @@ const Label = styled.label`
 
 const Hint = styled.span`
   font-size: 10px;
-  color: ${({ theme }) => theme.colors.lightgray || "#a5a5a5"};
+  color: var(--kc-muted);
 `;
 
 const Input = styled.input`
   padding: 8px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.9);
-  color: #ffffff;
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 13px;
   outline: none;
   width: 100%;
@@ -212,17 +216,17 @@ const Input = styled.input`
     background 0.14s ease-out;
 
   &:focus {
-    border-color: rgba(255, 255, 255, 0.38);
-    background: rgba(0, 0, 0, 0.96);
+    border-color: var(--kc-line);
+    background: var(--kc-inset);
   }
 `;
 
 const TextArea = styled.textarea`
   padding: 8px 10px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(0, 0, 0, 0.9);
-  color: #ffffff;
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 13px;
   outline: none;
   min-height: 70px;
@@ -232,8 +236,8 @@ const TextArea = styled.textarea`
     background 0.14s ease-out;
 
   &:focus {
-    border-color: rgba(255, 255, 255, 0.38);
-    background: rgba(0, 0, 0, 0.96);
+    border-color: var(--kc-line);
+    background: var(--kc-inset);
   }
 `;
 
@@ -258,9 +262,9 @@ const ActionsRow = styled.div`
 const GhostButton = styled.button`
   padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--kc-line);
   background: transparent;
-  color: #ffffff;
+  color: var(--kc-text);
   font-size: 12px;
   cursor: pointer;
   transition:
@@ -269,8 +273,8 @@ const GhostButton = styled.button`
     border-color 0.16s ease-out;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.4);
+    background: var(--kc-hover);
+    border-color: var(--kc-line);
   }
 
   &:disabled {

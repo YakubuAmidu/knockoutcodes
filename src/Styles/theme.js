@@ -153,7 +153,7 @@ export const lightTheme = {
   colors: {
     ...colors,
 
-    canvas: colors.darkBrown,
+    canvas: "#F5EDE4",
     surface: colors.ivory,
     surfaceAlt: colors.cream,
     surfaceElevated: colors.white,
@@ -162,7 +162,7 @@ export const lightTheme = {
     textSecondary: colors.brown,
     textMuted: "#765F50",
 
-    onCanvas: colors.white,
+    onCanvas: colors.darkBrown,
     accent: "#85542F",
     onAccent: colors.espresso,
 
@@ -173,6 +173,7 @@ export const lightTheme = {
 
   gradients: {
     ...gradients,
+    canvas: "radial-gradient(ellipse at top, #FFF9F2 0%, #F5EDE4 55%, #EBD9C8 100%)",
     surface: gradients.lightSurface,
   },
 };

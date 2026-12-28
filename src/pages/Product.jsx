@@ -487,23 +487,8 @@ function SkeletonCard() {
 const Page = styled.main`
   min-height: 100vh;
   padding: 96px 18px 90px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 8%,
-      rgba(214, 182, 159, 0.22) 0%,
-      rgba(0, 0, 0, 0) 40%
-    ),
-    radial-gradient(
-      circle at 82% 16%,
-      rgba(90, 56, 37, 0.34) 0%,
-      rgba(0, 0, 0, 0) 46%
-    ),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      #000 86%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Inner = styled.section`
@@ -514,9 +499,9 @@ const Inner = styled.section`
 
 const Hero = styled(motion.header)`
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-panel);
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   padding: 28px 22px;
   margin-bottom: 18px;
   backdrop-filter: blur(18px);
@@ -526,12 +511,12 @@ const Badge = styled.div`
   display: inline-flex;
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   letter-spacing: 0.14em;
   font-size: 12px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Title = styled.h1`
@@ -542,15 +527,15 @@ const Title = styled.h1`
   letter-spacing: -0.045em;
 
   span {
-    color: ${({ theme }) => theme.colors.lightBrown};
-    text-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+    color: var(--kc-accent);
+    text-shadow: none;
   }
 `;
 
 const Sub = styled.p`
   margin: 0;
   max-width: 82ch;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   line-height: 1.65;
 `;
@@ -568,12 +553,8 @@ const PrimaryAnchor = styled.a`
   justify-content: center;
   padding: 12px 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: linear-gradient(
-    90deg,
-    rgba(214, 182, 159, 0.95),
-    rgba(90, 56, 37, 0.95)
-  );
-  color: ${({ theme }) => theme.colors.black};
+  background: var(--kc-panel-gradient);
+  color: var(--kc-text);
   font-weight: 950;
   text-decoration: none;
   box-shadow: ${({ theme }) => theme.shadow.soft};
@@ -585,11 +566,11 @@ const GhostLink = styled(Link)`
   justify-content: center;
   padding: 12px 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.32);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-weight: 950;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--kc-line);
 `;
 
 const Toolbar = styled.form`
@@ -614,11 +595,11 @@ const SectionTitle = styled.h2`
 
 const Hint = styled.div`
   font-size: 13px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.86;
 
   b {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
@@ -632,25 +613,25 @@ const SearchInput = styled.input`
   min-width: min(320px, 100%);
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   outline: none;
 `;
 
 const Select = styled.select`
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   outline: none;
 `;
 
 const SearchBtn = styled.button`
   padding: 12px 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   background: linear-gradient(
     90deg,
     rgba(214, 182, 159, 0.95),
@@ -687,8 +668,8 @@ const Grid = styled.div`
 
 const Card = styled.article`
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
   overflow: hidden;
   backdrop-filter: blur(14px);
@@ -743,7 +724,7 @@ const CardBody = styled.div`
 `;
 
 const Category = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
@@ -759,7 +740,7 @@ const CardTitle = styled.h3`
 const CardDesc = styled.p`
   margin: 0 0 12px;
   min-height: 58px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.9;
   line-height: 1.45;
   font-size: 13px;
@@ -778,13 +759,13 @@ const RatingRow = styled.div`
 `;
 
 const Stars = styled.span`
-  color: #ffd97a;
+  color: var(--kc-accent);
   font-size: 14px;
   letter-spacing: 1px;
 `;
 
 const RatingText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.82;
   font-size: 12px;
   font-weight: 850;
@@ -798,13 +779,13 @@ const PriceRow = styled.div`
 `;
 
 const Price = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 20px;
   font-weight: 950;
 `;
 
 const Compare = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.58;
   text-decoration: line-through;
   font-weight: 800;
@@ -820,9 +801,9 @@ const TagRow = styled.div`
 const Tag = styled.span`
   padding: 6px 8px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-size: 11px;
   font-weight: 800;
 `;
@@ -855,9 +836,9 @@ const AddBtn = styled.button`
   align-items: center;
   padding: 11px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  color: ${({ theme }) => theme.colors.ivory};
-  background: rgba(0, 0, 0, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--kc-text);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   cursor: pointer;
 
@@ -878,9 +859,9 @@ const Pager = styled.div`
 const NavBtn = styled.button`
   padding: 10px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-weight: 950;
   cursor: pointer;
 
@@ -893,9 +874,9 @@ const NavBtn = styled.button`
 const PageChip = styled.div`
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(255, 255, 255, 0.06);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-hover);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
 `;
 
@@ -903,9 +884,9 @@ const ErrorBox = styled(motion.div)`
   margin: 12px 0;
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(90, 56, 37, 0.22);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   p {
     margin: 8px 0 0;
@@ -917,9 +898,9 @@ const RetryBtn = styled.button`
   margin-top: 12px;
   padding: 10px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-weight: 950;
   cursor: pointer;
 `;
@@ -928,8 +909,8 @@ const EmptyBox = styled.div`
   margin-top: 14px;
   padding: 20px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   text-align: center;
 
   h3 {
@@ -938,7 +919,7 @@ const EmptyBox = styled.div`
 
   p {
     margin: 0;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.86;
   }
 `;

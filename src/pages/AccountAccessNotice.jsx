@@ -180,23 +180,15 @@ const Page = styled.main`
   display: grid;
   place-items: center;
   padding: 2rem;
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.18),
-      transparent 40%
-    ),
-    linear-gradient(180deg, ${theme.colors.darkBrown}, ${theme.colors.black});
-  color: ${theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Card = styled.section`
   width: min(100%, 680px);
   padding: clamp(1.5rem, 4vw, 2.7rem);
   border-radius: ${theme.radius.xl};
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.72)),
-    ${theme.colors.black};
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.28);
   box-shadow: ${theme.shadow.hard};
   text-align: center;
@@ -204,7 +196,7 @@ const Card = styled.section`
 
 const Kicker = styled.p`
   margin: 0 0 0.75rem;
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-transform: uppercase;
   letter-spacing: 0.22em;
   font-size: 0.78rem;
@@ -215,7 +207,7 @@ const Title = styled.h1`
   margin: 0;
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.05;
-  text-shadow: ${theme.shadow.glow};
+  text-shadow: none;
 `;
 
 const StatusBadge = styled.div`
@@ -225,7 +217,7 @@ const StatusBadge = styled.div`
   border-radius: 999px;
   background: rgba(255, 84, 84, 0.13);
   border: 1px solid rgba(255, 176, 176, 0.45);
-  color: #ffb0b0;
+  color: var(--kc-danger);
   text-transform: capitalize;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -234,7 +226,7 @@ const StatusBadge = styled.div`
 const Message = styled.p`
   margin: 0 auto;
   max-width: 560px;
-  color: ${theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 1.03rem;
   line-height: 1.8;
 `;
@@ -245,7 +237,7 @@ const SupportBox = styled.div`
   border-radius: ${theme.radius.lg};
   background: rgba(214, 182, 159, 0.08);
   border: 1px solid rgba(214, 182, 159, 0.18);
-  color: ${theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.7;
 `;
 
@@ -276,7 +268,7 @@ const HomeButton = styled(BaseLink)`
 `;
 
 const ContactButton = styled(BaseLink)`
-  background: rgba(0, 0, 0, 0.6);
-  color: ${theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border: 1px solid rgba(214, 182, 159, 0.35);
 `;

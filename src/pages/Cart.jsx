@@ -452,23 +452,8 @@ export default function Cart() {
 const Page = styled.main`
   min-height: 100vh;
   padding: 96px 18px 90px;
-  color: ${({ theme }) => theme.colors.white};
-  background:
-    radial-gradient(
-      circle at 18% 8%,
-      rgba(214, 182, 159, 0.22) 0%,
-      rgba(0, 0, 0, 0) 42%
-    ),
-    radial-gradient(
-      circle at 82% 16%,
-      rgba(90, 56, 37, 0.34) 0%,
-      rgba(0, 0, 0, 0) 46%
-    ),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.darkBrown} 0%,
-      #000 86%
-    );
+  color: var(--kc-text);
+  background: var(--kc-page);
 `;
 
 const Inner = styled.section`
@@ -479,9 +464,9 @@ const Inner = styled.section`
 
 const Hero = styled(motion.header)`
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-panel);
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
   padding: 28px 22px;
   backdrop-filter: blur(18px);
 `;
@@ -490,12 +475,12 @@ const Badge = styled.div`
   display: inline-flex;
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Title = styled.h1`
@@ -506,14 +491,14 @@ const Title = styled.h1`
   letter-spacing: -0.045em;
 
   span {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
   }
 `;
 
 const Sub = styled.p`
   margin: 0;
   max-width: 82ch;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.92;
   line-height: 1.65;
 `;
@@ -532,19 +517,19 @@ const HeroStats = styled.div`
 const StatCard = styled.div`
   padding: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
 `;
 
 const StatNumber = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 24px;
   font-weight: 950;
 `;
 
 const StatLabel = styled.div`
   margin-top: 4px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -576,9 +561,9 @@ const PrimaryLink = styled(Link)`
 const GhostBtn = styled.button`
   padding: 12px 16px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   cursor: pointer;
 
@@ -602,18 +587,18 @@ const Grid = styled.div`
 const CartPanel = styled(motion.section)`
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-panel);
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
 `;
 
 const SummaryPanel = styled(motion.aside)`
   height: fit-content;
   padding: 16px;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: ${({ theme }) => theme.colors.glass};
+  background: var(--kc-panel);
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kc-line);
 `;
 
 const PanelHeader = styled.div`
@@ -632,7 +617,7 @@ const PanelTitle = styled.h2`
 
 const PanelSub = styled.p`
   margin: 6px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.86;
   font-size: 13px;
 `;
@@ -641,7 +626,7 @@ const SecureBadge = styled.div`
   padding: 8px 10px;
   border-radius: ${({ theme }) => theme.radius.pill};
   background: rgba(214, 182, 159, 0.15);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   border: 1px solid rgba(214, 182, 159, 0.24);
   font-size: 12px;
   font-weight: 950;
@@ -650,7 +635,7 @@ const SecureBadge = styled.div`
 const EmptyBox = styled.div`
   padding: 20px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
 `;
 
 const EmptyTitle = styled.h3`
@@ -659,7 +644,7 @@ const EmptyTitle = styled.h3`
 
 const EmptyText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const EmptyButton = styled(Link)`
@@ -688,7 +673,7 @@ const CartRow = styled.div`
   gap: 12px;
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
 
   @media (max-width: 680px) {
     grid-template-columns: 88px 1fr;
@@ -717,7 +702,7 @@ const ThumbImg = styled.img`
 `;
 
 const ThumbFallback = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 11px;
   font-weight: 950;
 `;
@@ -730,7 +715,7 @@ const ItemInfo = styled.div`
 
 const ItemName = styled.div`
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -745,15 +730,15 @@ const ItemMeta = styled.div`
 const MiniPill = styled.span`
   padding: 6px 8px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.4);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  background: var(--kc-inset);
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 900;
 `;
 
 const MiniDesc = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.85;
   font-size: 13px;
 `;
@@ -774,9 +759,9 @@ const QtyBox = styled.div`
 const QtyBtn = styled.button`
   height: 42px;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.35);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   cursor: pointer;
 
@@ -790,18 +775,18 @@ const QtyInput = styled.input`
   height: 42px;
   text-align: center;
   border-radius: ${({ theme }) => theme.radius.md};
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
 `;
 
 const RemoveBtn = styled.button`
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   font-weight: 950;
   cursor: pointer;
 `;
@@ -818,20 +803,20 @@ const PriceBlock = styled.div`
 `;
 
 const UnitPrice = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.82;
   font-weight: 850;
 `;
 
 const LineTotal = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 18px;
   font-weight: 950;
 `;
 
 const MobilePrice = styled.div`
   display: none;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 950;
 
   @media (max-width: 680px) {
@@ -852,7 +837,7 @@ const SummaryRow = styled.div`
 `;
 
 const SummaryLabel = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const SummaryValue = styled.div`
@@ -860,7 +845,7 @@ const SummaryValue = styled.div`
 `;
 
 const SummaryMuted = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.68;
   font-weight: 800;
 `;
@@ -878,7 +863,7 @@ const TotalLabel = styled.div`
 const TotalValue = styled.div`
   font-size: 18px;
   font-weight: 950;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const CheckoutBtn = styled.button`
@@ -928,17 +913,17 @@ const TrustBox = styled.div`
   margin-top: 14px;
   padding: 12px;
   border-radius: ${({ theme }) => theme.radius.lg};
-  background: rgba(0, 0, 0, 0.26);
+  background: var(--kc-inset);
 `;
 
 const TrustTitle = styled.div`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 950;
   margin-bottom: 5px;
 `;
 
 const TrustText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 13px;
 `;

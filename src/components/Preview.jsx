@@ -315,9 +315,9 @@ const Section = styled.section`
 
   padding-block: clamp(52px, 7vw, 96px);
 
-  background: linear-gradient(180deg, #2f1b12 0%, #3d261a 52%, #2f1b12 100%);
+  background: var(--kc-page);
 
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const AmbientLight = styled.div`
@@ -403,7 +403,7 @@ const Kicker = styled.div`
 
   gap: 9px;
 
-  color: ${({ theme }) => theme.colors.champagne};
+  color: var(--kc-accent);
 
   font-size: 0.68rem;
 
@@ -446,9 +446,9 @@ const MotionToggle = styled.button`
 
   border: 1px solid rgba(214, 182, 159, 0.15);
 
-  background: rgba(28, 16, 11, 0.14);
+  background: var(--kc-inset);
 
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 
   font-size: 0.71rem;
 
@@ -526,10 +526,10 @@ const GradientHeadline = styled.span`
 
   padding-bottom: 0.08em;
 
-  color: ${({ theme }) => theme.colors.champagne};
+  color: var(--kc-accent);
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    background: linear-gradient(110deg, #fff9f2 0%, #ead0b5 45%, #b9875b 100%);
+    background: var(--kc-title);
 
     -webkit-background-clip: text;
     background-clip: text;
@@ -546,7 +546,7 @@ const Subtitle = styled.p`
 
   margin: 0;
 
-  color: ${({ theme }) => theme.colors.cream};
+  color: var(--kc-muted);
 
   font-size: clamp(0.98rem, 1.4vw, 1.11rem);
 
@@ -651,14 +651,14 @@ const HeroButton = styled(Link)`
           }
         `
       : css`
-          color: ${theme.colors.champagne};
+          color: var(--kc-text);
 
-          background: rgba(28, 16, 11, 0.18);
+          background: var(--kc-inset);
 
           border: 1px solid rgba(214, 182, 159, 0.25);
 
           &:hover {
-            background: ${theme.colors.brown};
+            background: var(--kc-hover);
 
             border-color: ${theme.colors.bronze};
           }

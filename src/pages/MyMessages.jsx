@@ -29,19 +29,8 @@ import {
 const Page = styled.main`
   min-height: 100vh;
   padding: 100px 18px 60px;
-  background:
-    radial-gradient(
-      900px 420px at 18% 0%,
-      rgba(214, 182, 159, 0.2),
-      transparent 62%
-    ),
-    radial-gradient(
-      850px 480px at 92% 90%,
-      rgba(61, 38, 26, 0.62),
-      transparent 64%
-    ),
-    linear-gradient(135deg, #000 0%, #080604 48%, #000 100%);
-  color: ${({ theme }) => theme?.colors?.ivory || "#FFF9F2"};
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Hero = styled(motion.section)`
@@ -50,10 +39,8 @@ const Hero = styled(motion.section)`
   margin: 0 auto 18px;
   padding: 22px;
   border-radius: ${({ theme }) => theme?.radius?.lg || "24px"};
-  border: 1px solid rgba(255, 249, 242, 0.12);
-  background:
-    linear-gradient(135deg, rgba(214, 182, 159, 0.13), rgba(0, 0, 0, 0.55)),
-    rgba(0, 0, 0, 0.55);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient);
   box-shadow: ${({ theme }) =>
     theme?.shadow?.hard || "0 22px 55px rgba(0,0,0,0.35)"};
   backdrop-filter: blur(16px);
@@ -67,7 +54,7 @@ const Eyebrow = styled.div`
   border-radius: ${({ theme }) => theme?.radius?.pill || "999px"};
   border: 1px solid rgba(214, 182, 159, 0.32);
   background: rgba(214, 182, 159, 0.1);
-  color: ${({ theme }) => theme?.colors?.lightBrown || "#D6B69F"};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.5px;
@@ -85,7 +72,7 @@ const HeroTitle = styled.h1`
 const HeroText = styled.p`
   margin: 0;
   max-width: 760px;
-  color: rgba(214, 182, 159, 0.92);
+  color: var(--kc-muted);
   font-size: 14px;
   line-height: 1.65;
 `;
@@ -105,8 +92,8 @@ const Shell = styled.div`
 `;
 
 const Card = styled(motion.section)`
-  background: rgba(0, 0, 0, 0.62);
-  border: 1px solid rgba(255, 249, 242, 0.11);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   border-radius: ${({ theme }) => theme?.radius?.lg || "22px"};
   overflow: hidden;
   box-shadow: ${({ theme }) =>
@@ -120,12 +107,8 @@ const Head = styled.div`
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid rgba(255, 249, 242, 0.1);
-  background: linear-gradient(
-    120deg,
-    rgba(47, 27, 18, 0.72),
-    rgba(0, 0, 0, 0.38)
-  );
+  border-bottom: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient);
 `;
 
 const Title = styled.h2`
@@ -137,7 +120,7 @@ const Title = styled.h2`
 const Sub = styled.p`
   margin: 5px 0 0;
   font-size: 12px;
-  color: ${({ theme }) => theme?.colors?.lightBrown || "#D6B69F"};
+  color: var(--kc-accent);
   opacity: 0.92;
 `;
 
@@ -153,14 +136,11 @@ const Btn = styled.button`
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme?.radius?.md || "16px"};
   cursor: pointer;
-  background: ${({ $primary }) =>
-    $primary
-      ? "linear-gradient(135deg, rgba(214,182,159,0.95), rgba(132,87,55,0.95))"
-      : "rgba(214, 182, 159, 0.14)"};
-  color: ${({ $primary }) => ($primary ? "#0b0704" : "#FFF9F2")};
+  background: ${({ $primary }) => $primary ? "linear-gradient(130deg,#ead0b5,#b9875b)" : "var(--kc-inset)"};
+  color: ${({ $primary }) => $primary ? "#2f1b12" : "var(--kc-text)"};
   border: 1px solid
     ${({ $primary }) =>
-      $primary ? "rgba(255,249,242,0.28)" : "rgba(214,182,159,0.26)"};
+      $primary ? "var(--kc-line)" : "rgba(214,182,159,0.26)"};
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
   font-weight: 800;
   transition: 0.2s ease;
@@ -181,20 +161,20 @@ const Toolbar = styled.div`
   padding: 12px;
   display: grid;
   gap: 10px;
-  border-bottom: 1px solid rgba(255, 249, 242, 0.08);
+  border-bottom: 1px solid var(--kc-line);
 `;
 
 const Search = styled.input`
   width: 100%;
   padding: 12px 13px;
   border-radius: ${({ theme }) => theme?.radius?.md || "16px"};
-  border: 1px solid rgba(255, 249, 242, 0.13);
-  background: rgba(0, 0, 0, 0.42);
-  color: #fff9f2;
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   outline: none;
 
   &::placeholder {
-    color: rgba(214, 182, 159, 0.68);
+    color: var(--kc-muted);
   }
 
   &:focus {
@@ -212,10 +192,10 @@ const FilterRow = styled.div`
 const Chip = styled.button`
   border: 1px solid
     ${({ $active }) =>
-      $active ? "rgba(214,182,159,0.68)" : "rgba(255,249,242,0.12)"};
+      $active ? "rgba(214,182,159,0.68)" : "var(--kc-line)"};
   background: ${({ $active }) =>
-    $active ? "rgba(214,182,159,0.18)" : "rgba(255,255,255,0.04)"};
-  color: #fff9f2;
+    $active ? "rgba(214,182,159,0.18)" : "var(--kc-hover)"};
+  color: var(--kc-text);
   padding: 8px 10px;
   border-radius: 999px;
   cursor: pointer;
@@ -239,13 +219,13 @@ const Item = styled.button`
       : $new
         ? "rgba(214, 182, 159, 0.08)"
         : "transparent"};
-  color: #fff9f2;
+  color: var(--kc-text);
   padding: 15px 14px;
-  border-bottom: 1px solid rgba(255, 249, 242, 0.08);
+  border-bottom: 1px solid var(--kc-line);
   transition: 0.2s ease;
 
   &:hover {
-    background: rgba(255, 249, 242, 0.06);
+    background: var(--kc-hover);
   }
 `;
 
@@ -260,8 +240,8 @@ const Badge = styled.span`
   font-size: 11px;
   padding: 6px 10px;
   border-radius: ${({ theme }) => theme?.radius?.pill || "999px"};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-hover);
   text-transform: capitalize;
   white-space: nowrap;
 `;
@@ -274,7 +254,7 @@ const HotBadge = styled(Badge)`
 const ClosedBadge = styled(Badge)`
   border-color: rgba(255, 176, 176, 0.28);
   background: rgba(255, 80, 80, 0.1);
-  color: rgba(255, 210, 210, 0.95);
+  color: var(--kc-danger);
 `;
 
 const ItemTitle = styled.div`
@@ -287,7 +267,7 @@ const ItemMeta = styled.div`
   margin-top: 7px;
   font-size: 12px;
   opacity: 0.84;
-  color: ${({ theme }) => theme?.colors?.lightBrown || "#D6B69F"};
+  color: var(--kc-accent);
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -310,11 +290,8 @@ const Bubble = styled.div`
   max-width: 78%;
   padding: 11px 13px;
   border-radius: ${({ theme }) => theme?.radius?.md || "16px"};
-  border: 1px solid rgba(255, 249, 242, 0.12);
-  background: ${({ $mine, theme }) =>
-    $mine
-      ? "linear-gradient(120deg, rgba(214, 182, 159, 0.25), rgba(61, 38, 26, 0.2))"
-      : theme?.colors?.glass || "rgba(255,255,255,0.06)"};
+  border: 1px solid var(--kc-line);
+  background: ${({ $mine }) => $mine ? "var(--kc-active)" : "var(--kc-inset)"};
   white-space: pre-wrap;
   word-break: break-word;
   font-size: 13px;
@@ -325,20 +302,16 @@ const BubbleMeta = styled.div`
   margin-top: 7px;
   font-size: 11px;
   opacity: 0.78;
-  color: rgba(214, 182, 159, 0.95);
+  color: var(--kc-muted);
 `;
 
 const Composer = styled.div`
   padding: 13px 14px 14px;
-  border-top: 1px solid rgba(255, 249, 242, 0.1);
+  border-top: 1px solid var(--kc-line);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  background: linear-gradient(
-    120deg,
-    rgba(47, 27, 18, 0.22),
-    rgba(0, 0, 0, 0.35)
-  );
+  background: var(--kc-panel-gradient);
 
   @media (max-width: 520px) {
     grid-template-columns: 1fr;
@@ -353,12 +326,12 @@ const Input = styled.textarea`
   padding: 11px 12px;
   border-radius: ${({ theme }) => theme?.radius?.md || "16px"};
   outline: none;
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff9f2;
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
 
   &::placeholder {
-    color: rgba(214, 182, 159, 0.75);
+    color: var(--kc-muted);
   }
 
   &:focus {
@@ -375,13 +348,13 @@ const Input = styled.textarea`
 const DisabledHint = styled.div`
   grid-column: 1 / -1;
   font-size: 12px;
-  color: rgba(214, 182, 159, 0.9);
+  color: var(--kc-muted);
 `;
 
 const Empty = styled.div`
   padding: 18px;
   font-size: 13px;
-  color: ${({ theme }) => theme?.colors?.lightBrown || "#D6B69F"};
+  color: var(--kc-accent);
   opacity: 0.94;
 `;
 

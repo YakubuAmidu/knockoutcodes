@@ -502,18 +502,7 @@ export default AdminBlogForm;
 const Section = styled.section`
   width: 100%;
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 14%, rgba(90, 56, 37, 0.42), transparent 34%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
+  background: var(--kc-page);
   padding: 96px 18px 54px;
   display: flex;
   justify-content: center;
@@ -528,7 +517,7 @@ const Shell = styled.div`
 `;
 
 const HeaderRow = styled.div`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const HookBadge = styled.span`
@@ -541,7 +530,7 @@ const HookBadge = styled.span`
   text-transform: uppercase;
   background: rgba(214, 182, 159, 0.12);
   border: 1px solid rgba(214, 182, 159, 0.4);
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const Title = styled.h1`
@@ -550,34 +539,24 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   color: transparent;
 `;
 
 const Subtitle = styled.p`
   max-width: 760px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   line-height: 1.75;
 `;
 
 const FormCard = styled(motion.form)`
-  background:
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.12),
-      transparent 42%
-    ),
-    rgba(0, 0, 0, 0.42);
+  background: var(--kc-panel-gradient);
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 24px;
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  border: 1px solid var(--kc-line);
   display: grid;
   gap: 24px;
 
@@ -613,19 +592,19 @@ const Label = styled.label`
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const Hint = styled.span`
   font-size: 0.78rem;
-  color: rgba(214, 182, 159, 0.82);
+  color: var(--kc-muted);
 `;
 
 const Input = styled.input`
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.38);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 12px;
   font-size: 0.95rem;
   outline: none;
@@ -636,15 +615,15 @@ const Input = styled.input`
   }
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.4);
+    color: var(--kc-muted);
   }
 `;
 
 const TextArea = styled.textarea`
   border-radius: ${({ theme }) => theme.radius.lg};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.38);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 13px;
   min-height: ${({ $large }) => ($large ? "360px" : "130px")};
   resize: vertical;
@@ -658,15 +637,15 @@ const TextArea = styled.textarea`
   }
 
   &::placeholder {
-    color: rgba(255, 249, 242, 0.4);
+    color: var(--kc-muted);
   }
 `;
 
 const Select = styled.select`
   border-radius: ${({ theme }) => theme.radius.md};
-  border: 1px solid rgba(255, 249, 242, 0.18);
-  background: rgba(0, 0, 0, 0.5);
-  color: ${({ theme }) => theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   padding: 12px;
   outline: none;
 `;
@@ -674,14 +653,14 @@ const Select = styled.select`
 const MarkdownHelp = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 14px;
-  background: rgba(0, 0, 0, 0.28);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.18);
   display: grid;
   gap: 6px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -696,7 +675,7 @@ const MarkdownHelp = styled.div`
 
 const UrlPreview = styled.span`
   font-size: 0.8rem;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const ToggleRow = styled.div`
@@ -711,9 +690,9 @@ const Toggle = styled.label`
   gap: 8px;
   padding: 10px 12px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 249, 242, 0.14);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
   cursor: pointer;
 
   input {
@@ -724,14 +703,14 @@ const Toggle = styled.label`
 const SeoBox = styled.div`
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 14px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
   display: grid;
   gap: 7px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 
   strong {
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     font-size: 0.78rem;
@@ -744,19 +723,15 @@ const SeoBox = styled.div`
 `;
 
 const SuccessText = styled.span`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-weight: 850;
 `;
 
 const PreviewCard = styled.div`
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radius.xl};
-  background: linear-gradient(
-    150deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.darkBrown}
-  );
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
@@ -787,14 +762,14 @@ const PreviewBadge = styled.span`
 
 const PreviewTitle = styled.h3`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 1.25rem;
   line-height: 1.15;
 `;
 
 const PreviewText = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   font-size: 0.9rem;
   line-height: 1.6;
@@ -804,7 +779,7 @@ const PreviewStats = styled.div`
   display: flex;
   gap: 10px;
   margin-top: 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 0.78rem;
   font-weight: 850;
 `;
@@ -842,9 +817,9 @@ const PrimaryButton = styled.button`
 
 const SecondaryButton = styled.button`
   border-radius: ${({ theme }) => theme.radius.pill};
-  border: 1px solid rgba(255, 249, 242, 0.34);
+  border: 1px solid var(--kc-line);
   background: transparent;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   padding: 11px 16px;
   font-weight: 850;
   cursor: pointer;
@@ -852,5 +827,5 @@ const SecondaryButton = styled.button`
 
 const DangerButton = styled(SecondaryButton)`
   border-color: rgba(255, 120, 120, 0.48);
-  color: #ffdede;
+  color: var(--kc-accent);
 `;

@@ -1,19 +1,19 @@
 .kc-access {
-  --gold: #edbb88;
-  --muted: #b3b0ac;
+  --gold: var(--kc-accent);
+  --muted: var(--kc-muted);
   display: grid;
   place-items: center;
   padding: clamp(24px, 5vw, 76px) 4%;
   min-height: 90svh;
   background:
-    radial-gradient(ellipse at 23% 40%, #251d17, transparent 58%), #090909;
-  color: #fffaf4;
+    var(--kc-page);
+  color: var(--kc-text);
   font:
     15px/1.5 Inter,
     Arial,
     sans-serif;
   text-align: left;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 .kc-access * {
   box-sizing: border-box;
@@ -22,7 +22,7 @@
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
   width: min(1080px, 100%);
-  background: #141414;
+  background: var(--kc-panel);
   border-radius: 24px;
   overflow: hidden;
   box-shadow: 0 20px 70px #0006;
@@ -34,7 +34,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 44px 9%;
-  background: linear-gradient(140deg, #211b17, #0b0a09 60%, #211711);
+  background: var(--kc-panel-gradient);
   min-height: 630px;
 }
 .kc-access a,
@@ -70,7 +70,7 @@
     Arial,
     sans-serif;
   letter-spacing: -0.8px;
-  color: white;
+  color: var(--kc-text);
   width: fit-content;
 }
 .ka-brand i {
@@ -145,7 +145,7 @@
 }
 .ka-panel label {
   display: block;
-  color: #efebe7;
+  color: var(--kc-text);
   font:
     600 14px/1.4 Inter,
     Arial,
@@ -156,15 +156,15 @@
   display: block;
   width: 100%;
   border-radius: 10px;
-  background: #202020;
+  background: var(--kc-inset);
   padding: 13px 15px;
   font:
     16px/1.4 Inter,
     Arial,
     sans-serif;
   min-height: 49px;
-  color: white;
-  border: 1px solid #3b3937;
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   margin: 7px 0 0;
   box-shadow: none;
 }
@@ -182,7 +182,7 @@
   width: 44px;
   display: grid;
   place-items: center;
-  color: #d5c9be;
+  color: var(--kc-muted);
 }
 .ka-panel .ka-primary,
 .ka-panel .ka-alt {
@@ -200,9 +200,9 @@
   font-weight: 700;
 }
 .ka-panel .ka-alt {
-  background: #23211f;
+  background: var(--kc-inset);
   box-shadow: inset 0 0 0 1px #5a493a;
-  color: #f7e7d8;
+  color: var(--kc-text);
 }
 .ka-panel .ka-primary:hover,
 .ka-panel .ka-alt:hover {
@@ -231,7 +231,7 @@
   content: "";
   height: 1px;
   flex: 1;
-  background: #353432;
+  background: var(--kc-line);
 }
 .ka-between {
   justify-content: space-between;
@@ -254,7 +254,7 @@
   gap: 5px 12px;
 }
 .ka-ok {
-  color: #a5dcae;
+  color: var(--kc-positive);
 }
 .ka-switch {
   text-align: center;
@@ -282,15 +282,15 @@
 .ka-panel [role="alert"],
 .ka-note {
   border-radius: 10px;
-  background: #35201e;
+  background: var(--kc-inset);
   padding: 12px;
-  color: #ffc7ba;
+  color: var(--kc-danger);
   font-size: 14px;
   margin: 8px 0;
 }
 .ka-note {
-  background: #2b241d;
-  color: #ffe0bd;
+  background: var(--kc-inset);
+  color: var(--kc-warning);
   margin: 0 0 15px;
 }
 .ka-panel code {
@@ -316,7 +316,7 @@
   .kc-access aside {
     min-height: auto;
     padding: 24px 6%;
-    background: linear-gradient(110deg, #2e2118, #13110f);
+    background: var(--kc-panel-gradient);
   }
   .ka-copy,
   .ka-art {

@@ -809,19 +809,8 @@ const fadeUp = keyframes`
 
 const PageWrap = styled.section`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at 12% 8%,
-      rgba(214, 182, 159, 0.2),
-      transparent 34%
-    ),
-    radial-gradient(circle at 88% 14%, rgba(90, 56, 37, 0.42), transparent 34%),
-    linear-gradient(
-      180deg,
-      ${({ theme }) => theme.colors.black},
-      ${({ theme }) => theme.colors.darkBrown}
-    );
-  color: ${({ theme }) => theme.colors.white};
+  background: var(--kc-page);
+  color: var(--kc-text);
   display: flex;
   justify-content: center;
   padding: 96px 16px 64px;
@@ -848,14 +837,8 @@ const Hero = styled.header`
 const HeroContent = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: clamp(24px, 4vw, 42px);
-  background:
-    linear-gradient(145deg, rgba(61, 38, 26, 0.82), rgba(0, 0, 0, 0.62)),
-    radial-gradient(
-      circle at top left,
-      rgba(214, 182, 159, 0.16),
-      transparent 36%
-    );
-  border: 1px solid rgba(255, 249, 242, 0.12);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.glow};
 `;
 
@@ -865,7 +848,7 @@ const Eyebrow = styled.p`
   font-weight: 950;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const Title = styled.h1`
@@ -875,11 +858,7 @@ const Title = styled.h1`
   line-height: 0.92;
   font-weight: 950;
   letter-spacing: -0.07em;
-  background: linear-gradient(
-    120deg,
-    ${({ theme }) => theme.colors.ivory},
-    ${({ theme }) => theme.colors.lightBrown}
-  );
+  background: var(--kc-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -888,7 +867,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   max-width: 760px;
   margin: 18px 0 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.84;
   font-size: 15px;
   line-height: 1.75;
@@ -901,7 +880,7 @@ const FlowNotice = styled.div`
   padding: 13px 14px;
   background: rgba(214, 182, 159, 0.13);
   border: 1px solid rgba(214, 182, 159, 0.34);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 13px;
   font-weight: 850;
   line-height: 1.55;
@@ -938,29 +917,23 @@ const HeroButton = styled.button`
 `;
 
 const HeroGhost = styled(HeroButton)`
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 249, 242, 0.22);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
 const HeroPanel = styled.aside`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 22px;
-  background:
-    radial-gradient(
-      circle at 30% 0%,
-      rgba(214, 182, 159, 0.14),
-      transparent 34%
-    ),
-    rgba(0, 0, 0, 0.38);
+  background: var(--kc-panel-gradient);
   border: 1px solid rgba(214, 182, 159, 0.16);
   box-shadow: ${({ theme }) => theme.shadow.soft};
 `;
 
 const PanelLabel = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.16em;
@@ -969,7 +942,7 @@ const PanelLabel = styled.p`
 
 const PanelTitle = styled.h2`
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 26px;
   line-height: 1.05;
   font-weight: 950;
@@ -986,9 +959,9 @@ const PanelList = styled.ul`
   li {
     border-radius: ${({ theme }) => theme.radius.lg};
     padding: 12px;
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 249, 242, 0.1);
-    color: ${({ theme }) => theme.colors.ivory};
+    background: var(--kc-inset);
+    border: 1px solid var(--kc-line);
+    color: var(--kc-text);
     font-size: 13px;
     font-weight: 850;
   }
@@ -1012,12 +985,12 @@ const StatusBar = styled.div`
 const StatusPill = styled.div`
   border-radius: ${({ theme }) => theme.radius.xl};
   padding: 16px;
-  background: rgba(0, 0, 0, 0.32);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.16);
 
   strong {
     display: block;
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-size: 26px;
     font-weight: 950;
   }
@@ -1025,7 +998,7 @@ const StatusPill = styled.div`
   span {
     display: block;
     margin-top: 4px;
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.75;
     font-size: 12px;
     font-weight: 850;
@@ -1049,7 +1022,7 @@ const SectionHeader = styled.div`
 
 const SectionEyebrow = styled.p`
   margin: 0 0 8px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.14em;
@@ -1059,7 +1032,7 @@ const SectionEyebrow = styled.p`
 const SectionTitle = styled.h2`
   max-width: 720px;
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: clamp(1.55rem, 3vw, 2.5rem);
   line-height: 1;
   font-weight: 950;
@@ -1069,7 +1042,7 @@ const SectionTitle = styled.h2`
 const SectionNote = styled.p`
   max-width: 320px;
   margin: 0;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.68;
   font-size: 13px;
   line-height: 1.6;
@@ -1094,14 +1067,10 @@ const Grid = styled.div`
 `;
 
 const Card = styled.article`
-  background: linear-gradient(
-    150deg,
-    ${({ theme }) => theme.colors.cocoa},
-    ${({ theme }) => theme.colors.darkBrown}
-  );
+  background: var(--kc-panel-gradient);
   border-radius: ${({ theme }) => theme.radius.xl};
   box-shadow: ${({ theme }) => theme.shadow.glow};
-  border: 1px solid rgba(255, 249, 242, 0.1);
+  border: 1px solid var(--kc-line);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1208,9 +1177,9 @@ const HookStrip = styled.div`
   bottom: 14px;
   border-radius: ${({ theme }) => theme.radius.lg};
   padding: 10px 12px;
-  background: rgba(0, 0, 0, 0.68);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.22);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 12px;
   line-height: 1.35;
   font-weight: 950;
@@ -1225,7 +1194,7 @@ const Body = styled.div`
 
 const CourseTitle = styled.h2`
   margin: 0 0 9px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 18px;
   line-height: 1.12;
   font-weight: 950;
@@ -1234,7 +1203,7 @@ const CourseTitle = styled.h2`
 
 const PromiseText = styled.p`
   margin: 0 0 12px;
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 12.5px;
   line-height: 1.55;
   font-weight: 850;
@@ -1250,9 +1219,9 @@ const MetaRow = styled.div`
 const MetaPill = styled.span`
   padding: 6px 9px;
   border-radius: ${({ theme }) => theme.radius.pill};
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--kc-inset);
   border: 1px solid rgba(214, 182, 159, 0.17);
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.86;
   font-size: 11px;
   font-weight: 850;
@@ -1260,7 +1229,7 @@ const MetaPill = styled.span`
 
 const Description = styled.p`
   margin: 0 0 12px;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
   font-size: 13px;
   line-height: 1.58;
@@ -1278,7 +1247,7 @@ const FeatureList = styled.ul`
   gap: 6px;
 
   li {
-    color: ${({ theme }) => theme.colors.ivory};
+    color: var(--kc-text);
     opacity: 0.82;
     font-size: 12px;
     line-height: 1.4;
@@ -1286,7 +1255,7 @@ const FeatureList = styled.ul`
 
   li::before {
     content: "✓";
-    color: ${({ theme }) => theme.colors.lightBrown};
+    color: var(--kc-accent);
     font-weight: 950;
     margin-right: 7px;
   }
@@ -1303,11 +1272,11 @@ const RatingRow = styled.div`
 
 const Stars = styled.span`
   font-size: 14px;
-  color: #ffd97a;
+  color: var(--kc-accent);
 `;
 
 const RatingText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.78;
 `;
 
@@ -1319,25 +1288,25 @@ const PriceRow = styled.div`
 `;
 
 const Price = styled.span`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 21px;
   font-weight: 950;
 `;
 
 const OldPrice = styled.span`
-  color: rgba(255, 249, 242, 0.55);
+  color: var(--kc-muted);
   font-size: 13px;
   text-decoration: line-through;
 `;
 
 const FreeText = styled.span`
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   font-size: 16px;
   font-weight: 950;
 `;
 
 const OwnedText = styled.span`
-  color: ${({ theme }) => theme.colors.lightBrown};
+  color: var(--kc-accent);
   font-size: 16px;
   font-weight: 950;
 `;
@@ -1370,12 +1339,12 @@ const Button = styled.button`
 `;
 
 const OutlineButton = styled(Button)`
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
-  border: 1px solid rgba(255, 249, 242, 0.2);
+  background: var(--kc-inset);
+  color: var(--kc-text);
+  border: 1px solid var(--kc-line);
 
   &:hover {
-    background: rgba(255, 249, 242, 0.06);
+    background: var(--kc-hover);
     transform: translateY(-1px);
   }
 `;
@@ -1398,20 +1367,20 @@ const PrimaryButton = styled(Button)`
 const EmptyState = styled.div`
   margin-top: 40px;
   text-align: center;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
   opacity: 0.86;
 `;
 
 const LoadingText = styled.p`
   margin-top: 40px;
   text-align: center;
-  color: ${({ theme }) => theme.colors.ivory};
+  color: var(--kc-text);
 `;
 
 const ErrorText = styled.p`
   margin-top: 40px;
   text-align: center;
-  color: #ffb3b3;
+  color: var(--kc-danger);
 `;
 
 const Pager = styled.div`
@@ -1424,8 +1393,8 @@ const Pager = styled.div`
 
 const PagerBtn = styled.button`
   border: 1px solid rgba(214, 182, 159, 0.35);
-  background: ${({ theme }) => theme.colors.glass};
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   border-radius: ${({ theme }) => theme.radius.pill};
   padding: 9px 14px;
   cursor: pointer;
@@ -1445,8 +1414,8 @@ const PagePill = styled.span`
   padding: 9px 14px;
   border-radius: ${({ theme }) => theme.radius.pill};
   border: 1px solid rgba(214, 182, 159, 0.35);
-  background: rgba(0, 0, 0, 0.28);
-  color: ${({ theme }) => theme.colors.ivory};
+  background: var(--kc-inset);
+  color: var(--kc-text);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.06em;

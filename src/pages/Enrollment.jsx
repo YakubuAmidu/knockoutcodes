@@ -172,18 +172,18 @@ const Page = styled.main`
   display: grid;
   place-items: center;
   padding: 40px 16px;
-  background: #000;
-  color: #fff;
+  background: var(--kc-page);
+  color: var(--kc-text);
 `;
 
 const Card = styled.section`
   width: min(560px, 100%);
-  background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--kc-panel);
+  border: 1px solid var(--kc-line);
   border-radius: 22px;
   padding: 28px;
   text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--kc-shadow);
 `;
 
 const Title = styled.h1`
@@ -192,7 +192,7 @@ const Title = styled.h1`
 `;
 
 const Text = styled.p`
-  color: #cfcfcf;
+  color: var(--kc-muted);
   line-height: 1.6;
 `;
 
@@ -208,6 +208,6 @@ const Button = styled.button`
   border-radius: 999px;
   cursor: pointer;
   font-weight: 800;
-  color: #fff;
-  background: linear-gradient(120deg, #c71585, #ff5bb1);
+  color: #2f1b12;
+  background: linear-gradient(130deg,#ead0b5,#b9875b);
 `;

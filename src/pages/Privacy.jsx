@@ -259,24 +259,8 @@ export default Privacy;
 
 const Wrap = styled.main`
   min-height: 100vh;
-  background:
-    radial-gradient(
-      1200px 700px at 20% 10%,
-      rgba(214, 182, 159, 0.12),
-      transparent 55%
-    ),
-    radial-gradient(
-      900px 600px at 80% 25%,
-      rgba(90, 56, 37, 0.2),
-      transparent 60%
-    ),
-    radial-gradient(
-      900px 700px at 50% 100%,
-      rgba(61, 38, 26, 0.35),
-      transparent 60%
-    ),
-    ${(p) => p.theme.colors.black};
-  color: ${(p) => p.theme.colors.ivory};
+  background: var(--kc-page);
+  color: var(--kc-text);
   position: relative;
   overflow: hidden;
 `;
@@ -305,10 +289,10 @@ const Badge = styled.div`
   align-items: center;
   padding: 10px 14px;
   border-radius: ${(p) => p.theme.radius.pill};
-  background: ${(p) => p.theme.colors.glass};
+  background: var(--kc-inset);
   box-shadow: ${(p) => p.theme.shadow.glow};
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: ${(p) => p.theme.colors.lightBrown};
+  border: 1px solid var(--kc-line);
+  color: var(--kc-accent);
   letter-spacing: 0.22px;
   font-weight: 650;
 `;
@@ -317,12 +301,8 @@ const Hero = styled.div`
   margin-top: 18px;
   padding: 26px 22px;
   border-radius: ${(p) => p.theme.radius.xl};
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.03)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--kc-panel-gradient);
+  border: 1px solid var(--kc-line);
   box-shadow: ${(p) => p.theme.shadow.hard};
   position: relative;
   overflow: hidden;
@@ -331,17 +311,7 @@ const Hero = styled.div`
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      radial-gradient(
-        700px 220px at 20% 10%,
-        rgba(214, 182, 159, 0.18),
-        transparent 60%
-      ),
-      radial-gradient(
-        700px 220px at 85% 30%,
-        rgba(90, 56, 37, 0.16),
-        transparent 60%
-      );
+    background: var(--kc-panel-gradient);
     pointer-events: none;
   }
 
@@ -360,7 +330,7 @@ const Title = styled.h1`
 const Subtitle = styled.p`
   margin: 10px 0 0;
   max-width: 72ch;
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.5;
   font-size: 1.02rem;
 `;
@@ -375,13 +345,13 @@ const MetaRow = styled.div`
 const MetaPill = styled.span`
   padding: 9px 12px;
   border-radius: ${(p) => p.theme.radius.pill};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--kc-line);
   background: ${(p) =>
     p.$tone === "soft"
       ? "rgba(214, 182, 159, 0.10)"
-      : "rgba(255,255,255,0.05)"};
+      : "var(--kc-hover)"};
   color: ${(p) =>
-    p.$tone === "soft" ? p.theme.colors.ivory : p.theme.colors.lightBrown};
+    p.$tone === "soft" ? "var(--kc-text)" : "var(--kc-accent)"};
   font-size: 0.92rem;
 `;
 
@@ -425,9 +395,9 @@ const GhostBtn = styled.button`
   padding: 12px 16px;
   font-weight: 750;
   letter-spacing: 0.2px;
-  color: ${(p) => p.theme.colors.ivory};
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--kc-text);
+  background: var(--kc-hover);
+  border: 1px solid var(--kc-line);
   box-shadow: ${(p) => p.theme.shadow.soft};
   transition:
     transform 0.14s ease,
@@ -435,7 +405,7 @@ const GhostBtn = styled.button`
 
   &:hover {
     transform: translateY(-1px);
-    background: rgba(255, 255, 255, 0.06);
+    background: var(--kc-hover);
   }
   &:active {
     transform: translateY(0px) scale(0.99);
@@ -458,10 +428,10 @@ const Shell = styled.div`
 
 const CardBase = styled.div`
   border-radius: ${(p) => p.theme.radius.xl};
-  background: ${(p) => p.theme.colors.glass};
+  background: var(--kc-panel);
   backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--kc-line);
   box-shadow: ${(p) => p.theme.shadow.glow};
   position: relative;
   overflow: hidden;
@@ -472,12 +442,7 @@ const CardBase = styled.div`
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(255, 249, 242, 0.22),
-      rgba(214, 182, 159, 0.12),
-      rgba(90, 56, 37, 0.14)
-    );
+    background: var(--kc-panel-gradient);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -500,7 +465,7 @@ const NavCard = styled(CardBase)`
 const NavTitle = styled.div`
   font-weight: 900;
   letter-spacing: 0.3px;
-  color: ${(p) => p.theme.colors.ivory};
+  color: var(--kc-text);
   margin-bottom: 10px;
 `;
 
@@ -518,10 +483,10 @@ const NavLink = styled.a`
   display: block;
   padding: 10px 12px;
   border-radius: ${(p) => p.theme.radius.md};
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
   transition:
     transform 0.12s ease,
     background 0.12s ease,
@@ -530,7 +495,7 @@ const NavLink = styled.a`
   &:hover {
     transform: translateY(-1px);
     background: rgba(214, 182, 159, 0.08);
-    color: ${(p) => p.theme.colors.ivory};
+    color: var(--kc-text);
   }
 `;
 
@@ -544,7 +509,7 @@ const MiniNote = styled.p`
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.45;
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
 `;
 
 const Content = styled.div`
@@ -569,8 +534,8 @@ const SectionKicker = styled.div`
   padding: 6px 10px;
   border-radius: ${(p) => p.theme.radius.pill};
   background: rgba(214, 182, 159, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: ${(p) => p.theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  color: var(--kc-text);
   font-weight: 800;
   letter-spacing: 0.18px;
   font-size: 0.84rem;
@@ -584,14 +549,14 @@ const SectionTitle = styled.h2`
 
 const P = styled.p`
   margin: 10px 0 0;
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.6;
 `;
 
 const Ul = styled.ul`
   margin: 12px 0 0;
   padding-left: 18px;
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
   display: grid;
   gap: 8px;
 `;
@@ -604,9 +569,9 @@ const Note = styled.div`
   margin-top: 12px;
   padding: 12px 12px;
   border-radius: ${(p) => p.theme.radius.lg};
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(90, 56, 37, 0.2);
-  color: ${(p) => p.theme.colors.ivory};
+  border: 1px solid var(--kc-line);
+  background: var(--kc-inset);
+  color: var(--kc-text);
   line-height: 1.55;
 `;
 
@@ -622,7 +587,7 @@ const BottomTitle = styled.div`
 
 const BottomText = styled.p`
   margin: 10px 0 0;
-  color: ${(p) => p.theme.colors.lightBrown};
+  color: var(--kc-accent);
   line-height: 1.6;
 `;
 
