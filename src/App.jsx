@@ -85,6 +85,7 @@ const MyCourses = lazy(() => import("./pages/MyCourses.jsx"));
 const MyCourseDetail = lazy(() => import("./pages/MyCourseDetail.jsx"));
 const MyOrders = lazy(() => import("./pages/MyOrders.jsx"));
 const MyMessages = lazy(() => import("./pages/MyMessages.jsx"));
+const MyTestimonials = lazy(() => import("./pages/MyTestimonials.jsx"));
 const UserDashboard = lazy(() => import("./pages/User-dashboard.jsx"));
 const CoursePlayer = lazy(() => import("./pages/CoursePlayer.jsx"));
 const ManageDevices = lazy(() => import("./pages/ManageDevice.jsx"));
@@ -309,6 +310,7 @@ function AppShell() {
             <Route path="/my-courses" element={<MyCourses />} />
             <Route path="/my-courses/:courseId" element={<MyCourseDetail />} />
             <Route path="/my-messages" element={<MyMessages />} />
+            <Route path="/my-testimonials" element={<MyTestimonials />} />
             <Route path="/user-dashboard" element={<UserDashboard />} />
             <Route path="/manage-devices" element={<ManageDevices />} />
             <Route path="/enrollment" element={<Enrollment />} />

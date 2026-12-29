@@ -1,613 +1,396 @@
-// src/pages/Testimonials.jsx
-import React, { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import styled, { keyframes, css } from "styled-components";
-import TestimonialForm from "./TestimonialForm";
-import theme from "../Styles/theme";
+import { Link, useLocation } from "react-router-dom";
+import styled, { css, keyframes } from "styled-components";
+import { ChevronLeft, ChevronRight, Pause, Play, Quote, RefreshCw } from "lucide-react";
+import { useAuth } from "../context/AuthContext.jsx";
+import { apiBase, mediaOrigin } from "../../utils/apiBase.js";
 import { fetchTestimonials } from "../reducers/testimonial/testimonialActions";
+import TestimonialForm from "./TestimonialForm";
+import { useTestimonialLiveUpdates } from "../hooks/useTestimonialLiveUpdates.js";
 
-const API_ORIGIN =
-  String(import.meta.env.VITE_API_BASE_URL || "")
-    .trim()
-    .replace(/\/api\/v1\/?$/, "") || "https://knockoutcodes.onrender.com";
-
-function getImageUrl(value) {
-  const img = String(value || "").trim();
-
-  if (!img) return "";
-
-  if (img.startsWith("http://") || img.startsWith("https://")) return img;
-
-  if (img.startsWith("/uploads") || img.startsWith("uploads/")) {
-    return `${API_ORIGIN}/${img.replace(/^\/+/, "")}`;
-  }
-
-  return "";
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((word) => Array.from(word)[0]).join("").toUpperCase() || "KC";
 }
 
-function getInitials(name = "KC") {
-  return String(name)
-    .trim()
-    .split(" ")
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
+function Avatar({ name, imageUrl }) {
+  const [failed, setFailed] = useState(false);
+  const src = imageUrl.startsWith("/api/v1/testimonials/")
+    ? `${apiBase.replace(/\/$/, "")}${imageUrl.slice("/api/v1".length)}`
+    : imageUrl.startsWith("/") ? `${mediaOrigin}${imageUrl}` : imageUrl;
+  return (
+    <AvatarWell>
+      <span aria-hidden="true">{initials(name)}</span>
+      {src && !failed && <img src={src} alt="" loading="lazy" decoding="async"
+        referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
+    </AvatarWell>
+  );
 }
 
-function formatDate(date) {
-  if (!date) return "Recently shared";
-
-  return new Date(date).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+function TestimonialCard({ item }) {
+  const date = item.createdAt ? new Date(item.createdAt) : null;
+  const dateLabel = date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+    : "";
+  return (
+    <ReviewCard>
+      <ReviewTop>
+        <Avatar key={item.imageUrl} name={item.name} imageUrl={item.imageUrl} />
+        <Reviewer>
+          <h3>{item.name}</h3>
+          {dateLabel && <time dateTime={date.toISOString()}>{dateLabel}</time>}
+        </Reviewer>
+        <Quote size={24} aria-hidden="true" />
+      </ReviewTop>
+      <Rating aria-label={`Rated ${item.rating} out of 5 stars`}>
+        <span aria-hidden="true">{"★".repeat(item.rating)}<i>{"★".repeat(5 - item.rating)}</i></span>
+        <strong aria-hidden="true">{item.rating.toFixed(1)} / 5</strong>
+      </Rating>
+      <ReviewText>“{item.message}”</ReviewText>
+      <ReviewFooter>Admin-approved testimonial</ReviewFooter>
+    </ReviewCard>
+  );
 }
 
-const fallbackTestimonials = [
-  {
-    id: "fallback-1",
-    name: "KnockoutCodes Student",
-    comment:
-      "Week one with Coach, my jab got sharper, my confidence changed, and the drills finally made boxing feel simple.",
-    rating: 5,
-    createdAt: new Date().toISOString(),
-  },
-];
+function TestimonialRail({ items }) {
+  // Four identical groups keep the viewport filled even with only two reviews.
+  // Duplicates are only visual; assistive technology receives one set of reviews.
+  return (
+    <Marquee aria-label="Scrolling community testimonials">
+      <MarqueeTrack $duration={items.length * 12}>
+        {[0, 1, 2, 3].map((group) => (
+          <MarqueeGroup key={group} aria-hidden={group > 0 ? true : undefined}>
+            {items.map((item) => <TestimonialCard key={item.id} item={item} />)}
+          </MarqueeGroup>
+        ))}
+      </MarqueeTrack>
+    </Marquee>
+  );
+}
 
 export default function Testimonials() {
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
+  const { user, initializing, isAuthenticated } = useAuth();
+  const { testimonials, loading, refreshError, error, total, pages, page: loadedPage } =
+    useSelector((state) => state.testimonials);
+  const [page, setPage] = useState(1);
+  const [autoScroll, setAutoScroll] = useState(true);
 
-  const {
-    testimonials = [],
-    loading = false,
-    error = null,
-  } = useSelector((state) => state.testimonials || {});
-
-  const { user } = useSelector((state) => state.auth || {});
+  const loadTestimonials = useCallback((signal) => dispatch(fetchTestimonials(page, signal)), [dispatch, page]);
+  const { refresh: refreshTestimonials, refreshInBackground, manualRefreshing } = useTestimonialLiveUpdates(loadTestimonials);
 
   useEffect(() => {
-    dispatch(fetchTestimonials());
-  }, [dispatch]);
+    if (!loading && !error && loadedPage === page && page > pages) setPage(pages);
+  }, [loading, error, loadedPage, page, pages]);
 
-  const displayItems = useMemo(() => {
-    const list = testimonials?.length ? testimonials : fallbackTestimonials;
-
-    return list.map((t, index) => {
-      const userData =
-        typeof t.user === "object" && t.user !== null
-          ? t.user
-          : typeof t.createdBy === "object" && t.createdBy !== null
-            ? t.createdBy
-            : typeof t.postedBy === "object" && t.postedBy !== null
-              ? t.postedBy
-              : {};
-
-      const firstLastName = `${userData.firstName || ""} ${
-        userData.lastName || ""
-      }`.trim();
-
-      const name =
-        String(
-          t.name ||
-            t.fullName ||
-            t.username ||
-            t.clientName ||
-            t.customerName ||
-            t.displayName ||
-            userData.name ||
-            userData.fullName ||
-            userData.username ||
-            userData.displayName ||
-            firstLastName ||
-            userData.email?.split("@")[0] ||
-            "",
-        ).trim() || "Verified Member";
-
-      return {
-        id: t._id || t.id || `testimonial-${index}`,
-        name,
-        initials: getInitials(name),
-        imageUrl: getImageUrl(
-          t.imageUrl ||
-            t.image ||
-            t.photo ||
-            t.avatar ||
-            t.profileImage ||
-            userData.image ||
-            userData.photo ||
-            userData.avatar ||
-            userData.profileImage,
-        ),
-        comment: String(t.comment || t.message || t.review || "").trim(),
-        rating: Math.max(1, Math.min(5, Number(t.rating ?? 5))),
-        createdAt: t.createdAt || t.updatedAt || null,
-      };
-    });
-  }, [testimonials]);
-
-  const hasLoop = displayItems.length > 1;
+  const ready = !loading && !error && page === loadedPage && page <= pages;
+  const isAdmin = ["admin", "owner", "superadmin"].includes(user?.role);
 
   return (
-    <Page>
-      <LuxuryGlowOne />
-      <LuxuryGlowTwo />
-
+    <Section aria-labelledby="kc-testimonials-heading">
       <Wrap>
-        <Header>
-          <Badge>REAL RESULTS • VERIFIED VOICES • 5 STAR ENERGY</Badge>
+        <Hero>
+          <div>
+            <Eyebrow>THE KNOCKOUTCODES COMMUNITY</Eyebrow>
+            <h2 id="kc-testimonials-heading">Proof hits harder <span>when real people say it.</span></h2>
+            <p>Explore the experiences shared by our community, from training and technique to courses and personal progress.</p>
+            <HeroLink href="#kc-testimonial-submission">Share your experience <span aria-hidden="true">↗</span></HeroLink>
+          </div>
+          {ready && <Summary>
+            <span>Published testimonials</span>
+            <strong>{total.toLocaleString("en-US")}</strong>
+            <p>Reviewed by our team before publication.</p>
+          </Summary>}
+        </Hero>
 
-          <Hook>
-            Proof hits harder
-            <span>when real people say it.</span>
-          </Hook>
+        <ReviewSection aria-labelledby="kc-reviews-heading" aria-busy={loading}>
+          <SectionBar>
+            <div>
+              <h2 id="kc-reviews-heading">Community testimonials</h2>
+              {ready && total > 0 && <p>Showing page {page} of {pages}</p>}
+              {refreshError && <p role="status">{refreshError}</p>}
+            </div>
+            <ReviewControls>
+              {ready && testimonials.length > 1 && (
+                <MotionButton type="button" onClick={() => setAutoScroll((enabled) => !enabled)}
+                  aria-label={autoScroll ? "Pause automatic testimonial scrolling and read all" : "Resume automatic testimonial scrolling"}>
+                  {autoScroll ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+                  {autoScroll ? "Pause scroll" : "Resume scroll"}
+                </MotionButton>
+              )}
+              <Refresh type="button" disabled={manualRefreshing} aria-busy={manualRefreshing}
+                onClick={refreshTestimonials} aria-label="Refresh testimonials">
+                <RefreshIcon>
+                  {manualRefreshing ? <Spinner $compact aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />}
+                </RefreshIcon>
+                {manualRefreshing ? "Refreshing" : "Refresh"}
+              </Refresh>
+            </ReviewControls>
+          </SectionBar>
+          {loading || (!ready && !error) ? (
+            <Status role="status"><Spinner /> Loading testimonials…</Status>
+          ) : error ? (
+            <Status role="alert">
+              <p>{error}</p>
+              <SmallButton type="button" disabled={manualRefreshing} onClick={refreshTestimonials}>Try again</SmallButton>
+              {page > 1 && <SmallButton type="button" onClick={() => setPage(1)}>First page</SmallButton>}
+            </Status>
+          ) : testimonials.length === 0 ? (
+            <Status role="status">
+              <Quote size={28} aria-hidden="true" />
+              <h3>{total === 0 ? "Be the first to share your experience." : "No testimonials available on this page."}</h3>
+              <p>{total === 0 ? "Approved testimonials will appear here." : "Try another page or refresh."}</p>
+            </Status>
+          ) : autoScroll && testimonials.length > 1 ? (
+            <TestimonialRail items={testimonials} />
+          ) : (
+            <ReviewGrid>
+              {testimonials.map((item) => <TestimonialCard key={item.id} item={item} />)}
+            </ReviewGrid>
+          )}
+          {ready && pages > 1 && <Pagination aria-label="Testimonial pages">
+            <SmallButton disabled={page <= 1} type="button" onClick={() => setPage((n) => n - 1)}>
+              <ChevronLeft size={18} aria-hidden="true" /> Previous
+            </SmallButton>
+            <span>Page {page} of {pages}</span>
+            <SmallButton disabled={page >= pages} type="button" onClick={() => setPage((n) => n + 1)}>
+              Next <ChevronRight size={18} aria-hidden="true" />
+            </SmallButton>
+          </Pagination>}
+        </ReviewSection>
 
-          <Sub>
-            See what students, fighters, and customers are saying about
-            KnockoutCodes training, courses, and results.
-          </Sub>
-        </Header>
-
-        {user ? (
-          <FormShell>
-            <TestimonialForm
-              onSubmitted={() => dispatch(fetchTestimonials())}
-            />
-          </FormShell>
-        ) : (
-          <LoginPrompt>
-            <span>MEMBERS ONLY</span>
-            <h2>Your result deserves a premium spotlight.</h2>
-            <p>
-              Login to share your testimonial. Once approved by admin, your
-              story can appear on the public KnockoutCodes wall.
-            </p>
-            <a href="/login">Login to Share Your Result</a>
-          </LoginPrompt>
-        )}
-
-        {loading && <Status>Loading premium testimonials...</Status>}
-        {error && <Status>{error}</Status>}
-
-        <RailMask aria-label="Testimonials">
-          <Belt $animate={hasLoop}>
-            <Track role="list" aria-label="Testimonial track">
-              {displayItems.map((t) => (
-                <TestimonialCard key={t.id} testimonial={t} />
-              ))}
-            </Track>
-
-            {hasLoop && (
-              <Track aria-hidden="true">
-                {displayItems.map((t) => (
-                  <TestimonialCard key={`ghost-${t.id}`} testimonial={t} />
-                ))}
-              </Track>
+        <Submission id="kc-testimonial-submission">
+          {initializing ? <Status role="status"><Spinner /> Checking your account…</Status>
+            : isAuthenticated && !isAdmin ? (
+              <TestimonialForm key={String(user?._id || user?.id || "member")}
+                onSubmitted={refreshInBackground} />
+            ) : (
+              <LoginPanel>
+                <Eyebrow>SHARE YOUR EXPERIENCE</Eyebrow>
+                <h2>{isAdmin ? "Testimonial moderation" : "Your story matters."}</h2>
+                <p>{isAdmin ? "Use the administrator testimonial manager to review, approve or edit customer submissions." : "Sign in to submit your testimonial. Your submission will be reviewed before it is published."}</p>
+                <PrimaryLink to={isAdmin ? "/admin/testimonials" : "/login"}
+                  state={isAdmin ? undefined : { from: pathname }}>
+                  {isAdmin ? "Manage testimonials" : "Sign in to share"}
+                </PrimaryLink>
+              </LoginPanel>
             )}
-          </Belt>
-        </RailMask>
+        </Submission>
       </Wrap>
-    </Page>
+    </Section>
   );
 }
 
-function TestimonialCard({ testimonial }) {
-  return (
-    <Card role="listitem" aria-label={`${testimonial.name} testimonial`}>
-      <ImageArea>
-        {testimonial.imageUrl ? (
-          <Img
-            src={testimonial.imageUrl}
-            alt={`${testimonial.name} testimonial`}
-            loading="lazy"
-            decoding="async"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        ) : (
-          <InitialAvatar>{testimonial.initials}</InitialAvatar>
-        )}
-
-        <ImageShade />
-        <DateBadge>{formatDate(testimonial.createdAt)}</DateBadge>
-      </ImageArea>
-
-      <Body>
-        <TopRow>
-          <ClientInfo>
-            <Name>{testimonial.name}</Name>
-            <Verified>Verified KnockoutCodes Result</Verified>
-          </ClientInfo>
-
-          <Rating aria-label={`Rating: ${testimonial.rating} out of 5`}>
-            {Array.from({ length: 5 }).map((_, idx) => (
-              <Star
-                key={idx}
-                className={
-                  idx < testimonial.rating
-                    ? "fa-solid fa-star"
-                    : "fa-regular fa-star"
-                }
-                aria-hidden="true"
-              />
-            ))}
-          </Rating>
-        </TopRow>
-
-        <Quote>
-          “
-          {testimonial.comment ||
-            "Powerful results. Real discipline. Real progress."}
-          ”
-        </Quote>
-
-        <FooterRow>
-          <SmallBadge>Premium Review</SmallBadge>
-          <Score>{testimonial.rating}.0 / 5</Score>
-        </FooterRow>
-      </Body>
-    </Card>
-  );
-}
-
-const scrollLeft = keyframes`
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-`;
-
-const Page = styled.section`
-  position: relative;
-  min-height: 100dvh;
-  overflow: hidden;
-  color: var(--kc-text);
-  padding: 7rem 2rem;
+const spin = keyframes`to { transform: rotate(360deg); }`;
+const Section = styled.section`
+  padding: clamp(3.25rem, 7vw, 6.5rem) clamp(1rem, 4vw, 2.5rem);
   background: var(--kc-page);
+  color: var(--kc-text);
+  isolation: isolate;
+  overflow-wrap: anywhere;
 `;
-
-const LuxuryGlowOne = styled.div`
-  position: absolute;
-  top: -160px;
-  left: -140px;
-  width: 430px;
-  height: 430px;
-  border-radius: 999px;
-  background: rgba(214, 182, 159, 0.17);
-  filter: blur(90px);
-`;
-
-const LuxuryGlowTwo = styled.div`
-  position: absolute;
-  right: -160px;
-  bottom: -180px;
-  width: 540px;
-  height: 540px;
-  border-radius: 999px;
-  background: rgba(90, 56, 37, 0.45);
-  filter: blur(100px);
-`;
-
 const Wrap = styled.div`
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: ${theme.layout.max};
+  max-width: 1200px;
   margin: 0 auto;
 `;
-
-const Header = styled.div`
-  max-width: 980px;
-`;
-
-const Badge = styled.div`
-  width: fit-content;
-  margin-bottom: 1.1rem;
-  padding: 0.72rem 1rem;
-  border-radius: ${theme.radius.pill};
-  background: var(--kc-hover);
-  border: 1px solid var(--kc-line);
-  color: var(--kc-accent);
-  font-size: 0.75rem;
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-`;
-
-const Hook = styled.h1`
-  margin: 0;
-  font-size: clamp(2.4rem, 6vw, 5.6rem);
-  line-height: 0.92;
-  letter-spacing: -0.065em;
-  color: var(--kc-text);
-  font-weight: 950;
-  text-shadow: none;
-
-  span {
-    display: block;
-    color: var(--kc-accent);
-  }
-`;
-
-const Sub = styled.p`
-  max-width: 760px;
-  margin: 1.35rem 0 2.3rem;
-  color: var(--kc-muted);
-  font-size: clamp(1rem, 1.4vw, 1.15rem);
-  line-height: 1.75;
-`;
-
-const FormShell = styled.div`
-  margin-bottom: 2.5rem;
-`;
-
-const Status = styled.p`
-  margin: 0 0 1rem;
-  color: var(--kc-accent);
-  font-weight: 800;
-`;
-
-const RailMask = styled.div`
-  position: relative;
-  overflow: hidden;
-  border-radius: ${theme.radius.xl};
-  padding: 1rem 0;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
-
-  &:hover > div {
-    animation-play-state: paused;
-  }
-`;
-
-const Belt = styled.div`
-  display: flex;
-  gap: 1.2rem;
-  width: max-content;
-  will-change: transform;
-
-  ${({ $animate }) =>
-    $animate
-      ? css`
-          animation: ${scrollLeft} 44s linear infinite;
-        `
-      : css`
-          animation: none;
-        `}
-`;
-
-const Track = styled.div`
-  display: flex;
-  gap: 1.2rem;
-`;
-
-const Card = styled.article`
-  flex: 0 0 clamp(290px, 31vw, 405px);
-  overflow: hidden;
-  border-radius: ${theme.radius.xl};
-  background: var(--kc-panel-gradient);
-  color: var(--kc-text);
-  border: 1px solid var(--kc-line);
-  box-shadow: ${theme.shadow.glow};
-  transform: translateZ(0);
-  transition: 500ms ease;
-
-  &:hover {
-    transform: translateY(-10px) scale(1.015);
-    border-color: rgba(214, 182, 159, 0.5);
-    box-shadow:
-      0 30px 80px rgba(0, 0, 0, 0.5),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  }
-`;
-
-const ImageArea = styled.div`
-  position: relative;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 30% 20%,
-      rgba(214, 182, 159, 0.28),
-      transparent 36%
-    ),
-    linear-gradient(135deg, ${theme.colors.black}, ${theme.colors.darkBrown});
-`;
-
-const Img = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(0.88) contrast(1.08);
-  transform: scale(1.04);
-  transition: 700ms ease;
-
-  ${Card}:hover & {
-    transform: scale(1.1);
-  }
-`;
-
-const InitialAvatar = styled.div`
-  width: 100%;
-  height: 100%;
+const Hero = styled.header`
   display: grid;
-  place-items: center;
-  color: ${theme.colors.black};
-  background:
-    radial-gradient(
-      circle at 35% 20%,
-      rgba(255, 255, 255, 0.78),
-      transparent 26%
-    ),
-    linear-gradient(135deg, ${theme.colors.lightBrown}, ${theme.colors.ivory});
-  font-size: clamp(3rem, 7vw, 5rem);
-  font-weight: 950;
-  letter-spacing: -0.08em;
-`;
-
-const ImageShade = styled.div`
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(0, 0, 0, 0.68), transparent 58%),
-    radial-gradient(
-      circle at 20% 15%,
-      rgba(214, 182, 159, 0.16),
-      transparent 32%
-    );
-  pointer-events: none;
-`;
-
-const DateBadge = styled.span`
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 2;
-  padding: 0.45rem 0.7rem;
-  border-radius: ${theme.radius.pill};
-  background: rgba(0, 0, 0, 0.54);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  color: ${theme.colors.ivory};
-  font-size: 0.72rem;
-  font-weight: 850;
-  backdrop-filter: blur(12px);
-`;
-
-const Body = styled.div`
-  padding: 1.2rem;
-`;
-
-const TopRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1rem;
-`;
-
-const ClientInfo = styled.div`
-  min-width: 0;
-`;
-
-const Name = styled.h3`
-  margin: 0 0 0.25rem;
-  color: var(--kc-text);
-  font-size: 1.08rem;
-  font-weight: 950;
-  letter-spacing: -0.025em;
-`;
-
-const Verified = styled.p`
-  margin: 0;
-  color: var(--kc-muted);
-  font-size: 0.78rem;
-  font-weight: 750;
-`;
-
-const Rating = styled.div`
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 5px;
-  align-items: center;
-  padding: 0.46rem 0.62rem;
-  border-radius: ${theme.radius.pill};
-  background: var(--kc-hover);
-  border: 1px solid var(--kc-line);
-`;
-
-const Star = styled.i`
-  color: var(--kc-accent);
-  font-size: 0.9rem;
-  line-height: 1;
-`;
-
-const Quote = styled.p`
-  min-height: 96px;
-  margin: 0;
-  font-size: 0.98rem;
-  line-height: 1.65;
-  color: var(--kc-muted);
-`;
-
-const FooterRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 1.15rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--kc-line);
-`;
-
-const SmallBadge = styled.span`
-  color: var(--kc-accent);
-  font-size: 0.73rem;
-  font-weight: 950;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-`;
-
-const Score = styled.span`
-  color: var(--kc-text);
-  font-size: 0.82rem;
-  font-weight: 900;
-`;
-
-const LoginPrompt = styled.div`
-  margin: 0 0 2.5rem;
-  padding: 1.6rem;
-  border-radius: ${theme.radius.xl};
-  background: var(--kc-panel-gradient);
-  border: 1px solid rgba(214, 182, 159, 0.24);
-  box-shadow: ${theme.shadow.glow};
-
-  span {
-    color: var(--kc-accent);
-    font-size: 0.75rem;
-    font-weight: 900;
-    letter-spacing: 0.16em;
-  }
-
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 260px);
+  align-items: end;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+  border-bottom: 1px solid var(--kc-line);
   h2 {
-    margin: 0.55rem 0;
+    margin: .85rem 0 1rem;
+    max-width: 800px;
     color: var(--kc-text);
-    font-size: clamp(1.5rem, 3vw, 2.4rem);
-    line-height: 1;
+    font-size: clamp(2.45rem, 5.7vw, 5rem);
+    line-height: 1.02;
+    font-weight: 850;
+    letter-spacing: -.055em;
+    span { display: block; color: var(--kc-accent); }
   }
-
-  p {
-    max-width: 720px;
-    margin: 0 0 1.2rem;
-    color: var(--kc-muted);
-    line-height: 1.7;
+  p { color: var(--kc-muted); max-width: 640px; line-height: 1.7; margin: 0; font-size: 1.04rem; }
+  @media(max-width: 720px) { grid-template-columns: minmax(0, 1fr); }
+`;
+const Eyebrow = styled.span`
+  display: block; color: var(--kc-accent); font-weight: 800;
+  letter-spacing: .13em; font-size: .72rem;
+`;
+const HeroLink = styled.a`
+  display: inline-flex; align-items: center; gap: .65rem;
+  margin-top: 1.4rem; padding: .8rem 0; color: var(--kc-accent);
+  font-weight: 800; border-bottom: 1px solid currentColor;
+  &:hover { color: var(--kc-text); }
+`;
+const Summary = styled.div`
+  padding: 1.6rem; background: var(--kc-panel-gradient); border-radius: 24px;
+  box-shadow: var(--kc-shadow); border: 1px solid var(--kc-line);
+  span { color: var(--kc-muted); font-weight: 650; font-size: .86rem; }
+  strong { display: block; font-size: clamp(2.6rem, 4.1vw, 4.3rem); line-height: 1.2; font-weight: 850; color: var(--kc-accent); font-variant-numeric: tabular-nums; }
+  p { font-size: .85rem; line-height: 1.45; }
+`;
+const ReviewSection = styled.section`padding: 2rem 0 0;`;
+const SectionBar = styled.div`
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap; margin-bottom: 1.4rem;
+  h2 { color: var(--kc-text); font-size: clamp(1.45rem, 3vw, 2.1rem); margin: 0; letter-spacing: -.035em; }
+  p { color: var(--kc-muted); margin: .45rem 0 0; font-size: .85rem; }
+`;
+const SmallButton = styled.button`
+  display: inline-flex; gap: .45rem; align-items: center; justify-content: center;
+  color: var(--kc-text); background: var(--kc-panel); border: 1px solid var(--kc-line);
+  border-radius: 12px; padding: .75rem .95rem; font-weight: 700;
+  min-height: 44px;
+  &:hover:not(:disabled) { background: var(--kc-hover); }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+`;
+const ReviewControls = styled.div`
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+`;
+const MotionButton = styled(SmallButton)`
+  @media(prefers-reduced-motion: reduce) { display: none; }
+`;
+const Refresh = styled(SmallButton)`
+  &[aria-busy="true"] { opacity: 1; }
+`;
+const RefreshIcon = styled.span`
+  display: grid; place-items: center;
+`;
+const Spinner = styled.span`
+  width: ${({ $compact }) => $compact ? "17px" : "23px"};
+  height: ${({ $compact }) => $compact ? "17px" : "23px"}; border-radius: 50%;
+  border: 2px solid var(--kc-track); border-top-color: var(--kc-accent);
+  ${({ $compact }) => $compact && css`border-right-color: var(--kc-accent); flex-shrink: 0;`}
+  animation: ${spin} .8s linear infinite;
+  @media(prefers-reduced-motion: reduce) { animation: none; }
+`;
+const ReviewGrid = styled.div`
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+  @media(max-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media(max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
+`;
+const ReviewCard = styled.article`
+  display: flex; flex-direction: column; min-width: 0; gap: 1.2rem;
+  padding: clamp(1.05rem, 2.4vw, 1.65rem);
+  border-radius: 24px; border: 1px solid var(--kc-line);
+  background: var(--kc-panel-gradient); box-shadow: var(--kc-shadow);
+  transition: transform .2s ease, box-shadow .2s ease;
+  @media(hover: hover) { &:hover { transform: translateY(-3px); } }
+  @media(prefers-reduced-motion: reduce) { transition: none; &:hover { transform: none; } }
+`;
+const marqueeLoop = keyframes`
+  from { transform: translateX(0); }
+  to { transform: translateX(-25%); }
+`;
+const MarqueeTrack = styled.div`
+  display: flex;
+  width: max-content;
+  direction: ltr;
+  animation: ${marqueeLoop} ${({ $duration }) => $duration}s linear infinite;
+  will-change: transform;
+  @media(prefers-reduced-motion: reduce) {
+    display: block;
+    width: 100%;
+    animation: none;
+    transform: none;
+    will-change: auto;
   }
-
-  a {
-    display: inline-flex;
-    width: fit-content;
-    text-decoration: none;
-    border-radius: ${theme.radius.pill};
-    padding: 0.95rem 1.25rem;
-    background: ${theme.colors.lightBrown};
-    color: var(--kc-text);
-    font-weight: 950;
-    transition: 250ms ease;
+`;
+const Marquee = styled.div`
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: .35rem 0 1.2rem;
+  @media(hover: hover) {
+    &:hover > ${MarqueeTrack} { animation-play-state: paused; }
   }
-
-  a:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 18px 45px rgba(214, 182, 159, 0.22);
+  &:focus-within > ${MarqueeTrack} { animation-play-state: paused; }
+  @media(prefers-reduced-motion: reduce) {
+    padding: 0;
+    overflow: visible;
   }
+`;
+const MarqueeGroup = styled.div`
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+  > ${ReviewCard} {
+    flex: 0 0 auto;
+    width: clamp(260px, 30vw, 380px);
+    min-width: 0;
+  }
+  @media(max-width: 560px) {
+    > ${ReviewCard} { width: min(340px, calc(100vw - 2rem)); }
+  }
+  @media(prefers-reduced-motion: reduce) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    &[aria-hidden="true"] { display: none; }
+    > ${ReviewCard} { width: auto; }
+    @media(max-width: 900px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media(max-width: 560px) { grid-template-columns: minmax(0, 1fr); }
+  }
+`;
+const ReviewTop = styled.div`
+  display: flex; align-items: center; gap: .85rem;
+  > svg { flex-shrink: 0; align-self: start; color: var(--kc-accent); opacity: .7; }
+`;
+const AvatarWell = styled.div`
+  position: relative; flex: 0 0 58px; width: 58px; height: 58px; overflow: hidden;
+  border-radius: 18px; display: grid; place-items: center;
+  color: var(--kc-text); background: var(--kc-hover); font-size: 1.15rem; font-weight: 850;
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+`;
+const Reviewer = styled.div`
+  flex: 1; min-width: 0;
+  h3 { color: var(--kc-text); margin: 0 0 .25rem; font-size: 1.05rem; }
+  time { color: var(--kc-muted); font-size: .8rem; }
+`;
+const Rating = styled.div`
+  display: flex; gap: .65rem; align-items: center; flex-wrap: wrap;
+  span { color: var(--kc-accent); font-size: 1.12rem; letter-spacing: .08em; }
+  i { color: var(--kc-muted); font-style: normal; opacity: .45; }
+  strong { font-size: .8rem; color: var(--kc-muted); font-variant-numeric: tabular-nums; }
+`;
+const ReviewText = styled.blockquote`
+  flex: 1; margin: 0; color: var(--kc-text); font-size: 1rem; line-height: 1.76;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+`;
+const ReviewFooter = styled.div`
+  border-top: 1px solid var(--kc-line); padding-top: .9rem;
+  color: var(--kc-muted); font-size: .78rem; font-weight: 650;
+`;
+const Status = styled.div`
+  display: flex; flex-direction: column; gap: .85rem; align-items: center;
+  text-align: center; padding: clamp(2rem, 5vw, 3.5rem) 1rem;
+  border: 1px solid var(--kc-line); border-radius: 22px;
+  background: var(--kc-panel); color: var(--kc-muted);
+  h3 { color: var(--kc-text); margin: 0; font-size: 1.1rem; }
+  p { margin: 0; }
+  > svg { color: var(--kc-accent); }
+`;
+const Pagination = styled.nav`
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  gap: .85rem; margin-top: 1.5rem; color: var(--kc-muted); font-size: .88rem;
+`;
+const Submission = styled.div`
+  margin-top: clamp(2.5rem, 6vw, 4rem); scroll-margin-top: 100px;
+`;
+const LoginPanel = styled.div`
+  padding: clamp(1.4rem, 4vw, 2.5rem); border-radius: 26px;
+  background: var(--kc-panel-gradient); border: 1px solid var(--kc-line); box-shadow: var(--kc-shadow);
+  h2 { color: var(--kc-text); font-size: clamp(1.65rem, 3.5vw, 2.6rem); letter-spacing: -.035em; margin: .65rem 0; }
+  p { max-width: 630px; line-height: 1.7; color: var(--kc-muted); margin: 0 0 1.35rem; }
+`;
+const PrimaryLink = styled(Link)`
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #1c100b; border-radius: 14px;
+  padding: .9rem 1.25rem; font-weight: 850;
+  background: #d6b69f; &:hover { background: #ead0b5; }
 `;

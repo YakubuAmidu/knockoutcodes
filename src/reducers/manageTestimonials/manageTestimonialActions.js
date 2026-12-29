@@ -4,6 +4,7 @@ import {
   MANAGE_TESTIMONIAL_REQUEST,
   MANAGE_TESTIMONIAL_SUCCESS,
   MANAGE_TESTIMONIAL_FAIL,
+  MANAGE_TESTIMONIAL_FETCH_FAIL,
   MANAGE_TESTIMONIAL_ACTION_REQUEST,
   MANAGE_TESTIMONIAL_ACTION_FINISH,
   UPDATE_TESTIMONIAL_SUCCESS,
@@ -47,24 +48,32 @@ const normalizeTestimonials = (payload) => {
     .filter((item) => item?._id);
 };
 
-export const fetchAdminTestimonials = async (dispatch) => {
-  try {
-    dispatch({ type: MANAGE_TESTIMONIAL_REQUEST });
+let fetchSequence = 0;
 
-    const { data } = await axiosInstance.get("/testimonials/admin");
+export const fetchAdminTestimonials = async (dispatch, signal) => {
+  const requestId = ++fetchSequence;
+  try {
+    dispatch({ type: MANAGE_TESTIMONIAL_REQUEST, requestId });
+
+    const { data } = await axiosInstance.get("/testimonials/admin", { signal });
+    if (signal?.aborted) return false;
+    if (data?.success !== true || !Array.isArray(data.testimonials)) {
+      throw new Error("Unexpected testimonial response.");
+    }
 
     dispatch({
       type: MANAGE_TESTIMONIAL_SUCCESS,
-      payload: normalizeTestimonials(data?.testimonials || data || []),
+      requestId,
+      payload: normalizeTestimonials(data.testimonials),
     });
-
     return true;
   } catch (error) {
+    if (signal?.aborted) return false;
     dispatch({
-      type: MANAGE_TESTIMONIAL_FAIL,
+      type: MANAGE_TESTIMONIAL_FETCH_FAIL,
+      requestId,
       payload: getError(error),
     });
-
     return false;
   }
 };
@@ -84,7 +93,6 @@ export const updateAdminTestimonial = async (dispatch, id, formData) => {
       name: String(formData?.name || "").trim(),
       message: String(formData?.message || "").trim(),
       rating: Math.max(1, Math.min(5, Number(formData?.rating || 5))),
-      imageUrl: String(formData?.imageUrl || formData?.image || "").trim(),
     };
 
     if (!payload.name || payload.name.length < 2) {
@@ -116,7 +124,13 @@ export const updateAdminTestimonial = async (dispatch, id, formData) => {
 
     dispatch({ type: MANAGE_TESTIMONIAL_ACTION_REQUEST });
 
-    const { data } = await axiosInstance.put(`/testimonials/${id}`, payload);
+    const fields = new FormData();
+    fields.append("name", payload.name);
+    fields.append("message", payload.message);
+    fields.append("rating", String(payload.rating));
+    if (formData?.image) fields.append("image", formData.image);
+    if (formData?.removeImage) fields.append("removeImage", "true");
+    const { data } = await axiosInstance.put(`/testimonials/${id}`, fields);
 
     dispatch({
       type: UPDATE_TESTIMONIAL_SUCCESS,

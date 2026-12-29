@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import {
   LayoutDashboard, GraduationCap, BookOpen, ShoppingBag, ReceiptText,
   MessageSquare, UserRound, ShieldCheck, MonitorSmartphone, ClipboardList,
-  Menu, X, ChevronRight, LogOut, House, CircleHelp, Mail,
+  Menu, X, ChevronRight, LogOut, House, CircleHelp, Mail, Star,
 } from "lucide-react";
 import { useToast } from "../components/Toast";
 
@@ -32,6 +32,7 @@ const groups = [
     label: "Account & security",
     links: [
       { label: "My Messages", to: "/my-messages", icon: MessageSquare, detail: "Your private conversations" },
+      { label: "My Testimonials", to: "/my-testimonials", icon: Star, detail: "Manage your experience and approval status" },
       { label: "My Profile", to: "/user-profile", icon: UserRound, detail: "Your personal information" },
       { label: "Sign-in & Security", to: "/sign-in-methods", icon: ShieldCheck, detail: "Your authentication settings" },
       { label: "Manage Devices", to: "/manage-devices", icon: MonitorSmartphone, detail: "Your connected devices" },

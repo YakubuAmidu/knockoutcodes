@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+const MAX_TESTIMONIAL_IMAGE_BYTES = 350 * 1024;
+
 function sanitizeText(value) {
   if (value == null) return "";
   return String(value).replace(/\s+/g, " ").trim();
@@ -18,6 +20,17 @@ const testimonialSchema = new mongoose.Schema(
       default: "",
       maxlength: [500, "Image URL must be at most 500 characters"],
       set: sanitizeText,
+    },
+
+    // Binary image data stays in MongoDB, not on ephemeral server storage.
+    hasUploadedImage: { type: Boolean, default: false },
+    imageData: {
+      type: Buffer,
+      select: false,
+      validate: {
+        validator(value) { return value == null || (value.length > 0 && value.length <= MAX_TESTIMONIAL_IMAGE_BYTES); },
+        message: "Testimonial image exceeds the storage limit.",
+      },
     },
 
     approved: {

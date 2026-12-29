@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useReducer, useState } from "react";
-import styled from "styled-components";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
 import {
   FaCheckCircle,
@@ -11,6 +11,11 @@ import {
   FaTrash,
 } from "react-icons/fa";
 import { useToast } from "../components/Toast";
+import TestimonialImageInput from "../components/TestimonialImageInput.jsx";
+import { useTestimonialLiveUpdates } from "../hooks/useTestimonialLiveUpdates.js";
+import axiosInstance from "../../utils/axiosInstance.js";
+import { mediaOrigin } from "../../utils/apiBase.js";
+import { testimonialImage, testimonialUploadError } from "../../utils/testimonialPolicy.js";
 
 import { manageTestimonialReducer } from "../reducers/manageTestimonials/manageTestimonialReducer";
 import { manageTestimonialInitialState } from "../reducers/manageTestimonials/manageTestimonialInitialState";
@@ -22,7 +27,6 @@ import {
   deleteAdminTestimonial,
 } from "../reducers/manageTestimonials/manageTestimonialActions";
 
-const FALLBACK_AVATAR = "https://www.gravatar.com/avatar/?d=mp";
 
 function getApproved(item) {
   return (
@@ -46,8 +50,49 @@ function getMessage(item) {
   return item?.message || item?.review || item?.comment || "No message";
 }
 
-function getImage(item) {
-  return item?.imageUrl || item?.image || item?.user?.image || FALLBACK_AVATAR;
+function AdminTestimonialAvatar({ item }) {
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const frame = useRef(null);
+  const id = item._id;
+  const uploaded = item.hasUploadedImage === true;
+  const legacy = testimonialImage(item.imageUrl || item.image || "");
+  useEffect(() => {
+    const element = frame.current;
+    if (typeof IntersectionObserver === "undefined") { setVisible(true); return; }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setVisible(true); observer.disconnect(); }
+    }, { rootMargin: "160px" });
+    if (element) observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setFailed(false);
+    setSrc("");
+    if (!uploaded || !visible) return;
+    const controller = new AbortController();
+    let objectUrl = "";
+    let active = true;
+    axiosInstance.get(`/testimonials/admin/${encodeURIComponent(id)}/image`, {
+      responseType: "blob", signal: controller.signal,
+    }).then(({ data }) => {
+      if (!active || !data || data.type !== "image/jpeg") return;
+      objectUrl = URL.createObjectURL(data);
+      setSrc(objectUrl);
+    }).catch(() => {});
+    return () => { active = false; controller.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [id, uploaded, visible, item.updatedAt]);
+
+  const source = uploaded ? src : legacy.startsWith("/") ? `${mediaOrigin}${legacy}` : legacy;
+  const initials = getName(item).split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+  return (
+    <AvatarFrame ref={frame}>
+      {source && !failed ? <Avatar src={source} alt={getName(item)} loading="lazy"
+        referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span aria-hidden="true">{initials || "KC"}</span>}
+    </AvatarFrame>
+  );
 }
 
 function getRating(item) {
@@ -62,7 +107,7 @@ export default function ManageTestimonial() {
 
   const { showToast } = useToast();
 
-  const { loading, actionLoading, testimonials, error } = state;
+  const { loading, refreshError, actionLoading, testimonials, error } = state;
 
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({});
@@ -70,9 +115,9 @@ export default function ManageTestimonial() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
-  useEffect(() => {
-    fetchAdminTestimonials(dispatch);
-  }, []);
+  const loadTestimonials = useCallback((signal) => fetchAdminTestimonials(dispatch, signal), [dispatch]);
+  // Mutation completion re-enables live fetching, so an old GET cannot replace the new moderation state.
+  const { refresh: refreshTestimonials, manualRefreshing } = useTestimonialLiveUpdates(loadTestimonials, !actionLoading);
 
   useEffect(() => {
     if (error) showToast(error, "error");
@@ -147,7 +192,8 @@ export default function ManageTestimonial() {
       name: getName(item),
       message: getMessage(item),
       rating: getRating(item),
-      imageUrl: item.imageUrl || item.image || "",
+      image: null,
+      removeImage: false,
     });
   };
 
@@ -177,7 +223,8 @@ export default function ManageTestimonial() {
       name: String(form.name || "").trim(),
       message: String(form.message || "").trim(),
       rating: Number(form.rating || 5),
-      imageUrl: String(form.imageUrl || "").trim(),
+      image: form.image,
+      removeImage: form.removeImage,
     };
 
     if (!payload.name || payload.name.length < 2) {
@@ -195,13 +242,8 @@ export default function ManageTestimonial() {
       return;
     }
 
-    if (
-      payload.imageUrl &&
-      !/^https?:\/\/.+|^\/?uploads\//i.test(payload.imageUrl)
-    ) {
-      showToast("Please enter a valid image URL.", "warning");
-      return;
-    }
+    const imageError = testimonialUploadError(payload.image);
+    if (imageError) { showToast(imageError, "warning"); return; }
 
     const ok = await updateAdminTestimonial(dispatch, id, payload);
 
@@ -298,10 +340,12 @@ export default function ManageTestimonial() {
 
         <RefreshButton
           type="button"
-          onClick={() => fetchAdminTestimonials(dispatch)}
-          disabled={loading || actionLoading}
+          onClick={refreshTestimonials}
+          disabled={manualRefreshing || actionLoading}
+          aria-busy={manualRefreshing}
         >
-          {loading ? "Refreshing..." : "Refresh"}
+          {manualRefreshing && <RefreshSpinner aria-hidden="true" />}
+          {manualRefreshing ? "Refreshing..." : "Refresh"}
         </RefreshButton>
       </TopBar>
 
@@ -341,6 +385,7 @@ export default function ManageTestimonial() {
       </Toolbar>
 
       {loading && <Status>Loading testimonials...</Status>}
+      {refreshError && <Status role="status">{refreshError}</Status>}
 
       {!loading && filteredTestimonials.length === 0 && (
         <Status>No testimonials found.</Status>
@@ -360,13 +405,7 @@ export default function ManageTestimonial() {
               transition={{ duration: 0.25 }}
             >
               <CardHeader>
-                <Avatar
-                  src={getImage(item)}
-                  alt={getName(item)}
-                  onError={(e) => {
-                    e.currentTarget.src = FALLBACK_AVATAR;
-                  }}
-                />
+                <AdminTestimonialAvatar item={item} />
 
                 <HeaderText>
                   {isEditing ? (
@@ -390,14 +429,16 @@ export default function ManageTestimonial() {
 
               {isEditing ? (
                 <>
-                  <Input
-                    name="imageUrl"
-                    value={form.imageUrl || ""}
-                    onChange={handleChange}
-                    placeholder="Image URL optional"
-                    maxLength={500}
-                    disabled={actionLoading}
-                  />
+                  <TestimonialImageInput file={form.image} label="Replace image (optional)" disabled={actionLoading}
+                    onChange={(image) => setForm((prev) => ({ ...prev, image, removeImage: image ? false : prev.removeImage }))}
+                    onError={(message) => { if (message) showToast(message, "warning"); }} />
+                  {(item.hasUploadedImage || item.imageUrl) && (
+                    <label style={{ display: "flex", alignItems: "center", gap: ".5rem", color: "var(--kc-muted)" }}>
+                      <input type="checkbox" checked={Boolean(form.removeImage)} disabled={actionLoading || Boolean(form.image)}
+                        onChange={(event) => setForm((prev) => ({ ...prev, removeImage: event.target.checked }))} />
+                      Remove current image
+                    </label>
+                  )}
 
                   <Textarea
                     name="message"
@@ -635,7 +676,25 @@ const SearchBox = styled.label`
   }
 `;
 
+const refreshSpin = keyframes`to { transform: rotate(360deg); }`;
+const RefreshSpinner = styled.span`
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(47, 27, 18, 0.22);
+  border-top-color: #2f1b12;
+  border-right-color: #5a3825;
+  animation: ${refreshSpin} .8s linear infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+`;
+
 const RefreshButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
   border: none;
   border-radius: 999px;
   padding: 0.9rem 1.4rem;
@@ -648,6 +707,7 @@ const RefreshButton = styled.button`
     opacity: 0.6;
     cursor: not-allowed;
   }
+  &[aria-busy="true"] { opacity: 1; }
 `;
 
 const Grid = styled.div`
@@ -690,6 +750,11 @@ const HeaderText = styled.div`
   }
 `;
 
+const AvatarFrame = styled.div`
+  width: 58px; height: 58px; flex: 0 0 auto; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--kc-hover); color: var(--kc-text); font-weight: 850;
+`;
 const Avatar = styled.img`
   width: 58px;
   height: 58px;

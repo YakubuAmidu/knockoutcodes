@@ -19,6 +19,7 @@ let server;
 function getAllowedOrigins() {
   return [
     "http://localhost:5173",
+    ...(process.env.NODE_ENV !== "production" ? ["http://localhost:5174"] : []),
     "http://localhost:3000",
     "https://knockoutcodes.netlify.app",
     "https://knockoutcodes.com",

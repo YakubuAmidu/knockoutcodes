@@ -1,6 +1,6 @@
-// src/reducers/testimonial/testimonialActions.js
-
-import { getAllTestimonials } from "../../lib/apiClient";
+import axios from "axios";
+import { apiBase } from "../../../utils/apiBase.js";
+import { testimonialDisplayImage, testimonialRating } from "../../../utils/testimonialPolicy.js";
 import {
   TESTIMONIAL_FETCH_START,
   TESTIMONIAL_FETCH_SUCCESS,
@@ -8,77 +8,45 @@ import {
   TESTIMONIAL_CLEAR_ERROR,
 } from "./testimonialActionTypes";
 
-const sanitizeTestimonials = (list = []) => {
-  const base = (Array.isArray(list) ? list : [])
-    .filter(Boolean)
-    .filter(
-      (t) =>
-        !t?.isDeleted &&
-        !t?.deleted &&
-        !t?.deletedAt &&
-        t?.status !== "deleted" &&
-        t?.active !== false &&
-        t?.visible !== false &&
-        t?.isApproved !== false,
-    )
-    .map((t, i) => ({
-      id: t._id || t.id || String(i),
-      name:
-        String(
-          t.name ||
-            t.fullName ||
-            t.username ||
-            t.user?.name ||
-            t.user?.fullName ||
-            t.user?.username ||
-            "",
-        ).trim() || "Verified Member",
-      imageUrl: t.imageUrl || t.image || "",
-      message: String(t.message || "").trim(),
-      rating: Math.max(1, Math.min(5, Number(t.rating ?? 5))),
-      createdAt: t.createdAt ? String(t.createdAt) : null,
-    }))
-    .filter((t) => t.message.length > 0);
+let sequence = 0;
 
-  const seenIds = new Set();
-
-  return base
-    .filter((t) => {
-      if (seenIds.has(t.id)) return false;
-      seenIds.add(t.id);
-      return true;
-    })
-    .sort((a, b) => {
-      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : -1;
-
-      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : -1;
-
-      return bTime - aTime;
-    });
-};
-
-export const fetchTestimonials = () => async (dispatch) => {
-  dispatch({ type: TESTIMONIAL_FETCH_START });
-
+export const fetchTestimonials = (page = 1, signal) => async (dispatch) => {
+  const requestId = ++sequence;
+  dispatch({ type: TESTIMONIAL_FETCH_START, requestId, page });
   try {
-    const list = await getAllTestimonials();
-    const cleaned = sanitizeTestimonials(list);
-
-    dispatch({
-      type: TESTIMONIAL_FETCH_SUCCESS,
-      payload: cleaned,
+    // Public endpoint; deliberately do not use authenticated interceptors.
+    const { data } = await axios.get(`${apiBase.replace(/\/$/, "")}/testimonials`, {
+      params: { page, limit: 6 }, timeout: 15000, signal, withCredentials: false,
     });
-  } catch (error) {
-    dispatch({
-      type: TESTIMONIAL_FETCH_FAIL,
-      payload:
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to load testimonials.",
-    });
+    if (data?.success !== true || !Array.isArray(data.testimonials) ||
+        !Number.isSafeInteger(data.total) || data.total < 0 ||
+        !Number.isSafeInteger(data.pages) || data.pages < 1 ||
+        data.page !== page) {
+      throw new Error("Unexpected testimonial response.");
+    }
+    const seen = new Set();
+    const items = data.testimonials.filter((t) => {
+      if (!t || t.approved !== true || typeof t._id !== "string" ||
+          seen.has(t._id) || !testimonialRating(t.rating) ||
+          typeof t.message !== "string" || !t.message.trim()) return false;
+      seen.add(t._id);
+      return true;
+    }).map((t) => ({
+      id: t._id,
+      name: typeof t.name === "string" && t.name.trim() ? t.name.trim() : "KnockoutCodes member",
+      message: t.message.trim(),
+      rating: t.rating,
+      imageUrl: testimonialDisplayImage(t.imageUrl, t._id),
+      createdAt: typeof t.createdAt === "string" ? t.createdAt : null,
+    }));
+    if (signal?.aborted) return;
+    dispatch({ type: TESTIMONIAL_FETCH_SUCCESS, requestId,
+      payload: { testimonials: items, total: data.total, pages: data.pages, page } });
+  } catch {
+    if (signal?.aborted) return;
+    dispatch({ type: TESTIMONIAL_FETCH_FAIL, requestId,
+      payload: "Unable to load testimonials right now. Please try again." });
   }
 };
 
-export const clearTestimonialError = () => ({
-  type: TESTIMONIAL_CLEAR_ERROR,
-});
+export const clearTestimonialError = () => ({ type: TESTIMONIAL_CLEAR_ERROR });
